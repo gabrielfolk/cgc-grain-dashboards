@@ -2251,12 +2251,12 @@
   (function buildExplainer() {
     const ul = $("explain-list");
     const li = (text) => { const l = document.createElement("li"); l.textContent = text; ul.appendChild(l); };
-    li("Producer deliveries are what farmers deliver into the licensed system: country elevators, straight to processors, and producer cars. Grain fed on the farm or sold farm-to-farm or to feedlots is not counted, so deliveries run below production.");
-    li(`Figures are Western Canadian grain. Exports and terminal stocks leave out grain graded Canada Eastern, so they will not match the all-Canada totals in CGC's weekly report.${hasEastern() ? " The weekly flash starts its export rows from the all-Canada total and splits it into Western and Eastern Canadian; everywhere else the page uses the Western figure." : ""}`);
-    li(`"Share of the crop delivered" divides deliveries by StatCan's latest western production estimate. For ${short(cur)} that estimate is still in-season, so the share moves when StatCan revises the crop, not only when farmers deliver.`);
-    li("The full-year delivery projection is simple arithmetic: deliveries so far divided by the share that usually arrives by this week. It assumes a normal seasonal pattern and is not a forecast." + (META.slug === "canola" ? " The Forecast section is a separate, backtested model." : ""));
-    li("Weekly numbers are the change in CGC's crop-year totals, which CGC revises. A single week can be lumpy or even negative after a revision; weeks 21 and 22 are one combined holiday report. The 4-week average is the better guide to pace.");
-    li(`Comparisons: LY is ${short(lastYr)}; the 5-yr average and range are ${short(ref[0])} to ${short(lastYr)} at the same week of the crop year (weeks start Aug 1).`);
+    li("Deliveries = what farmers sell into the licensed system (elevators, processors, producer cars). On-farm feed and farm-to-feedlot sales aren't counted.");
+    li(`Western Canadian grain only (Canada Eastern grades excluded), so exports won't match CGC's all-Canada totals.${hasEastern() ? " The flash's export rows start from the all-Canada total, split West and East." : ""}`);
+    li(`Share of crop = deliveries ÷ StatCan's latest western production. It moves when StatCan revises the ${short(cur)} crop.`);
+    li("Projection = deliveries so far ÷ the share usually in by this week. Not a forecast." + (META.slug === "canola" ? " The Forecast section is." : ""));
+    li("Weekly = change in CGC's crop-year totals, revisions included. Weeks 21–22 are one holiday report; use the 4-week average for pace.");
+    li(`LY = ${short(lastYr)}; 5-yr = ${short(ref[0])} to ${short(lastYr)} at the same week.`);
     { const l = document.createElement("li"), a = document.createElement("a"); a.href = "../methods/"; a.textContent = "Methods"; l.append("Every definition and formula: ", a, "."); ul.appendChild(l); }
   })();
   (function buildNotes() {
