@@ -496,7 +496,7 @@
         <div class="chart" id="ch-cum" style="height:300px"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Weekly deliveries</h3><p>Thousand tonnes per week. Weeks 21–22 are one combined holiday report.</p></div>
+        <div class="panel-head"><h3>Weekly deliveries</h3><p>Thousand tonnes per week.</p></div>
         <div class="legend" id="leg-week"></div>
         <div class="chart" id="ch-week" style="height:220px"></div>
       </div>
@@ -527,7 +527,7 @@
     </div>
     <div class="two">
       <div class="panel">
-        <div class="panel-head"><h3>Every crop year, week by week</h3><p><span data-u="Tot"></span> since Aug 1. Hover to compare all years at one week.</p></div>
+        <div class="panel-head"><h3>Every crop year, week by week</h3><p><span data-u="Tot"></span> since Aug 1. One line per crop year.</p></div>
         <div class="legend" id="leg-all"></div>
         <div class="chart" id="ch-all" style="height:330px"></div>
       </div>
@@ -536,7 +536,7 @@
         <div class="chart" id="ch-rank"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Commercial stocks, every crop year</h3><p><span data-u="Tot"></span> at week end, all locations. Hover to compare all years at one week.</p></div>
+        <div class="panel-head"><h3>Commercial stocks, every crop year</h3><p><span data-u="Tot"></span> at week end, all locations. One line per crop year.</p></div>
         <div class="legend" id="leg-stkall"></div>
         <div class="chart" id="ch-stkall" style="height:260px"></div>
       </div>
@@ -550,7 +550,7 @@
         <div class="chart" id="ch-proc" style="height:220px"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Elevator deliveries by province</h3><p>Percent of deliveries to elevators and producer cars. CGC rarely reports a province for direct-to-processor deliveries.</p></div>
+        <div class="panel-head"><h3>Elevator deliveries by province</h3><p>Percent of deliveries to elevators and producer cars.</p></div>
         <div class="legend" id="leg-prov"></div>
         <div class="chart" id="ch-prov" style="height:220px"></div>
       </div>
@@ -1124,7 +1124,7 @@
     big(pj, fmtKt(p.projected));
     line(pj, [chip(pct(p.projected, p.lastFull)), ` vs ${short(lastYr)} (${fmtKt(p.lastFull)})`]);
     if (p.projected != null) formula(pj, `= ${fx(p.now)} delivered ÷ ${(100 * p.share).toFixed(1)}% usually in by week ${W_NOW}`, "projection");
-    note(pj, p.share != null ? `About ${Math.round(p.share * 100)}% of the year's deliveries usually arrive by week ${W_NOW}` : "Not enough history");
+    note(pj, p.share != null ? `${Math.round(p.share * 100)}% of a normal year's deliveries are usually in by week ${W_NOW}` : "Not enough history");
 
   }
 
@@ -1460,7 +1460,7 @@
     big(c1, pctTxt(allShare, 1), `of the ${harvest} crops delivered`);
     { const s = document.createElement("div"); s.className = "scope"; s.textContent = "Western Canada, licensed system"; c1.appendChild(s); }
     formula(c1, `= ${fx(nowT.del)} delivered ÷ ${fx(nowT.prod)} western production, ${nowT.n} crops`, "share-delivered");
-    para(c1, `Normally ${pctTxt(normShare, 1)} is delivered by week ${W_NOW}. Deliveries are ${fmtPct(allRaw)} against the 5-year average, but western crops are ${fmtPct(allSize)} ${allSize >= 0 ? "bigger" : "smaller"}.`);
+    para(c1, `Normally ${pctTxt(normShare, 1)} of the crop is delivered by week ${W_NOW}. Deliveries are ${fmtPct(allRaw)} against the 5-year average, but western crops are ${fmtPct(allSize)} ${allSize >= 0 ? "bigger" : "smaller"}.`);
 
     // 2. fastest and 3. slowest, relative to crop size, among crops over 1 Mt
     const major = rows.filter((r) => r.prod >= 1000);
@@ -1622,7 +1622,7 @@
     ["Producer deliveries", `Wk`, "dWk", n1], ["Producer deliveries", "Chg", "dChg", chgTxt], ["Producer deliveries", "CYTD", "dCy", n1],
     ["Producer deliveries", "y/y", "dYy", fmtPct], ["Producer deliveries", "vs 5-yr", "d5", fmtPct],
     ["Elevator shipments", "Wk", "shWk", n1], ["Elevator shipments", "CYTD", "shCy", n1], ["Elevator shipments", "vs 5-yr", "sh5", fmtPct],
-    ["Elevator shipments", "Out per t in", "shRatio", (v) => v == null ? "–" : (100 * v).toFixed(0) + "%"],
+    ["Elevator shipments", "Shipped per t delivered", "shRatio", (v) => v == null ? "–" : (100 * v).toFixed(0) + "%"],
     ["Exports", "Wk", "eWk", n1], ["Exports", "CYTD", "eCy", n1], ["Exports", "y/y", "eYy", fmtPct], ["Exports", "vs 5-yr", "e5", fmtPct],
     ["Licensed processing", "CYTD", "pCy", n1], ["Licensed processing", "y/y", "pYy", fmtPct],
     ["Commercial stocks", "Level", "sLv", n1], ["Commercial stocks", "Chg", "sChg", chgTxt], ["Commercial stocks", "vs 5-yr", "s5", fmtPct],

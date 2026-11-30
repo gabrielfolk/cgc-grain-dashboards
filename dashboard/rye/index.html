@@ -282,7 +282,7 @@
         <div class="chart" id="ch-rank"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Deliveries, every crop year</h3><p><span data-u="Tot"></span> since Aug 1. Hover to compare all years at one week.</p></div>
+        <div class="panel-head"><h3>Deliveries, every crop year</h3><p><span data-u="Tot"></span> since Aug 1. One line per crop year.</p></div>
         <div class="legend" id="leg-delall"></div>
         <div class="chart" id="ch-delall" style="height:330px"></div>
       </div>
@@ -291,7 +291,7 @@
         <div class="chart" id="ch-proc" style="height:220px"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Elevator deliveries by province</h3><p>Percent of deliveries to elevators and producer cars. CGC rarely reports a province for direct-to-processor deliveries.</p></div>
+        <div class="panel-head"><h3>Elevator deliveries by province</h3><p>Percent of deliveries to elevators and producer cars.</p></div>
         <div class="legend" id="leg-prov"></div>
         <div class="chart" id="ch-prov" style="height:220px"></div>
       </div>
@@ -433,7 +433,7 @@
         <div class="chart" id="ch-ports" style="height:280px"></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Commercial stocks, every crop year</h3><p><span data-u="Tot"></span> at week end, all locations. Hover to compare all years at one week.</p></div>
+        <div class="panel-head"><h3>Commercial stocks, every crop year</h3><p><span data-u="Tot"></span> at week end, all locations. One line per crop year.</p></div>
         <div class="legend" id="leg-stkall"></div>
         <div class="chart" id="ch-stkall" style="height:280px"></div>
       </div>
@@ -443,7 +443,7 @@
         <div class="chart" id="ch-end" style="height:280px"></div>
       </div>
       <div class="panel wide" id="shipall-panel">
-        <div class="panel-head"><h3>Shipments out of country elevators, every crop year</h3><p><span data-u="Tot"></span> shipped from licensed country elevators to all destinations since Aug 1. With deliveries in, this is what builds or draws down country stocks. Hover to compare all years at one week.</p></div>
+        <div class="panel-head"><h3>Shipments out of country elevators, every crop year</h3><p><span data-u="Tot"></span> shipped from country elevators since Aug 1, all destinations. One line per crop year.</p></div>
         <div class="legend" id="leg-shipall"></div>
         <div class="chart" id="ch-shipall" style="height:280px"></div>
       </div>
@@ -1187,7 +1187,7 @@
     $("use-words").textContent = useWords;
 
     $("heroall-h").textContent = `Cumulative ${HERO.label.toLowerCase()}, every crop year`;
-    $("heroall-p").textContent = `${TOT_WORD} since Aug 1. Each line is one crop year. Hover to compare all years at one week.`;
+    $("heroall-p").textContent = `${TOT_WORD} since Aug 1. One line per crop year.`;
     legend($("leg-heroall"), [{ label: short(cur), color: HERO.color }, { label: short(lastYr), color: "var(--avg)" }, { label: "Earlier years", color: "var(--other)" }]);
     weekChart($("ch-heroall"), {
       aria: `Cumulative ${NAME} ${HERO.label.toLowerCase()} in every crop year`, sortTip: true,
@@ -1244,7 +1244,7 @@
     });
 
     $("stk-h").textContent = `Commercial stocks at week ${W_NOW} in each crop year`;
-    $("stk-p").textContent = `${TOT_WORD} held at week ${W_NOW} (~${weekDate(cur, W_NOW)}), by location. ${short(cur)} is shown at full strength.`;
+    $("stk-p").textContent = `${TOT_WORD} held at week ${W_NOW} (~${weekDate(cur, W_NOW)}), by location.`;
     legend($("leg-stkyr"), STOCKS.map((s) => ({ label: s.label, color: s.color, kind: "rect" })));
     yearBars($("ch-stkyr"), {
       years, aria: `${NAME} commercial stocks at week ${W_NOW} by crop year`,
@@ -1421,7 +1421,7 @@
       big(t1, (100 * sz.share).toFixed(1) + "%");
       line(t1, chip(sz.sized), " vs the usual share at this week");
       formula(t1, `= ${fx(sz.now)} delivered ÷ ${fx(sz.prod)} western crop`, "share-delivered");
-      note(t1, `Normally ${(100 * sz.normal).toFixed(1)}% by week ${W_NOW} (range ${(100 * sz.lo).toFixed(1)}–${(100 * sz.hi).toFixed(1)}%). StatCan puts the western crop at ${fmtKt(sz.prod)}, ${fmtPct(sz.size)} against the 5-yr average.`);
+      note(t1, `Normally ${(100 * sz.normal).toFixed(1)}% of the crop by week ${W_NOW} (range ${(100 * sz.lo).toFixed(1)}–${(100 * sz.hi).toFixed(1)}%). StatCan puts the western crop at ${fmtKt(sz.prod)}, ${fmtPct(sz.size)} against the 5-yr average.`);
     } else {
       big(t1, "–");
       note(t1, "No StatCan western production estimate for this crop year yet.");
@@ -1434,7 +1434,7 @@
     big(t3, fmtKt(pj.projected));
     line(t3, chip(pct(pj.projected, pj.lastFull)), ` vs ${short(lastYr)} (${fmtKt(pj.lastFull)})`);
     if (pj.projected != null) formula(t3, `= ${fx(pj.now)} delivered ÷ ${(100 * pj.share).toFixed(1)}% usually in by week ${W_NOW}`, "projection");
-    note(t3, pj.share != null ? `About ${Math.round(pj.share * 100)}% of the year's deliveries usually arrive by week ${W_NOW}. A pace estimate, not a forecast.` : "Not enough history");
+    note(t3, pj.share != null ? `${Math.round(pj.share * 100)}% of a normal year's deliveries are usually in by week ${W_NOW}. Not a forecast.` : "Not enough history");
 
     legend($("leg-delall"), [{ label: short(cur), color: "var(--deliveries)" }, { label: short(lastYr), color: "var(--avg)" }, { label: "Earlier years", color: "var(--other)" }]);
     weekChart($("ch-delall"), {
@@ -1498,7 +1498,8 @@
   }
   // country stocks over the 4-week average of weekly shipments out
   const coverSeries = (y) => weeksOfCover(stock("stocks_country", y), series.pship(y));
-  const signedKt = (v) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + fmtKt(Math.abs(v));
+  // signed changes: kt when under 100 kt, so small moves don't read as +0.016 Mt
+  const signedKt = (v) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + (Math.abs(v) < 100 ? Math.round(Math.abs(v)) + " kt" : fmtKt(Math.abs(v)));
   // tile builders for a .summary strip
   function tileKit(host) {
     host.replaceChildren();
@@ -1626,7 +1627,7 @@
       n++;
       const t = tile("Pacific: received / exported per week");
       big(t, `${n1(P.rec4)} / ${n1(P.exp4)} kt`);
-      note(t, `Last 4 weeks at Vancouver and Prince Rupert. Since Aug 1, receipts have run ${signedKt(P.gap.now)} ahead of exports, against ${signedKt(P.gap.avg)} on average by this week.`);
+      note(t, `Last 4 weeks at Vancouver and Prince Rupert. Since Aug 1, receipts minus exports: ${signedKt(P.gap.now)} (5-yr average by this week ${signedKt(P.gap.avg)}).`);
     }
     n++;
     const t2 = tile("Weeks of cover at port");
@@ -1955,6 +1956,8 @@
       $("fc-eyebrow").textContent = `StatCan canola production: ${(s.production_t / 1e6).toFixed(2)} Mt (${s.source}${s.released ? ", released " + new Date(s.released + "T12:00").toLocaleDateString("en-CA", { month: "short", day: "numeric" }) : ""}) · ${short(lastYr)}: ${(s.last_year_t / 1e6).toFixed(2)} Mt`;
     }
     const bucketOf = (t) => t <= 4 ? "1-4" : t <= 8 ? "5-8" : t <= 13 ? "9-13" : t <= 26 ? "14-26" : t <= 39 ? "27-39" : "40-51";
+    // one-line verdict per flow, from the backtest numbers below: does the model beat the simple rules?
+    const verdicts = [];
     for (const key of ["crush", "exports"]) {
       const host = $("fc-" + key), f = F.full_year[key], wk = F.weekly[key];
       host.replaceChildren();
@@ -2042,6 +2045,8 @@
       verdict.textContent = methods[0][0] === "combo"
         ? `From this point in the year the forecast has been the most accurate of these (±${bucket.combo.toFixed(1)}%).`
         : `From this point in the year, "${methods[0][1]}" alone (${fmtMt(methods[0][2])}) has been more accurate than the forecast: ±${bucket[methods[0][0]].toFixed(1)}% against ±${bucket.combo.toFixed(1)}%.`;
+      const gain = mErr < sErr ? Math.round(100 * (1 - mErr / sErr)) : 0;
+      verdicts.push(`${FC[key].label}: next 4 weeks ${gain >= 5 ? `${gain}% better than ${WK_NAMES[simple]}` : `no better than ${WK_NAMES[simple]}`}; full year ${methods[0][0] === "combo" ? "the forecast has been the most accurate from this week" : `"${methods[0][1].toLowerCase()}" has been more accurate from this week`}.`);
       const tw = document.createElement("div");
       tw.className = "fc-base-wrap";
       tw.appendChild(tbl);
@@ -2049,6 +2054,8 @@
       rangeChart(range, f, FC[key].color, short(lastYr));
       forecastWeeks(weekly, key, wk.forecast, FC[key].color);
     }
+
+    if (F.current_year === cur && F.origin_week === W_NOW) $("fc-sub").textContent += " " + verdicts.join(" ");
 
     // accuracy table: full-year mean absolute % error by origin week
     $("acc-p").textContent = `Average full-year forecast error (%) in the backtest, by how far into the crop year the forecast was made. Lower is better. The shaded row is where ${short(cur)} is now.`;

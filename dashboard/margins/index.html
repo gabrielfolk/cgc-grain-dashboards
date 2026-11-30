@@ -303,7 +303,6 @@
       <li>Deliveries: Canadian Grain Commission, <a href="https://www.grainscanada.gc.ca/en/grain-research/statistics/grain-statistics-weekly/" target="_blank" rel="noopener">Grain Statistics Weekly</a>, crop years 2013-14 onward. All 15 crops, with exports and stocks: <a href="../">Overview</a>. Producer deliveries, weekly values, the 5-year comparisons and crop sizes are defined on <a href="../methods/">Methods</a>.</li>
       <li>Margins: revenue is the Saskatchewan monthly farm price (StatCan table 32-10-0077, published about eight weeks after the month) times a trend yield, the average Saskatchewan yield of the five previous harvests (table 32-10-0359). Variable costs are the <a href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner" target="_blank" rel="noopener">Saskatchewan Crop Planning Guide</a> budgets for the Dark Brown soil zone (stubble seeded), published each January: seed, fertilizer, chemicals, fuel, repairs, custom work, insurance and operating interest. The series starts in 2017, when the guide moved to a higher-input system; earlier budgets are not comparable. These are budget margins for a typical grower, not farm survey results.</li>
       <li>Margins cover Saskatchewan; deliveries cover Western Canada. Peas use the yellow pea budget and lentils the red lentil budget, against StatCan's all-class prices. Malt and feed barley have separate prices and budgets but share one delivery series. Soybeans are left out (StatCan's Saskatchewan soybean price has too many gaps), as are crops without a budget.</li>
-      <li>Over 2017–2025, harvest-time margins were only weakly related to early-season delivery pace (correlation about 0.2), so the incentive-vs-deliveries chart describes where crops sit now rather than predicting deliveries.</li>
             <li id="gen"></li>
     </ul>
   </footer>
@@ -572,7 +571,7 @@
     const ctx = m === "apr"
       ? "SK seeded area is StatCan's estimate for that harvest (the current year is the latest in-season estimate)."
       : `Deliveries: share of StatCan's western production delivered ${`${y}-${+y + 1}` === cur ? `by week ${W_NOW}` : "over the crop year"}, against the usual share in the five crop years before. Barley rows share one delivery figure.`;
-    $("mrg-note").textContent = `Revenue = ${monthName(m)} Saskatchewan farm price × trend yield (average Saskatchewan yield of the five previous harvests). Costs are the Saskatchewan Crop Planning Guide budget for that year (${MG.meta.zone} soil zone, published in January). Variable costs are seed, fertilizer, chemicals, fuel, repairs, custom work, insurance and operating interest. Break-even = variable costs ÷ trend yield. y/y and vs 5-yr compare the same month, each year with its own costs. Peas use the yellow pea budget and lentils the red lentil budget, against StatCan's all-class prices. ${ctx} Click a column to sort, or a crop to open its page.`;
+    $("mrg-note").textContent = `Revenue = ${monthName(m)} Saskatchewan farm price × trend yield (average Saskatchewan yield of the five previous harvests). Costs: that year's Crop Planning Guide budget (${MG.meta.zone} zone). Break-even = variable costs ÷ trend yield. y/y and vs 5-yr compare the same month, each year with its own costs. ${ctx} Click a column to sort, or a crop to open its page.`;
   }
 
   // April margin vs the later month, per crop, for the chosen harvest
@@ -656,7 +655,7 @@
     const pts = acrePoints(), y = mState.year;
     const r = pearson(pts.map((p) => p.rel), pts.map((p) => p.area));
     const yrs = [...new Set(pts.map((p) => p.y))];
-    $("acres-p").textContent = `Each dot is a crop in one year, ${yrs[0]}–${yrs[yrs.length - 1]}. Across: change in April margin over variable costs from the year before, relative to the average change across these crops. Up: change in Saskatchewan seeded area. Correlation r = ${r.toFixed(2)} (n = ${pts.length}).`;
+    $("acres-p").textContent = `Each dot is a crop in one year, ${yrs[0]}–${yrs[yrs.length - 1]}. Across: change in April margin over variable costs from the year before, relative to the average change across these crops. Up: change in Saskatchewan seeded area. Margin change vs area change: r = ${r.toFixed(2)} (n = ${pts.length}).`;
     legend($("leg-acres"), [{ label: y, color: "--s1", kind: "rect" }, { label: "Other years", color: "--other", kind: "rect" }]);
     const host = $("ch-acres");
     host.replaceChildren();
@@ -868,7 +867,7 @@
         if (i === 0 || FLASH_COLS[i - 1][0] !== grp) td.classList.add("sep");
       });
     }
-    $("flash-note").textContent = `Margin = latest published Saskatchewan farm price (${nowMonth}) × trend yield, less the ${harvest} Crop Planning Guide variable costs (${MG.meta.zone} zone), $/ac; y/y compares the ${+harvest - 1} crop at the same month a year earlier. The latest price can be old-crop until StatCan publishes August. vs break-even = price against the price that just covers variable costs. Deliveries: Wk = week ${W_NOW}; y/y vs ${short(lastYr)} and vs 5-yr (${short(ref[0])} to ${short(lastYr)}) compare crop year to date at the same week. Sized to crop = share of StatCan's ${harvest} western production delivered, against the usual share by this week. Malt and feed barley share one delivery series. Click a column to sort, or a crop to open its page.`;
+    $("flash-note").textContent = `Margin = latest published Saskatchewan farm price (${nowMonth}) × trend yield, less the ${harvest} Crop Planning Guide variable costs (${MG.meta.zone} zone), $/ac; y/y compares the ${+harvest - 1} crop at the same month a year earlier. The latest price can be old-crop until August is out. vs break-even = price ÷ the price that just covers variable costs. Deliveries: Wk = week ${W_NOW}; y/y vs ${short(lastYr)} and vs 5-yr (${short(ref[0])} to ${short(lastYr)}) compare crop year to date at the same week. Sized to crop = share of StatCan's ${harvest} western production delivered, against the usual share by this week. Click a column to sort, or a crop to open its page.`;
   }
 
   // ---------- incentive vs deliveries ----------
@@ -879,7 +878,7 @@
       return { c, x: n.price / n.be_var - 1, y: s.sized, n, s };
     });
     $("quad-eyebrow").textContent = `${short(cur)} · week ${W_NOW} · ${nowMonth} prices`;
-    $("quad-sub").textContent = `Each crop's price against the price that covers its variable costs (across), and how fast it is being delivered against the usual share of the crop by week ${W_NOW} (up). This is where each crop sits now: in 2017–2025, harvest margins explained little of delivery pace.`;
+    $("quad-sub").textContent = `Each crop's price against the price that covers its variable costs (across), and how fast it is being delivered against the usual share of the crop by week ${W_NOW} (up). Where each crop sits now; not a prediction of delivery pace.`;
     const host = $("ch-quad");
     host.replaceChildren();
     const W = host.clientWidth, H = host.clientHeight;
