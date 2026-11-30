@@ -640,7 +640,7 @@ def model_demand(pr: dict, years: list[str], corn_west: dict, durum: float, avai
                  feedlot_wheat_sigma: float = feed_model.FEEDLOT_WHEAT_SIGMA,
                  days_on_feed_west: float | None = feed_model.DAYS_ON_FEED_WEST,
                  west_cow_t: float | None = None, west_bull_t: float = feed_model.WEST_BULL_BARLEY_T,
-                 dgs_ratios: str = "species") -> dict:
+                 dgs_ratios: str = "species", quebec_meal: str = "ontario") -> dict:
     """Feed demand from animal numbers (src/feed_model.py), priced off each region's grains:
     West = Alberta barley, durum and oats, Saskatchewan and Manitoba non-milling wheat, and US corn
     delivered to southern Alberta; East = Ontario.
@@ -667,7 +667,7 @@ def model_demand(pr: dict, years: list[str], corn_west: dict, durum: float, avai
     prices["west"]["corn"] = us
     basis["west"]["corn"] = {cy: price_basis(pr["cbot_corn"]["values"], cy) for cy in years}
     out = feed_model.demand([int(cy[:4]) for cy in years], prices, corn_west, durum, avail, sigma, alpha, cop, forage,
-                            feedlot_wheat_sigma, days_on_feed_west, west_cow_t, west_bull_t, dgs_ratios)
+                            feedlot_wheat_sigma, days_on_feed_west, west_cow_t, west_bull_t, dgs_ratios, quebec_meal)
     r1 = lambda d: {k: round(v, 1) for k, v in d.items()}
     r4 = lambda d: {k: round(v, 4) for k, v in d.items()}
     return {cy: {"by_region": {r: r1(v) for r, v in rec["by_region"].items()},
@@ -709,6 +709,8 @@ def ranges(durum_q: tuple) -> dict:
                             "high": round(feed_model.WEST_BULL_BARLEY_T, 4), "why": None},
         "dgs_ratios": {"label": "Distillers' grains displacement", "base": "species", "low": "us_average", "high": "energy_only",
                        "why": "per-species ratios (base) against the US average and the energy-only credit"},
+        "quebec_meal": {"label": "Quebec dairy and fed cattle meal rates", "base": "ontario", "low": "as_published", "high": "ontario",
+                        "why": "the 1999 study's Quebec figures (low) to Ontario's (base)"},
         "corn_basis": {"label": "US corn basis + freight, US$/bu", "base": CORN_BASIS_USD_BU, "low": CORN_BASIS_USD_BU - 0.4,
                        "high": CORN_BASIS_USD_BU + 0.4, "why": "an assumption, ± US$0.40"},
     }
@@ -786,12 +788,12 @@ def main() -> None:
 
     def run(sigma=sigma, alpha=alpha, hay_rate=HAY_GRAIN_RATE, cop_yield=COPRODUCT_YIELD, durum=durum, basis=CORN_BASIS_USD_BU,
             wheat_sigma=feed_model.FEEDLOT_WHEAT_SIGMA, dof_west=feed_model.DAYS_ON_FEED_WEST, cow=None,
-            bull=feed_model.WEST_BULL_BARLEY_T, dgs="species"):
+            bull=feed_model.WEST_BULL_BARLEY_T, dgs="species", quebec="ontario"):
         """One full model run (steps 1-3) at the given judgment inputs."""
         av = {r: {g: s_ for g, s_ in gs.items()} for r, gs in avail.items()}
         c = {r: {cy: v * cop_yield / COPRODUCT_YIELD for cy, v in g.items()} for r, g in cop.items()}
         d = model_demand(pr, yrs, corn_w, durum, av, sigma, alpha, c, {"west": {cy: hay_rate * v for cy, v in short.items()}}, basis,
-                         wheat_sigma, dof_west, cow, bull, dgs)
+                         wheat_sigma, dof_west, cow, bull, dgs, quebec)
         for cy, o in corn_origin(d, cornd, prod).items():
             for r in REGIONS:
                 d[cy]["by_region"][r]["corn_ca"] = o[r]["ca"]
@@ -828,7 +830,7 @@ def main() -> None:
                 f"{B['base'] * 1000:.0f} kg (Manitoba's 2027 guides)")
     arg = {"price_elasticity": "sigma", "alpha": "alpha", "hay_rate": "hay_rate", "coproduct_yield": "cop_yield",
            "durum_share": "durum", "corn_basis": "basis", "feedlot_wheat_sigma": "wheat_sigma", "days_on_feed_west": "dof_west",
-           "west_cow_grain": "cow", "west_bull_grain": "bull", "dgs_ratios": "dgs"}
+           "west_cow_grain": "cow", "west_bull_grain": "bull", "dgs_ratios": "dgs", "quebec_meal": "quebec"}
     runs = {k: (totals(run(**{arg[k]: v["low"]})), totals(run(**{arg[k]: v["high"]}))) for k, v in R.items()}
     rng, sens = uncertainty(totals(demand), runs)
     for cy in demand:

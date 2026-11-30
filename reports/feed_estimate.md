@@ -1,7 +1,7 @@
 # Feed use: our estimate by commodity, and StatCan's residual
 
 Built by `.venv/bin/python src/feed_data.py` (with `src/feed_model.py`) into `dashboard/feed/data.json` and shown
-on the Feed Grains page. Figures below are from the 2026-27 build (CGC week 16, built 2026-11-30; StatCan tables as of November 2026; co-product credit and protein meals added 2026-11-30; cattle rates updated 2026-11-26, calf-fed share and cattle ranges from the National Beef Sustainability Assessment the same day).
+on the Feed Grains page. Figures below are from the 2026-27 build (CGC week 16, built 2026-11-30; StatCan tables as of November 2026; co-product credit, protein meals and Quebec meal rates added 2026-11-30; cattle rates updated 2026-11-26, calf-fed share and cattle ranges from the National Beef Sustainability Assessment the same day).
 
 The page has one estimate, the model in Part 1: domestic feed use by commodity (barley, wheat, durum, oats,
 Canadian and US corn) for Western and Eastern Canada, and how it is built. StatCan's "animal feed, waste and
@@ -319,29 +319,35 @@ Soybean and canola meal fed, by region (`feed_model.meal_demand()`, then the co-
   5/12 and 7/12) − the change in crushers' stocks. It also counts pet food and other non-feed use, so the model should
   sit below it. Soybean meal output is suppressed before 2015-16 and from 2025.
 
-2026-27: soybean meal 1,946 kt (West 610, East 1,336), canola meal 872 kt (West 674, East 198).
+2026-27: soybean meal 2,337 kt (West 610, East 1,727), canola meal 862 kt (West 674, East 188).
 
 | Crop year | Soybean meal, model | Soybean meal, apparent | Canola meal, model | Canola meal, apparent |
 |---|---|---|---|---|
-| 2015-16 | 1,684 | 2,024 | 732 | 565 |
-| 2016-17 | 1,722 | 2,049 | 747 | 680 |
-| 2017-18 | 1,763 | 2,154 | 767 | 526 |
-| 2018-19 | 1,736 | 2,255 | 766 | 552 |
-| 2019-20 | 1,834 | 2,147 | 793 | 747 |
-| 2020-21 | 1,871 | 2,133 | 826 | 929 |
-| 2021-22 | 1,812 | 2,276 | 814 | 137 |
-| 2022-23 | 1,876 | 2,223 | 822 | 794 |
-| 2023-24 | 1,831 | 2,222 | 828 | 773 |
-| 2024-25 | 1,876 | – | 828 | 898 |
-| 2025-26 | 1,927 | – | 850 | – |
-| 2026-27 | 1,946 | – | 872 | – |
+| 2015-16 | 2,034 | 2,024 | 720 | 565 |
+| 2016-17 | 2,084 | 2,049 | 735 | 680 |
+| 2017-18 | 2,133 | 2,154 | 755 | 526 |
+| 2018-19 | 2,109 | 2,255 | 756 | 552 |
+| 2019-20 | 2,212 | 2,147 | 781 | 747 |
+| 2020-21 | 2,256 | 2,133 | 814 | 929 |
+| 2021-22 | 2,188 | 2,276 | 803 | 137 |
+| 2022-23 | 2,255 | 2,223 | 810 | 794 |
+| 2023-24 | 2,208 | 2,222 | 818 | 773 |
+| 2024-25 | 2,261 | – | 818 | 898 |
+| 2025-26 | 2,319 | – | 840 | – |
+| 2026-27 | 2,337 | – | 862 | – |
 
-- **Soybean meal runs about 15% below apparent use,** canola meal within about 10% in recent years. Before the
-  co-product credit, the model ran 5–10% above apparent use for soybean meal, which was the wrong way round.
+- **Soybean meal is within about 3% of apparent use** (2015-16 to 2023-24), sometimes above it; canola meal within
+  about 6% in recent years. That leaves little room for pet food and other non-feed use, which apparent use also
+  counts, so the model may run slightly high; the co-product credit (second-hand ratios) is the main open question.
+  With Quebec's published rates (below) soybean meal ran about 15% below; with no co-product meal credit, 5–10% above.
 - **2021-22 canola meal** (137 kt apparent) is the calendar-year trade mismatch: crush fell in the drought, exports
   lagged. Monthly trade (Comtrade's monthly preview) would fix it; not done yet.
-- **Quebec's 1999 rates carry little meal** (0.07 t per dairy cow, split evenly, against Ontario's 0.69 t): its protein
-  was likely in commercial complete feed, which the study lists separately. The East may run low.
+- **Quebec's 1999 meal rates for dairy cows and fed cattle are replaced with Ontario's** (since 2026-11-30;
+  `feed_model.QUEBEC_MEAL_FIX`). They look like placeholders: soybean and canola meal split exactly evenly (0.035 and
+  0.035 t per dairy cow, 0.032 and 0.032 per fed animal, the steer row repeating 0.032 across six columns), against
+  Ontario's 0.686 and 0.249 t of soybean meal on the same corn-based rations. Quebec's grain rates and its other
+  classes (hogs, poultry, dairy heifers, in line with Ontario's) are kept. The published rates are the low end of the
+  range. The fix is for the data problem, not to match apparent use.
 
 ## Measured comparisons
 
@@ -367,15 +373,16 @@ independent. 2026-27, Canada (kt):
 | Price elasticity (assumption) | 0.5 to 1.5 | −6 / +7 | −16 / +20 | ±10 | −24 / +26 | −12 / +13 | ±2 | +54 / −60 | – | – |
 | Availability elasticity (assumption) | 0 to 2 | ±8 | +6 / −8 | ±27 | ±8 | +36 / −33 | – | ±1 | – | – |
 | Grain per t of hay short | 0 to 0.71 | −364 / +997 | −338 / +916 | −41 / +106 | −11 / +29 | −8 / +18 | – | +34 / −73 | 0 / +1 | 0 / +1 |
-| Co-product yield (± 20%) | 0.24 to 0.36 | ±290 | ±44 | ±28 | ±1 | ±5 | ±205 | ±7 | ±116 | ±18 |
-| Distillers' grains displacement | US average (0.554 corn, 0.072 meal) to energy only (1.0 barley-eq, no meal); base per species | +376 / −282 | +84 / 0 | +26 / −42 | +2 / 0 | +11 / +2 | +243 / −235 | +10 / −6 | +465 / +581 | +70 / +90 |
+| Co-product yield (± 20%) | 0.24 to 0.36 | ±290 | ±44 | ±28 | ±1 | ±5 | ±205 | ±7 | ±120 | ±15 |
+| Distillers' grains displacement | US average (0.554 corn, 0.072 meal) to energy only (1.0 barley-eq, no meal); base per species | +376 / −282 | +84 / 0 | +26 / −42 | +2 / 0 | +11 / +2 | +243 / −235 | +10 / −6 | +480 / +598 | +56 / +74 |
+| Quebec dairy and fed cattle meal rates | the 1999 study's Quebec figures to Ontario's (the base) | – | – | – | – | – | – | – | −391 / 0 | +10 / 0 |
 | Western feedlot grain, as days on feed | 172 (StatCan inventories) to 240 (NBSA 2021 rations) | −463 / +1,138 | −380 / +941 | −53 / +128 | −14 / +36 | −8 / +16 | – | −8 / +17 | 0 / +1 | 0 / +1 |
 | Western beef cow grain | 22 kg (NBSA) to 184 kg (Manitoba 2027 guide) a head; base the 1999 rates | −405 / +117 | −297 / +73 | −32 / +6 | −9 / +2 | −76 / +39 | – | +8 / −3 | – | – |
 | Western bull grain | 32 kg (NBSA) to 381 kg (Manitoba 2027 guides, the base) | −66 / 0 | −41 / 0 | −4 / 0 | −1 / 0 | −21 / 0 | – | +2 / 0 | – | – |
 | Western feedlot wheat elasticity (assumption) | 1 to 8 | +8 / −14 | +112 / −205 | −86 / +158 | −24 / +44 | – | – | +6 / −10 | – | – |
 | Durum share (middle half of production shares) | 18.0% to 19.6% | – | ±2 | +9 / −7 | −12 / +9 | – | – | ±1 | – | – |
 | US corn basis + freight (assumption) | US$1.20 to 2.00 | – | ±4 | ±1 | – | – | – | ±4 | – | – |
-| **Combined range** | | **18.9–21.3 Mt** | **5.29–7.24 Mt** | **1.71–2.07 Mt** | **214–326 kt** | **300–448 kt** | **9.16–9.79 Mt** | **1.77–1.93 Mt** | **1.83–2.70 Mt** | **854–988 kt** |
+| **Combined range** | | **18.9–21.3 Mt** | **5.29–7.24 Mt** | **1.71–2.07 Mt** | **214–326 kt** | **300–448 kt** | **9.16–9.79 Mt** | **1.77–1.93 Mt** | **1.93–3.11 Mt** | **848–956 kt** |
 
 - **Feedlot grain per animal now sets the widest range** (−0.5 / +1.1 Mt), since the NBSA's rations feed 25% more
   than the model; the high side is mostly barley.

@@ -596,19 +596,31 @@ DGS_RATIOS = {
 }
 
 
-def meal_coefficients() -> dict:
+# Quebec's 1999 meal rates for dairy cows and fed cattle look like placeholders: soybean and canola meal
+# split exactly evenly (0.035/0.035 t per cow, 0.032/0.032 per fed animal, the steer row repeating 0.032 across
+# six columns), against Ontario's 0.686 and 0.249 t of soybean meal on the same corn-based rations. By
+# default those two Quebec rows take Ontario's meal rates (Quebec's grain rates are kept); "as_published"
+# keeps the study's figures (the low end of the range).
+QUEBEC_MEAL_FIX = ("Dairy Cows", "Steers & Heifers Slaughter")
+
+
+def meal_coefficients(quebec: str = "ontario") -> dict:
     """{province: {subclass: {meal: t per head}}} from the 1999 study; suppressed provincial values
-    fall back to the Canada rate, as for grain."""
+    fall back to the Canada rate, as for grain. quebec="ontario" gives Quebec's dairy cows and fed
+    cattle Ontario's meal rates (QUEBEC_MEAL_FIX); "as_published" keeps the study's."""
     c = pd.read_csv(COEFFS)
     canada = {r.subclass: r for r in c[c.province == "Canada"].itertuples()}
     out: dict = {}
     for r in c.itertuples():
         src = r if not pd.isna(r.complete) else canada[r.subclass]
         out.setdefault(r.province, {})[r.subclass] = {m: float(getattr(src, m)) for m in MEALS}
+    if quebec == "ontario":
+        for cls in QUEBEC_MEAL_FIX:
+            out["Quebec"][cls] = dict(out["Ontario"][cls])
     return out
 
 
-def meal_demand(years: list[int]) -> dict:
+def meal_demand(years: list[int], quebec: str = "ontario") -> dict:
     """Soybean and canola meal fed, kt, by crop year, region and livestock group, at the 1999 study's
     meal rates per head and the grain model's animal numbers and per-head factors: hogs scaled by
     the Manitoba farrow-finish guide (and finishing pigs by carcass weight), dairy cows by milk per
@@ -616,7 +628,7 @@ def meal_demand(years: list[int]) -> dict:
     x carcass weight. Backgrounders get none (the study has no backgrounding class), nor do the
     western classes whose grain comes from the 2027 Manitoba guides beyond their 1999 meal rate.
     Returns {crop_year: {"by_region": {region: {meal: kt}}, "by_group": {region: {group: {meal: kt}}}}}."""
-    coef, kgpb = meal_coefficients(), poultry_kg_per_bird_1999()
+    coef, kgpb = meal_coefficients(quebec), poultry_kg_per_bird_1999()
     pops = copy.deepcopy(_populations(tuple(sorted(set(years) | {min(years) - 1}))))
     project_marketings(pops)
     cw = [pop["_meta"]["cattle_weight"] for pop in pops.values() if pop["_meta"]["cattle_weight"]]
@@ -717,7 +729,7 @@ def demand(years: list[int], prices: dict, corn_west: dict | None = None, durum_
            availability: dict | None = None, sigma: float = SIGMA, alpha: float = 0.0, coproducts: dict | None = None,
            forage: dict | None = None, feedlot_wheat_sigma: float = FEEDLOT_WHEAT_SIGMA,
            days_on_feed_west: float | None = DAYS_ON_FEED_WEST, west_cow_t: float | None = None,
-           west_bull_t: float = WEST_BULL_BARLEY_T, dgs_ratios: str = "species") -> dict:
+           west_bull_t: float = WEST_BULL_BARLEY_T, dgs_ratios: str = "species", quebec_meal: str = "ontario") -> dict:
     """Feed grain and protein meal demand by crop year: {crop_year: {"by_region": {region: {grain: kt}},
     "by_group": {region: {group: kt barley-eq}}, ...}}.
 
@@ -756,7 +768,7 @@ def demand(years: list[int], prices: dict, corn_west: dict | None = None, durum_
     coproducts = coproducts or {}
     forage = forage or {}
     ratios = DGS_RATIOS[dgs_ratios]
-    meals = meal_demand(years)
+    meals = meal_demand(years, quebec_meal)
     corn_west = corn_west or {}
     availability = availability or {}
     region_of = lambda p: "west" if p in WEST else "east"
