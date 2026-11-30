@@ -21,7 +21,10 @@ numbers, published rations, prices and supply:
     forage          extra grain fed to cattle when hay is short, West: the Saskatchewan ration guide's
                     barley per tonne of hay replaced (hay_shortfall())
     co-products     distillers' grains and corn gluten feed from grain processed by industry,
-                    netted out of each region's grain energy (coproducts())
+                    replacing grain and protein meal at per-species ratios (coproducts(),
+                    feed_model.DGS_RATIOS)
+    protein meals   soybean and canola meal at the 1999 study's rates per head (feed_model.meal_demand()),
+                    less the co-product credit; compared with apparent domestic use (meal_supply())
 
 StatCan's "animal feed, waste and dockage", a residual of its supply and disposition balance
 (what is left after exports, processing, seed and stocks, so it also carries waste, dockage and
@@ -98,10 +101,12 @@ AVAILABILITY_ELASTICITY = 1.0
 HAY_GRAIN_RATE = 4 / 21
 # Co-products fed in place of grain: tonnes of distillers' grains (dry-grind ethanol) or corn gluten
 # feed (wet milling) per tonne of grain processed. A bushel of corn (56 lb) yields about 17 lb of
-# distillers' grains, 0.30 t/t; wheat ethanol is similar. Fed at barley's energy: distillers' grains
-# have about corn's energy, but part of what is fed replaces protein meal rather than grain.
+# distillers' grains, 0.30 t/t; wheat ethanol is similar. What each tonne replaces (corn and protein
+# meal, by livestock group) is feed_model.DGS_RATIOS.
 COPRODUCT_YIELD = 0.30
-COPRODUCT_ENERGY = 1.0
+# Protein meal trade (UN Comtrade HS codes): soybean meal, and low-erucic rapeseed (canola) meal
+MEAL_HS = {"soymeal": "230400", "canolameal": "230641"}
+MEAL_CRUSH = {"soymeal": "Soybeans", "canolameal": "Canola (rapeseed)"}
 
 
 def crop_year_of(date: pd.Timestamp) -> str:
@@ -508,13 +513,55 @@ def corn_origin(demand: dict, cornd: dict, prod: dict) -> dict:
     return out
 
 
+def meal_supply(years: list[str]) -> dict:
+    """Apparent domestic use of soybean and canola meal, Canada, kt by crop year: meal produced by
+    crushers (StatCan 32-10-0352, monthly, August to July) + imports - exports (UN Comtrade, Canada
+    reporting; calendar years put on the crop year at 5/12 of the first and 7/12 of the second) - the
+    change in crushers' meal stocks (July 31 to July 31, where published). Also counts pet food and
+    other non-feed use. A comparison only, not a model input. Crop years with a month of production
+    suppressed, or trade not yet published, are left out. Returns {meal: {cy: {produced, imports,
+    exports, stock_change, domestic}}}."""
+    d = external.statcan("32100352")
+    d = d.assign(v=pd.to_numeric(d["VALUE"], errors="coerce"), date=pd.to_datetime(d["REF_DATE"]))
+    out = {}
+    for meal, com in MEAL_CRUSH.items():
+        m = d[d["Commodity"] == com]
+        prod = m[m["Process"] == "Meal produced"].set_index("date")["v"]
+        stk = m[m["Process"] == "Meal produced (stocks)"].set_index("date")["v"]
+        trade = external.comtrade_canada_world(MEAL_HS[meal], 2012)
+        rec = {}
+        for cy in years:
+            y0 = int(cy[:4])
+            p = prod[(prod.index >= f"{y0}-08-01") & (prod.index <= f"{y0 + 1}-07-01")]
+            if len(p) < 12 or p.isna().any():
+                continue
+            flow = lambda k: (5 / 12 * trade[y0][k]["kg"] + 7 / 12 * trade[y0 + 1][k]["kg"]) / 1e6 \
+                if trade.get(y0, {}).get(k) and trade.get(y0 + 1, {}).get(k) else None
+            x, i = flow("exports"), flow("imports")
+            if x is None or i is None:
+                continue
+            o, c = stk.get(pd.Timestamp(f"{y0}-07-01")), stk.get(pd.Timestamp(f"{y0 + 1}-07-01"))
+            ds = (c - o) / 1e3 if o is not None and c is not None and not pd.isna(o) and not pd.isna(c) else None
+            produced = float(p.sum()) / 1e3
+            rec[cy] = {"produced": round(produced, 1), "imports": round(i, 1), "exports": round(x, 1),
+                       "stock_change": None if ds is None else round(ds, 1), "domestic": round(produced + i - x - (ds or 0.0), 1)}
+        out[meal] = rec
+    return out
+
+
+def meal_trade_input() -> str:
+    """The page's Inputs entry for the UN Comtrade meal trade: the calendar years cached for both meals."""
+    years = [set(y for y, v in external.comtrade_canada_world(hs, 2012).items() if v.get("exports") and v.get("imports")) for hs in MEAL_HS.values()]
+    both = sorted(set.intersection(*years)) if all(years) else []
+    return f"UN Comtrade soybean and canola meal trade, calendar years {both[0]}–{both[-1]}" if both else "UN Comtrade meal trade: not available"
+
+
 def coproducts(sd: dict, cornd: dict, years: list[str]) -> tuple[dict, dict]:
     """Co-products fed in place of grain, barley-equivalent kt by region and crop year.
     East: Canada's corn for food and industrial use (32-10-0014: ethanol, wet milling; almost all
     in Ontario and Quebec; March scaled to the full year until August is out). West: industrial use
-    of wheat excluding durum (32-10-0013: prairie ethanol plants). Each x COPRODUCT_YIELD x
-    COPRODUCT_ENERGY. A crop year not yet published repeats the latest one. Returns (barley-eq kt,
-    grain processed kt)."""
+    of wheat excluding durum (32-10-0013: prairie ethanol plants). Each x COPRODUCT_YIELD. A crop
+    year not yet published repeats the latest one. Returns (co-products kt, grain processed kt)."""
     grain = {"west": {}, "east": {}}
     for cy in years:
         w = sd.get("wheat", {}).get(cy, {}).get("jul", {}).get("industrial")
@@ -529,7 +576,7 @@ def coproducts(sd: dict, cornd: dict, years: list[str]) -> tuple[dict, dict]:
                 prior = [k for k in sorted(g) if k < cy]
                 if prior:
                     g[cy] = g[prior[-1]]
-    beq = {r: {cy: v * COPRODUCT_YIELD * COPRODUCT_ENERGY for cy, v in g.items()} for r, g in grain.items()}
+    beq = {r: {cy: v * COPRODUCT_YIELD for cy, v in g.items()} for r, g in grain.items()}
     rd = lambda d: {r: {cy: round(v, 1) for cy, v in g.items()} for r, g in d.items()}
     return rd(beq), rd(grain)
 
@@ -592,7 +639,8 @@ def model_demand(pr: dict, years: list[str], corn_west: dict, durum: float, avai
                  forage: dict | None = None, basis_usd_bu: float = CORN_BASIS_USD_BU,
                  feedlot_wheat_sigma: float = feed_model.FEEDLOT_WHEAT_SIGMA,
                  days_on_feed_west: float | None = feed_model.DAYS_ON_FEED_WEST,
-                 west_cow_t: float | None = None, west_bull_t: float = feed_model.WEST_BULL_BARLEY_T) -> dict:
+                 west_cow_t: float | None = None, west_bull_t: float = feed_model.WEST_BULL_BARLEY_T,
+                 dgs_ratios: str = "species") -> dict:
     """Feed demand from animal numbers (src/feed_model.py), priced off each region's grains:
     West = Alberta barley, durum and oats, Saskatchewan and Manitoba non-milling wheat, and US corn
     delivered to southern Alberta; East = Ontario.
@@ -619,7 +667,7 @@ def model_demand(pr: dict, years: list[str], corn_west: dict, durum: float, avai
     prices["west"]["corn"] = us
     basis["west"]["corn"] = {cy: price_basis(pr["cbot_corn"]["values"], cy) for cy in years}
     out = feed_model.demand([int(cy[:4]) for cy in years], prices, corn_west, durum, avail, sigma, alpha, cop, forage,
-                            feedlot_wheat_sigma, days_on_feed_west, west_cow_t, west_bull_t)
+                            feedlot_wheat_sigma, days_on_feed_west, west_cow_t, west_bull_t, dgs_ratios)
     r1 = lambda d: {k: round(v, 1) for k, v in d.items()}
     r4 = lambda d: {k: round(v, 4) for k, v in d.items()}
     return {cy: {"by_region": {r: r1(v) for r, v in rec["by_region"].items()},
@@ -628,7 +676,9 @@ def model_demand(pr: dict, years: list[str], corn_west: dict, durum: float, avai
                  "base_mix": {r: r4(v) for r, v in rec["base_mix"].items()},
                  "prices": {r: {g: round(prices[r][g][cy], 1) for g in prices[r] if cy in prices[r][g]} for r in prices},
                  "price_basis": {r: {g: basis[r][g][cy] for g in basis[r]} for r in basis},
-                 "drivers": rec["drivers"], "meta": rec["meta"], "corn_west": rec["corn_west"]}
+                 "drivers": rec["drivers"], "meta": rec["meta"], "corn_west": rec["corn_west"],
+                 "meals": {r: r1(v) for r, v in rec["meals"].items()}, "meals_gross": {r: r1(v) for r, v in rec["meals_gross"].items()},
+                 "meal_credit": r1(rec["meal_credit"]), "meals_by_group": rec["meals_by_group"]}
             for cy, rec in out.items()}
 
 
@@ -657,6 +707,8 @@ def ranges(durum_q: tuple) -> dict:
                            "high": feed_model.WEST_COW_GUIDE_T[1], "why": None},
         "west_bull_grain": {"label": "Western bull grain, t a head", "base": round(feed_model.WEST_BULL_BARLEY_T, 4), "low": None,
                             "high": round(feed_model.WEST_BULL_BARLEY_T, 4), "why": None},
+        "dgs_ratios": {"label": "Distillers' grains displacement", "base": "species", "low": "us_average", "high": "energy_only",
+                       "why": "per-species ratios (base) against the US average and the energy-only credit"},
         "corn_basis": {"label": "US corn basis + freight, US$/bu", "base": CORN_BASIS_USD_BU, "low": CORN_BASIS_USD_BU - 0.4,
                        "high": CORN_BASIS_USD_BU + 0.4, "why": "an assumption, ± US$0.40"},
     }
@@ -668,7 +720,8 @@ def totals(demand: dict) -> dict:
     out = {}
     for cy, rec in demand.items():
         b = rec["by_region"]
-        reg = {r: {k: b[r].get(k, 0.0) for k in keys} | {"total": sum(b[r][g] for g in GRAINS)} for r in REGIONS}
+        reg = {r: {k: b[r].get(k, 0.0) for k in keys} | {"total": sum(b[r][g] for g in GRAINS)}
+               | {m: rec["meals"][r][m] for m in feed_model.MEALS} | {"meals": sum(rec["meals"][r].values())} for r in REGIONS}
         reg["canada"] = {k: reg["west"][k] + reg["east"][k] for k in reg["west"]}
         out[cy] = reg
     return out
@@ -733,12 +786,12 @@ def main() -> None:
 
     def run(sigma=sigma, alpha=alpha, hay_rate=HAY_GRAIN_RATE, cop_yield=COPRODUCT_YIELD, durum=durum, basis=CORN_BASIS_USD_BU,
             wheat_sigma=feed_model.FEEDLOT_WHEAT_SIGMA, dof_west=feed_model.DAYS_ON_FEED_WEST, cow=None,
-            bull=feed_model.WEST_BULL_BARLEY_T):
+            bull=feed_model.WEST_BULL_BARLEY_T, dgs="species"):
         """One full model run (steps 1-3) at the given judgment inputs."""
         av = {r: {g: s_ for g, s_ in gs.items()} for r, gs in avail.items()}
         c = {r: {cy: v * cop_yield / COPRODUCT_YIELD for cy, v in g.items()} for r, g in cop.items()}
         d = model_demand(pr, yrs, corn_w, durum, av, sigma, alpha, c, {"west": {cy: hay_rate * v for cy, v in short.items()}}, basis,
-                         wheat_sigma, dof_west, cow, bull)
+                         wheat_sigma, dof_west, cow, bull, dgs)
         for cy, o in corn_origin(d, cornd, prod).items():
             for r in REGIONS:
                 d[cy]["by_region"][r]["corn_ca"] = o[r]["ca"]
@@ -775,7 +828,7 @@ def main() -> None:
                 f"{B['base'] * 1000:.0f} kg (Manitoba's 2027 guides)")
     arg = {"price_elasticity": "sigma", "alpha": "alpha", "hay_rate": "hay_rate", "coproduct_yield": "cop_yield",
            "durum_share": "durum", "corn_basis": "basis", "feedlot_wheat_sigma": "wheat_sigma", "days_on_feed_west": "dof_west",
-           "west_cow_grain": "cow", "west_bull_grain": "bull"}
+           "west_cow_grain": "cow", "west_bull_grain": "bull", "dgs_ratios": "dgs"}
     runs = {k: (totals(run(**{arg[k]: v["low"]})), totals(run(**{arg[k]: v["high"]}))) for k, v in R.items()}
     rng, sens = uncertainty(totals(demand), runs)
     for cy in demand:
@@ -791,6 +844,8 @@ def main() -> None:
                      inputs.statcan("StatCan farm supply and disposition", "32100015"),
                      inputs.production(),
                      inputs.statcan("StatCan farm prices", "32100077"),
+                     inputs.statcan("StatCan oilseed crushing", "32100352"),
+                     meal_trade_input(),
                      inputs.markets("CBOT corn and USD/CAD", "ZC=F", "CAD=X"),
                  ],
                  "assumptions": {"energy_vs_barley": ENERGY, "corn_basis_usd_bu": CORN_BASIS_USD_BU, "bu_corn_per_t": BU_CORN_PER_T},
@@ -798,6 +853,8 @@ def main() -> None:
                  "price_geos": {"west": PRICE_GEOS, "east": {g: ["Ontario"] for g in EAST_PRICE_SERIES}}},
         "regional_feed": regional,
         "cgc_feed_shipments": {"kt": cgc_feed[0], "week": cgc_feed[1]},
+        "meal_supply": meal_supply(yrs),
+        "dgs_ratios": {k: {g: list(v) for g, v in s.items()} for k, s in feed_model.DGS_RATIOS.items()},
         "lca_check": lca | {"calf_fed_share": CALF_FED_SHARE, "model_t_per_fed": {cy: round(v, 3) for cy, v in t_fed.items()}},
         "nbsa_check": nbsa | {"calf_fed_share": CALF_FED_SHARE, "model_t_per_fed_2021": round(float(t21), 3)},
         "prices": pr,
@@ -813,7 +870,7 @@ def main() -> None:
                               "durum_share_west": round(durum, 4), "durum_share_years": durum_years,
                               "sigma": round(sigma, 3), "alpha": round(alpha, 3), "fed_share": feed_model.FED_SHARE,
                               "energy": feed_model.ENERGY, "supply": supply,
-                              "coproduct_yield": COPRODUCT_YIELD, "coproduct_energy": COPRODUCT_ENERGY, "processed": processed,
+                              "coproduct_yield": COPRODUCT_YIELD, "coproducts_kt": cop, "processed": processed,
                               "hay_grain_rate": round(HAY_GRAIN_RATE, 4), "hay": hay, "price_elasticity": PRICE_ELASTICITY,
                               "corn_west_measured": {cy: round(v, 1) for cy, v in corn_w.items()}},
         "uncertainty": {"inputs": {k: {kk: (round(vv, 4) if isinstance(vv, float) else vv) for kk, vv in v.items()} for k, v in R.items()},

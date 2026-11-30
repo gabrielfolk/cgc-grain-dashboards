@@ -68,6 +68,7 @@ StatCan data is published with a lag; `src/external.py --refresh` picks up new r
 | [32-10-0013](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210001301) | Supply and disposition of grains, Canada | Feed page: StatCan feed use (the reference) and the model's availability index (supply = carry-in + production + imports) for barley, wheat, durum, oats |
 | [32-10-0014](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210001401) | Supply and disposition of corn: Canada, Ontario, Quebec, other provinces | Feed page: corn feed by region (western corn in the model), and corn imports by region (corn by origin) |
 | [32-10-0015](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210001501) | Farm supply and disposition of grains, by region | Feed page: on-farm feed by region (basis of the regional split) |
+| [32-10-0352](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210035201) | Crushing statistics of major oilseeds, monthly, Canada | Feed page: canola and soybean meal produced and crushers' meal stocks, for apparent domestic meal use (comparison only). Soybean figures are suppressed before Aug 2015 and from 2025 |
 | [32-10-0130](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210013001) | Cattle inventories, by class, farm type and province | Feed model: cattle on feeding and feeder operations, cows, heifers, bulls |
 | [32-10-0160](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210016001) | Hog inventories, by class and province | Feed model: sows, boars |
 | [32-10-0200](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210020001) | Supply and disposition of hogs, by province | Demand model: pig crop and pigs finished in each province |
@@ -117,6 +118,10 @@ Table 32-10-0007 (stocks) is in the cache but not used yet.
   CGC's weekly data does not see (CGC shows 23–50 kt of mustard exports a year; Comtrade 87–121 kt).
 - `external.comtrade_canada_us(hs, first_year)`, cached in `data/raw/external/comtrade_<hs>.json`. `--refresh`
   re-downloads it at most monthly; unpublished years are retried on each build; a failed call keeps the cache.
+- Feed page: protein meal trade, HS 2304.00 soybean meal and 2306.41 canola (low-erucic rapeseed) meal, from 2012,
+  Canada's exports to and imports from the world, for apparent domestic meal use (`external.comtrade_canada_world()`,
+  cached in `data/raw/external/comtradeworld_<hs>.json`). Comtrade leaves soybean meal's net weight empty for 2020
+  and 2023 exports; the alternate quantity (kg) is used there.
 - Turn it on for another crop with `"trade": {"hs": ..., "hs_label": ..., "first_year": ...}` in its `GRAINS` entry.
 
 ## Market data
@@ -158,7 +163,7 @@ stocks; `null` for weeks not yet reported.
 | `dashboard/data.json` (overview) | `dashboard_data.py` | `grains`, `deliveries`, `stocks`, `province`, `channel`, `province_weekly`, `exports`, `process`, `elevator_deliveries`, `elevator_shipments` (into and out of country elevators), `production`, `groups` |
 | `dashboard/<crop>/data.json` | `grain_data.py` | `flows` (deliveries, process, feed, exports and receipts by port, Thunder Bay disposition, elevator throughput, eastern exports), `stocks`, `province`, `channel`, `production`, `grades`; `meta` holds the page's title, lede, notes and settings |
 | `dashboard/canola/forecast.json` | `canola_forecast.py` | `weekly` and `full_year` forecasts for crush and exports, `supply`, backtest results |
-| `dashboard/feed/data.json` | `feed_data.py`, `feed_model.py` | `demand_model` (by crop year: `by_region` grain kt incl. `corn_ca` / `corn_us`, `by_group` barley-equivalent kt, `drivers`, `base_mix`, `relative_price`, `availability`, `prices`, `corn_origin`, `meta`), `demand_model_meta` (rates, elasticities, supply), `regional_feed` (StatCan split by region), `prices` (Alberta, `ontario`, CBOT, FX), `model.fit` (share regression), `panel` (StatCan by crop year) |
+| `dashboard/feed/data.json` | `feed_data.py`, `feed_model.py` | `demand_model` (by crop year: `by_region` grain kt incl. `corn_ca` / `corn_us`, `by_group` barley-equivalent kt, `drivers`, `base_mix`, `relative_price`, `availability`, `prices`, `corn_origin`, `meta`), `demand_model_meta` (rates, elasticities, supply), `regional_feed` (StatCan split by region), `prices` (Alberta, `ontario`, CBOT, FX), `panel` (StatCan by crop year); per crop year also `meals`, `meals_gross`, `meal_credit`, `meals_by_group` (soybean and canola meal kt); `meal_supply` (apparent domestic meal use), `dgs_ratios` (co-product displacement) |
 | `dashboard/margins/data.json` | `margins_data.py` | `deliveries`, `production` and `margins` (`rows` by crop and year, `now`) |
 | `dashboard/methods/data.json` | `methods_data.py` | `revisions`: CGC's revision gap (crop-year total against the sum of its weekly rows) by main flow, this year and the five before at the same week and in full, plus `flags` for crops outside their own range |
 

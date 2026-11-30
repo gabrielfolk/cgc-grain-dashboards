@@ -59,5 +59,12 @@
   (Aboagye et al. 2024, Canadian Journal of Animal Science) not read: the publisher blocks automated access.
 - [ ] **Add AAFC's Outlook for Principal Field Crops** (feed, waste and dockage by crop) to the feed page as a second
   reference next to StatCan.
+- [ ] **Read Argonne's distillers' grains report** (Arora, Wu and Wang 2008, publications.anl.gov/anlpubs/2011/01/69222.pdf;
+  blocked to automated access 2026-11-30) and replace the second-hand per-species ratios in `feed_model.DGS_RATIOS`.
+- [ ] **Monthly meal trade** for the apparent-use comparison (Comtrade monthly preview, about 650 calls once): fixes the
+  calendar-year mismatch that breaks 2021-22 canola meal.
+- [ ] **Quebec's 1999 meal rates** look too low (protein likely in commercial complete feed); consider Ontario's mix or
+  the Canada rate for Quebec.
+- [ ] **Canola meal price series** to let the soy/canola split move with price (none free found).
 - [ ] **Net out millfeeds and imported US distillers' grains** if a source turns up. The NBSA's western rations carry
   10% distillers' grains in finishing and 19% in backgrounding (dry matter); compare with the model's domestic co-products.

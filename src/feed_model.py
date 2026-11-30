@@ -574,6 +574,91 @@ def class_demand(pop: dict, coef: dict, kgpb: dict, region_of, durum_share: floa
     return rows
 
 
+# ------------------------------------------------------------------ protein meals
+
+MEALS = ["soymeal", "canolameal"]  # the 1999 study's protein meal columns
+
+# Distillers' grains: kg of corn and of protein meal (soybean meal) one kg replaces, by livestock group.
+# Second-hand figures: the primary source (Arora, Wu and Wang, Argonne National Laboratory, Update of
+# Distillers Grains Displacement Ratios for Corn Ethanol Life-Cycle Analysis, 2008) could not be read.
+#   beef (feedlot, cow herd, sheep): 1.20 corn and 0.05 urea, no meal (Argonne, via summaries)
+#   dairy: 0.731 corn, 0.633 soybean meal (Argonne, as quoted by USDA ERS)
+#   poultry: 0.59 corn, 0.45 soybean meal (Argonne, via summaries)
+#   hogs: 0.67 corn (0.65-0.69 at 10-29% inclusion, a grow-finish study in the journal Sustainability) and 0.24
+#         soybean meal (Shurson's maximal-inclusion swine value, as quoted by ICCT)
+# Range: the US average at 2010 feeding (0.554 corn, 0.072 soybean meal; Shurson, as quoted by ICCT) and
+# the energy-only credit used until 2026-11-30 (1.0 barley-equivalent, no meal).
+DGS_RATIOS = {
+    "species": {"feedlot": (1.20, 0.0), "beef_herd": (1.20, 0.0), "sheep": (1.20, 0.0), "forage": (1.20, 0.0),
+                "dairy": (0.731, 0.633), "poultry": (0.59, 0.45), "hogs": (0.67, 0.24)},
+    "us_average": {g: (0.554, 0.072) for g in ("feedlot", "beef_herd", "sheep", "forage", "dairy", "poultry", "hogs")},
+    "energy_only": {g: (1.0 / 1.12, 0.0) for g in ("feedlot", "beef_herd", "sheep", "forage", "dairy", "poultry", "hogs")},
+}
+
+
+def meal_coefficients() -> dict:
+    """{province: {subclass: {meal: t per head}}} from the 1999 study; suppressed provincial values
+    fall back to the Canada rate, as for grain."""
+    c = pd.read_csv(COEFFS)
+    canada = {r.subclass: r for r in c[c.province == "Canada"].itertuples()}
+    out: dict = {}
+    for r in c.itertuples():
+        src = r if not pd.isna(r.complete) else canada[r.subclass]
+        out.setdefault(r.province, {})[r.subclass] = {m: float(getattr(src, m)) for m in MEALS}
+    return out
+
+
+def meal_demand(years: list[int]) -> dict:
+    """Soybean and canola meal fed, kt, by crop year, region and livestock group, at the 1999 study's
+    meal rates per head and the grain model's animal numbers and per-head factors: hogs scaled by
+    the Manitoba farrow-finish guide (and finishing pigs by carcass weight), dairy cows by milk per
+    cow, poultry per kg of meat, fed cattle per animal finished (the study's finished-cattle rate)
+    x carcass weight. Backgrounders get none (the study has no backgrounding class), nor do the
+    western classes whose grain comes from the 2027 Manitoba guides beyond their 1999 meal rate.
+    Returns {crop_year: {"by_region": {region: {meal: kt}}, "by_group": {region: {group: {meal: kt}}}}}."""
+    coef, kgpb = meal_coefficients(), poultry_kg_per_bird_1999()
+    pops = copy.deepcopy(_populations(tuple(sorted(set(years) | {min(years) - 1}))))
+    project_marketings(pops)
+    cw = [pop["_meta"]["cattle_weight"] for pop in pops.values() if pop["_meta"]["cattle_weight"]]
+    cattle_w_avg = float(np.mean(cw)) if cw else None
+    calf_total = sum(VEAL_SHARE_1999.values())
+    out = {}
+    for y0 in years:
+        pop, meta = pops[y0], pops[y0]["_meta"]
+        cwf = meta["cattle_weight"] / cattle_w_avg if meta["cattle_weight"] and cattle_w_avg else 1.0
+        hwf = meta["hog_weight"] / meta["hog_weight_guide"] if meta["hog_weight"] and meta["hog_weight_guide"] else 1.0
+        rec = {"by_region": {r: {m: 0.0 for m in MEALS} for r in ("west", "east")}, "by_group": {"west": {}, "east": {}}}
+
+        def add(p, cls, n, per_head):
+            r = "west" if p in WEST else "east"
+            g = rec["by_group"][r].setdefault(GROUPS.get(cls, cls), {m: 0.0 for m in MEALS})
+            for m in MEALS:
+                v = n * per_head[m]
+                rec["by_region"][r][m] += v
+                g[m] += v
+
+        for p in PROVINCES:
+            a, c = pop[p], coef[p]
+            for key, subs in CLASS_MAP.items():
+                n = a.get(key)
+                if not n:
+                    continue
+                factor = HOG_FACTORS.get(key, 1.0) * (meta["milk_factor"] if key == "Dairy Cows" else 1.0) * (hwf if key == "Feeder Pigs" else 1.0)
+                add(p, key, n * factor, {m: sum(c[s][m] for s in subs) for m in MEALS})
+            if a.get("Bulls"):
+                add(p, "Bulls", a["Bulls"] / 3, c["Bull Calves < 1 year"])
+            if meta["calf_slaughter"]:
+                add(p, "veal", meta["calf_slaughter"] * VEAL_SHARE_1999[p] / calf_total, c["Slaughter Calves"])
+            for cls in ("Chickens", "Turkeys"):
+                meat = a.get(cls + " t")
+                if meat:
+                    add(p, cls, meat / (kgpb.get(p, {}).get(cls) or kgpb["Canada"][cls]), c[cls])
+            if a.get("fed_marketed"):
+                add(p, "feedlot", a["fed_marketed"] * cwf, c["Steers & Heifers Slaughter"])
+        out[crop_year_label(y0)] = rec
+    return out
+
+
 def price_shift(base: dict, rel: dict, avail: dict | None = None, sigma: float = SIGMA, alpha: float = 0.0) -> dict:
     """Shift an energy-share mix by relative price and availability:
     share_i ~ base_i x rel_i ^ -sigma x avail_i ^ alpha."""
@@ -632,8 +717,8 @@ def demand(years: list[int], prices: dict, corn_west: dict | None = None, durum_
            availability: dict | None = None, sigma: float = SIGMA, alpha: float = 0.0, coproducts: dict | None = None,
            forage: dict | None = None, feedlot_wheat_sigma: float = FEEDLOT_WHEAT_SIGMA,
            days_on_feed_west: float | None = DAYS_ON_FEED_WEST, west_cow_t: float | None = None,
-           west_bull_t: float = WEST_BULL_BARLEY_T) -> dict:
-    """Feed grain demand by crop year: {crop_year: {"by_region": {region: {grain: kt}},
+           west_bull_t: float = WEST_BULL_BARLEY_T, dgs_ratios: str = "species") -> dict:
+    """Feed grain and protein meal demand by crop year: {crop_year: {"by_region": {region: {grain: kt}},
     "by_group": {region: {group: kt barley-eq}}, ...}}.
 
     prices: {region: {grain: {crop_year: C$/t}}}; relative prices are each grain's
@@ -642,7 +727,10 @@ def demand(years: list[int], prices: dict, corn_west: dict | None = None, durum_
     durum_share: durum's share (tonnes) of the wheat and durum fed in the West before prices
     shift it (feed_data uses its median share of western wheat and durum production).
     availability: {region: {grain: {crop_year: supply / its average}}}; missing = 1.
-    coproducts: {region: {crop_year: barley-equivalent kt}} netted out of the region's grain energy.
+    coproducts: {region: {crop_year: kt}} distillers' grains and corn gluten feed fed. They go to each
+    class in proportion to its grain energy; each class's grain energy falls by its corn displaced x
+    corn's energy, and its protein meal by its meal displaced (DGS_RATIOS[dgs_ratios], by group).
+    Meals: 1999 meal rates (meal_demand()) less that credit, split soy/canola at each group's mix.
     forage: {region: {crop_year: barley-equivalent kt}} extra grain fed for a hay shortfall.
     corn_west: {crop_year: kt} corn used in the West: the western corn crop (32-10-0359) plus US
     imports into the provinces other than Ontario and Quebec (32-10-0014), both measured; stock
@@ -667,6 +755,8 @@ def demand(years: list[int], prices: dict, corn_west: dict | None = None, durum_
         m["hog_weight_factor"] = m["hog_weight"] / m["hog_weight_guide"] if m["hog_weight"] and m["hog_weight_guide"] else 1.0
     coproducts = coproducts or {}
     forage = forage or {}
+    ratios = DGS_RATIOS[dgs_ratios]
+    meals = meal_demand(years)
     corn_west = corn_west or {}
     availability = availability or {}
     region_of = lambda p: "west" if p in WEST else "east"
@@ -691,14 +781,31 @@ def demand(years: list[int], prices: dict, corn_west: dict | None = None, durum_
             av = {g: availability.get(r, {}).get(g, {}).get(cy, 1.0) for g in FEED_GRAINS}
             rec["relative_price"][r] = {g: round(v, 3) for g, v in rel.items()}
             rec["availability"][r] = {g: round(v, 3) for g, v in av.items()}
-            # co-products replace part of every class's grain, in proportion
+            # co-products go to every class in proportion to its grain energy and replace grain and meal
+            # at the class's displacement ratios
             gross = sum(row["beq"] for row in rows if row["region"] == r)
-            cop = min(coproducts.get(r, {}).get(cy, 0.0), gross)
-            net = (gross - cop) / gross if gross else 1.0
-            rec["beq_gross"][r], rec["coproducts"][r] = gross, cop
+            per_beq = coproducts.get(r, {}).get(cy, 0.0) / gross if gross else 0.0  # t co-product per t barley-eq
+            cut = {g: min(1.0, per_beq * c * ENERGY["corn"]) for g, (c, _) in ratios.items()}
+            rec["beq_gross"][r] = gross
+            rec["coproducts"][r] = sum(row["beq"] * cut[row["group"]] for row in rows if row["region"] == r)
+            dgs_meal = {}
+            for row in rows:
+                if row["region"] == r:
+                    dgs_meal[row["group"]] = dgs_meal.get(row["group"], 0.0) + row["beq"] * per_beq * ratios[row["group"]][1]
+            mg = meals[cy]["by_group"][r]
+            rec.setdefault("meals", {})[r], rec.setdefault("meals_gross", {})[r] = {m: 0.0 for m in MEALS}, dict(meals[cy]["by_region"][r])
+            rec.setdefault("meal_credit", {})[r] = 0.0
+            for grp, m in mg.items():
+                tot = sum(m.values())
+                credit = min(tot, dgs_meal.get(grp, 0.0))
+                rec["meal_credit"][r] += credit
+                for k in MEALS:
+                    rec["meals"][r][k] += m[k] - (credit * m[k] / tot if tot else 0.0)
+            rec.setdefault("meals_by_group", {})[r] = {grp: {k: round(v, 1) for k, v in m.items()} for grp, m in mg.items()}
             for row in rows:
                 if row["region"] != r:
                     continue
+                net = 1.0 - cut[row["group"]]
                 for g in FEED_GRAINS:
                     rec["base_mix"][r][g] += row["beq"] * row["base_mix"][g]
                 if r == "west" and row["class"] in ("feedlot", "background"):

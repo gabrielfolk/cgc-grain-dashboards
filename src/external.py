@@ -281,8 +281,9 @@ COMTRADE = "https://comtradeapi.un.org/public/v1/preview/C/A/HS"  # free preview
 COMTRADE_MAX_AGE_DAYS = 30  # annual data: re-download at most monthly
 
 
-def _comtrade_one(params: dict) -> dict | None:
-    """One Comtrade preview call (total over modes and customs procedures): {kg, usd}, or None if not published."""
+def _comtrade_one(params: dict, alt_qty: bool = False) -> dict | None:
+    """One Comtrade preview call (total over modes and customs procedures): {kg, usd}, or None if not published.
+    alt_qty: when net weight is missing, use the alternate quantity (kg for HS chapter 23 meals)."""
     import time
     for _ in range(6):
         r = requests.get(COMTRADE, params=params, timeout=60)
@@ -292,7 +293,8 @@ def _comtrade_one(params: dict) -> dict | None:
         r.raise_for_status()
         rows = [x for x in r.json().get("data", []) if x.get("partner2Code") in (0, None)
                 and x.get("motCode") in (0, None) and x.get("customsCode") in ("C00", None)]
-        return {"kg": rows[0]["netWgt"], "usd": rows[0]["primaryValue"]} if rows and rows[0].get("netWgt") else None
+        kg = (rows[0].get("netWgt") or (rows[0].get("altQty") if alt_qty else None)) if rows else None
+        return {"kg": kg, "usd": rows[0]["primaryValue"]} if kg else None
     raise RuntimeError(f"Comtrade: rate-limited ({params})")
 
 
@@ -326,6 +328,34 @@ def comtrade_canada_us(hs: str, first_year: int, refresh: bool = False) -> dict:
     return {int(y): v for y, v in out.items()}
 
 
+def comtrade_canada_world(hs: str, first_year: int, refresh: bool = False) -> dict:
+    """Canada's annual exports to and imports from the world in one HS code (UN Comtrade, Canada
+    reporting), calendar years first_year to last year: {year: {"exports": {kg, usd}, "imports": {kg, usd}}}.
+    Cached in data/raw/external/comtradeworld_<hs>.json, refreshed like comtrade_canada_us()."""
+    import time
+    path = RAW / f"comtradeworld_{hs}.json"
+    cached = json.loads(path.read_text()) if path.exists() else {}
+    age = (dt.datetime.now().timestamp() - path.stat().st_mtime) / 86400 if path.exists() else None
+    last = dt.date.today().year - 1
+    missing = [y for y in range(first_year, last + 1) if str(y) not in cached or not all(cached[str(y)].values())]
+    stale = refresh and (age is None or age > COMTRADE_MAX_AGE_DAYS)
+    if not stale and not missing:
+        return {int(y): v for y, v in cached.items()}
+    out = dict(cached)
+    try:
+        for y in (range(first_year, last + 1) if stale else missing):
+            rec = {}
+            for key, flow in (("exports", "X"), ("imports", "M")):
+                rec[key] = _comtrade_one({"reporterCode": "124", "partnerCode": "0", "flowCode": flow, "cmdCode": hs, "period": str(y)}, alt_qty=True)
+                time.sleep(1.2)
+            out[str(y)] = rec
+    except (requests.RequestException, RuntimeError, ValueError) as e:
+        print(f"WARNING: Comtrade {hs}: {e}; keeping the cached years")
+    RAW.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, indent=1, sort_keys=True))
+    return {int(y): v for y, v in out.items()}
+
+
 def refresh_cache(markets_only: bool = False) -> None:
     """Re-download every StatCan table and Yahoo series in the cache (whichever script first
     fetched it), plus the canola forecast's own inputs. Each script only downloads what is
@@ -343,6 +373,10 @@ def refresh_cache(markets_only: bool = False) -> None:
         hs = p.stem.removeprefix("comtrade_")
         d = comtrade_canada_us(hs, min(int(y) for y in json.loads(p.read_text())), refresh=True)
         print(f"Comtrade {hs}: to {max(d)}")
+    for p in RAW.glob("comtradeworld_*.json"):
+        hs = p.stem.removeprefix("comtradeworld_")
+        d = comtrade_canada_world(hs, min(int(y) for y in json.loads(p.read_text())), refresh=True)
+        print(f"Comtrade world {hs}: to {max(d)}")
     tables = {p.stem for p in RAW.glob("[0-9]*.csv")} | set(STATCAN_TABLES.values())
     for t in sorted(tables):
         d = _statcan_csv(t, refresh=True)
