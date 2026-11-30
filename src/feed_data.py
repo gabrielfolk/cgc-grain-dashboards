@@ -446,8 +446,7 @@ def availability(sd: dict, prod: dict, years: list[str], cur: str) -> tuple[dict
     in the West only. Barley, wheat, durum, oats: Canada supply, carry-in + production + imports
     (32-10-0013), since the West grows almost all of them; the current crop year is last July's
     ending stocks + StatCan's latest production estimate + last year's imports. Western corn is 1
-    (US corn can always be brought in). The East is left out: the elasticity is fitted on
-    Canada-wide shares, which western grain drives, and eastern feeders buy the local crop at
+    (US corn can always be brought in). The East is left out: eastern feeders buy the local crop at
     Ontario prices, which already reflect its size. The average is over the complete crop years.
     Returns (index, supply kt)."""
     last = f"{int(cur[:4]) - 1}-{cur[:4]}"
@@ -595,7 +594,8 @@ def model_demand(pr: dict, years: list[str], corn_west: dict, durum: float, avai
                  days_on_feed_west: float | None = feed_model.DAYS_ON_FEED_WEST,
                  west_cow_t: float | None = None, west_bull_t: float = feed_model.WEST_BULL_BARLEY_T) -> dict:
     """Feed demand from animal numbers (src/feed_model.py), priced off each region's grains:
-    West = Alberta farm prices and US corn delivered to southern Alberta; East = Ontario.
+    West = Alberta barley, durum and oats, Saskatchewan and Manitoba non-milling wheat, and US corn
+    delivered to southern Alberta; East = Ontario.
     durum: durum's base share of the West's wheat and durum (see durum_share); avail: the
     availability index (see availability); sigma, alpha: price and availability elasticities."""
     years = sorted(set(years))

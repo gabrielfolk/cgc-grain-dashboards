@@ -41,8 +41,9 @@ Finishing weights
 
 Forage
     When hay is short, cows and backgrounders get grain instead. The caller passes the extra
-    barley-equivalent grain for the West (feed_data.forage(): hay below normal per beef cow x a
-    fitted rate); it is fed at the western cattle mix and reported as its own livestock group.
+    barley-equivalent grain for the West (feed_data.hay_shortfall(): hay below normal per beef cow
+    x 0.19 t of barley per t of hay short, from Saskatchewan Agriculture's winter-feeding
+    rations); it is fed at the western cattle mix and reported as its own livestock group.
 
 Co-products
     Distillers' grains and corn gluten feed from ethanol and corn processing replace grain in
@@ -67,18 +68,19 @@ Grain mix
     40% of the ration (feedlot_shift()). The mix then shifts each crop year with relative price
     and availability:
         share_i  proportional to  base_share_i x price_i ^ -sigma x availability_i ^ alpha
-    price_i = energy-adjusted price over its average (Alberta farm prices and US corn delivered to
-    southern Alberta in the West, Ontario farm prices in the East); availability_i = supply over
-    its average (West only; see feed_data.availability()). sigma and alpha are passed in
-    (feed_data fits them to how StatCan's grain shares move from year to year). The West's corn is then set to
-    StatCan's measured western corn use where published (see demand()), because the 1999 rations
+    price_i = energy-adjusted price over its average (West: Alberta barley, durum and oats,
+    Saskatchewan and Manitoba non-milling wheat, and US corn delivered to southern Alberta; East:
+    Ontario farm prices); availability_i = supply over its average (West only; see
+    feed_data.availability()). sigma and alpha are passed in (both assumptions, 1.0; neither is
+    fitted on any agency's feed figures). The West's corn is then set to the western corn crop
+    plus US imports into the West where published (see demand()), because the 1999 rations
     predate Manitoba's corn crop.
 
 Durum
     Durum and wheat trade independently, so durum is its own grain. The 1999 study reports
     wheat only (durum included), so in the West each class's wheat is split into wheat and durum
-    at durum's usual share of western wheat and durum fed (see demand()), and durum then shifts
-    on its own price (Alberta durum). No durum is grown or fed in the East.
+    at durum's median share of the wheat and durum grown in the West (see demand()), and durum then
+    shifts on its own price and availability (Alberta durum). No durum is grown or fed in the East.
 
 Regions: West = MB, SK, AB, BC; East = ON, QC and the Atlantic provinces.
 Crop year Aug-Jul: inventories average July 1 of the first year and January 1 of the second;
@@ -638,15 +640,15 @@ def demand(years: list[int], prices: dict, corn_west: dict | None = None, durum_
     energy-adjusted price over its average across all years (a grain without prices in a
     region, durum in the East, stays at 1).
     durum_share: durum's share (tonnes) of the wheat and durum fed in the West before prices
-    shift it, e.g. its usual share of StatCan's western feed use.
+    shift it (feed_data uses its median share of western wheat and durum production).
     availability: {region: {grain: {crop_year: supply / its average}}}; missing = 1.
     coproducts: {region: {crop_year: barley-equivalent kt}} netted out of the region's grain energy.
     forage: {region: {crop_year: barley-equivalent kt}} extra grain fed for a hay shortfall.
-    corn_west: {crop_year: kt} corn used in the West (StatCan's corn balance for the provinces
-    other than Ontario and Quebec: production, imports and stock changes, all measured). The
-    1999 rations predate Manitoba's corn crop (about 0.5 Mt then, over 2 Mt now), so where it is
-    published the West's corn is set to it, and the rest of the West's demand is split among
-    barley, wheat and oats. Other years use the corn share of the last three published years,
+    corn_west: {crop_year: kt} corn used in the West: the western corn crop (32-10-0359) plus US
+    imports into the provinces other than Ontario and Quebec (32-10-0014), both measured; stock
+    changes are left out. The 1999 rations predate Manitoba's corn crop (about 0.5 Mt then, over
+    2 Mt now), so where it is published the West's corn is set to it, and the rest of the West's
+    demand is split among barley, wheat, durum and oats. Other years use the corn share of the last three published years,
     shifted by price."""
     coef = coefficients()
     kgpb = poultry_kg_per_bird_1999()

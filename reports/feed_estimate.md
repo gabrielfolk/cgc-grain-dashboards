@@ -1,7 +1,7 @@
 # Feed use: our estimate by commodity, and StatCan's residual
 
 Built by `.venv/bin/python src/feed_data.py` (with `src/feed_model.py`) into `dashboard/feed/data.json` and shown
-on the Feed Grains page. Figures below are from the 2026-27 build (CGC week 15; StatCan tables as of November 2026; cattle rates updated 2026-11-26, calf-fed share and cattle ranges from the National Beef Sustainability Assessment the same day).
+on the Feed Grains page. Figures below are from the 2026-27 build (CGC week 16, built 2026-11-27; StatCan tables as of November 2026; cattle rates updated 2026-11-26, calf-fed share and cattle ranges from the National Beef Sustainability Assessment the same day).
 
 The page has one estimate, the model in Part 1: domestic feed use by commodity (barley, wheat, durum, oats,
 Canadian and US corn) for Western and Eastern Canada, and how it is built. StatCan's "animal feed, waste and
@@ -340,8 +340,8 @@ independent. 2026-27, Canada (kt):
 - **Co-products are netted out at fixed rates** (0.30 t per t processed, barley's energy). Millfeeds, bakery waste
   and imported US distillers' grains are not.
 - **The mix is the weakest part.** It does not track crop quality directly, so a year with a lot of feed-grade wheat
-  shows up only through supply and price; western wheat is likely understated (model about 0.8 Mt against a residual near 3 Mt,
-  some of which is dockage).
+  shows up only through supply and price; western wheat is likely understated (model 0.7 to 1.0 Mt a year since 2022-23, and
+  0.4 Mt in the 2021-22 drought, against a residual near 3 Mt, some of which is dockage).
 - **The rates are from 1999,** updated for the classes above. A new StatCan study or provincial ration surveys would
   replace them.
 - **No backtest:** there is no independent measure of feed actually fed to score the model against. StatCan's
@@ -384,4 +384,3 @@ model no longer takes any parameter from the residual. The regression is in git 
 - **Crop quality** enters only through availability and price. CGC's harvest-sample grade distributions would add
   a direct measure; see TODO.md.
 - **The energy values and the corn basis are assumptions.**
-- **Seven test years is a small sample.** Re-check the elasticities each season.
