@@ -24,20 +24,20 @@ OUT = ROOT / "docs"
 
 # Page folders, relative to dashboard/ and docs/ ("" is the all-crops page), in nav order.
 # A list entry is a dropdown menu: (menu label, [page folders]).
-NAV = ["", "margins", "feed", "canola", "wheat", "durum", "barley", "peas", "oats", "lentils", "soybeans", "corn",
+NAV = ["", "production", "margins", "feed", "canola", "wheat", "durum", "barley", "peas", "oats", "lentils", "soybeans", "corn",
        ("Special Crops", SPECIAL_CROPS), "methods"]
-LABELS = {"": "Overview", "margins": "Producer Margins", "feed": "Feed Grains", "methods": "Methods",
+LABELS = {"": "Overview", "production": "Production", "margins": "Producer Margins", "feed": "Feed Grains", "methods": "Methods",
           **{slug: cfg["title"].removesuffix(" Pipeline") for slug, cfg in GRAINS.items()}}
 PAGES = [p for entry in NAV for p in (entry[1] if isinstance(entry, tuple) else [entry])]
 assert set(GRAINS) <= set(PAGES), "every crop page needs a place in NAV"
 DATA_FILES = ["data.json", "forecast.json"]
-NO_CGC_WEEKLY = {"feed", "methods"}  # pages that don't use CGC's weekly data get no stale-data notice
+NO_CGC_WEEKLY = {"feed", "methods", "production"}  # pages that don't use CGC's weekly data get no stale-data notice
 STALE_DAYS = 11  # same threshold as src/ingest.py: CGC publishes Thursday for the week ending the Sunday before
 
 # Bar-chart favicons, embedded so every page has one without a separate file
 # The all-crops page uses multicoloured bars on dark; each crop page gets its own colour.
 CROP_COLORS = {
-    "canola": "#f2c200", "wheat": "#c89b3c", "durum": "#e0662a", "barley": "#4e9a3a", "feed": "#7c5cc4", "margins": "#2a78d6",
+    "canola": "#f2c200", "wheat": "#c89b3c", "durum": "#e0662a", "barley": "#4e9a3a", "feed": "#7c5cc4", "margins": "#2a78d6", "production": "#1baf7a",
     "peas": "#7cb342", "oats": "#cbb68a", "lentils": "#b5651d", "soybeans": "#a8a23c", "corn": "#e8a317",
     "flaxseed": "#5b7fb8", "rye": "#8d6e63", "beans": "#a0522d", "canaryseed": "#d4c05a", "chickpeas": "#d9a066",
     "mustard": "#c9a90a",

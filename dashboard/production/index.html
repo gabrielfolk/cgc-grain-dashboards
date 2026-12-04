@@ -1,0 +1,798 @@
+<title>Production Estimates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --page: #f2f4f1;
+    --surface: #fcfcfb;
+    --ink: #101311;
+    --ink-2: #4c524d;
+    --muted: #767d77;
+    --grid: #e4e7e2;
+    --axis: #c3c8c1;
+    --border: rgba(16, 19, 17, 0.10);
+    --chip: #e9ece7;
+    --hover: rgba(16, 19, 17, 0.04);
+    --s1: #2a78d6;
+    --s2: #eb6834;
+    --s3: #1baf7a;
+    --s4: #eda100;
+    --s5: #e87ba4;
+    --s6: #008300;
+    --avg: #4c524d;
+    --band: rgba(76, 82, 77, 0.13);
+    --other: rgba(76, 82, 77, 0.28);
+    --div-pos: #1c5cab;
+    --div-neg: #c0392f;
+    --div-mid: #eceee9;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0e100f;
+      --surface: #181a19;
+      --ink: #f3f5f2;
+      --ink-2: #c1c7c0;
+      --muted: #8b928b;
+      --grid: #282b29;
+      --axis: #3b3f3c;
+      --border: rgba(255, 255, 255, 0.10);
+      --chip: #252826;
+      --hover: rgba(255, 255, 255, 0.05);
+      --s1: #3987e5;
+      --s2: #d95926;
+      --s3: #199e70;
+      --s4: #c98500;
+      --s5: #d55181;
+      --s6: #008300;
+      --avg: #c1c7c0;
+      --band: rgba(193, 199, 192, 0.12);
+      --other: rgba(193, 199, 192, 0.26);
+      --div-pos: #3987e5;
+      --div-neg: #e66767;
+      --div-mid: #262927;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0e100f;
+    --surface: #181a19;
+    --ink: #f3f5f2;
+    --ink-2: #c1c7c0;
+    --muted: #8b928b;
+    --grid: #282b29;
+    --axis: #3b3f3c;
+    --border: rgba(255, 255, 255, 0.10);
+    --chip: #252826;
+    --hover: rgba(255, 255, 255, 0.05);
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --s4: #c98500;
+    --s5: #d55181;
+    --s6: #008300;
+    --avg: #c1c7c0;
+    --band: rgba(193, 199, 192, 0.12);
+    --other: rgba(193, 199, 192, 0.26);
+    --div-pos: #3987e5;
+    --div-neg: #e66767;
+    --div-mid: #262927;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font: 14px/1.5 var(--sans);
+    padding-inline: 16px;
+    padding-block: 28px 56px;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 40px; }
+  h1, h2, h3 { margin: 0; text-wrap: balance; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
+  h2 { font-size: 18px; font-weight: 600; }
+  h3 { font-size: 14px; font-weight: 600; }
+  p { margin: 0; }
+  .eyebrow {
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sub { color: var(--ink-2); max-width: 68ch; }
+  .muted { color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+  a { color: var(--s1); }
+
+  header { display: grid; gap: 14px; }
+  .asof { font-size: 13px; color: var(--muted); }
+  .asof.inputs { margin-top: 4px; font-size: 12px; }
+
+  .btn, .seg {
+    font: 500 13px var(--sans); color: var(--ink);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  }
+  .btn { padding: 6px 12px; cursor: pointer; }
+  .btn:hover { background: var(--hover); }
+  .seg { display: inline-flex; overflow: hidden; }
+  .seg button { font: inherit; color: var(--ink-2); background: none; border: 0; padding: 6px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--chip); color: var(--ink); }
+  .seg button[hidden] { display: none; }
+  .ctrls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sel { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .sel select { padding: 5px 8px; }
+
+  .note { font-size: 13px; color: var(--muted); }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums;
+    background: var(--chip); color: var(--ink); border-radius: 4px; padding: 4px 6px; white-space: nowrap;
+  }
+  .chip .arr { font-size: 9px; color: var(--ink-2); }
+
+  /* sections */
+  section { display: grid; gap: 16px; }
+  .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 24px; }
+  .section-head > div:first-child { display: grid; gap: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .key-line { width: 16px; height: 2px; border-radius: 1px; display: inline-block; }
+  .key-band { width: 16px; height: 10px; border-radius: 2px; display: inline-block; background: var(--band); }
+  .key-rect { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .panel-head { display: grid; gap: 2px; }
+  .panel-head p { font-size: 12px; color: var(--muted); }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .two .wide { grid-column: 1 / -1; }
+  @media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .chart { position: relative; }
+
+  /* flash table */
+  .flash-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .flash { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .flash th, .flash td { padding: 6px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+  .flash thead th { font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+  .flash thead tr.grp th { color: var(--ink-2); text-align: center; border-bottom: 1px solid var(--axis); }
+  .flash thead th[data-col] { cursor: pointer; user-select: none; }
+  .flash thead th[data-col]:hover { color: var(--ink); }
+  .flash thead th[aria-sort="descending"]::after { content: " ▼"; font-size: 8px; }
+  .flash thead th[aria-sort="ascending"]::after { content: " ▲"; font-size: 8px; }
+  .flash th:first-child, .flash td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+  .flash td { font-variant-numeric: tabular-nums; }
+  .flash tbody tr { cursor: pointer; }
+  .flash tbody tr:hover td { background: var(--hover); }
+  .flash tbody tr.total td { font-weight: 600; }
+  .flash td.neg { color: var(--ink-2); }
+  .flash .sep { border-left: 1px solid var(--grid); }
+  .flash-note { font-size: 12px; color: var(--muted); max-width: 120ch; }
+
+  /* insight cards */
+  .insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+  .insight { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+  .insight .kicker { font: 500 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .insight h3 { font-size: 16px; line-height: 1.3; }
+  .insight .big { font-size: 28px; font-weight: 600; line-height: 1.1; }
+  .insight .big small { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+  .insight p { font-size: 13px; color: var(--ink-2); }
+  .insight .rows { display: grid; gap: 4px; font-size: 13px; }
+  .insight .rows span { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  /* tables */
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 8px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+  th { font: 500 11px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  th:first-child, td:first-child { text-align: left; }
+  td { font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable:hover { background: var(--hover); }
+  tr.current td { font-weight: 600; }
+
+  /* heatmap */
+  .heat { border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+  .heat th, .heat td { border: 0; padding: 0; }
+  .heat th { padding: 4px 6px; font-size: 10px; }
+  .heat th[scope="row"] { font: 500 13px var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); padding-right: 12px; text-align: left; cursor: pointer; }
+  .heat tr.current th[scope="row"] { font-weight: 600; text-decoration: underline; text-decoration-color: var(--s1); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .heat td { width: 62px; height: 30px; text-align: center; font: 500 11px var(--mono); border-radius: 3px; cursor: pointer; }
+  .heat td:hover, .heat td:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .scale { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+  .scale-bar { width: 180px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--div-neg), var(--div-mid), var(--div-pos)); }
+
+  /* tooltip */
+  #tip {
+    position: fixed; z-index: 10; pointer-events: none;
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+    padding: 8px 10px; font-size: 12px; min-width: 150px; max-width: 280px;
+  }
+  #tip .tip-head { color: var(--muted); margin-bottom: 4px; }
+  #tip .tip-row { display: grid; grid-template-columns: 14px auto 1fr; align-items: center; gap: 6px; }
+  #tip .tip-row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #tip .tip-row span:last-child { color: var(--ink-2); }
+  #tip .tip-row.em span:last-child { color: var(--ink); font-weight: 500; }
+
+  svg text { font-family: var(--sans); }
+  .notes { display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
+  .notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  @media (prefers-reduced-motion: no-preference) { .btn { transition: border-color 0.12s, background 0.12s, color 0.12s; } }
+  .quad-label { font: 500 11px var(--sans); fill: var(--muted); }
+</style>
+<style>
+  .heat td { width: 58px; }
+  .heat td.blank { background: none; color: var(--muted); cursor: default; }
+  .heat td.stat { width: auto; padding: 0 8px; text-align: right; color: var(--ink-2); background: none; cursor: default; font-family: var(--sans); }
+  .heat td.provisional { font-style: italic; }
+  .heat th.cur { color: var(--ink); text-decoration: underline; }
+  .flash td.hl { font-weight: 600; }
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="page-eyebrow">StatCan field crop production · 32-10-0359 · The Daily</div>
+    <h1>Production Estimates</h1>
+    <p class="sub" id="lede">StatCan's latest crop estimates against its previous release, last year and the five-year average. Also shows whether the change came from area or yield, and how far estimates usually move between releases.</p>
+    <p class="asof" id="asof"></p>
+    <p class="asof inputs" id="inputs"></p>
+  </header>
+
+  <section aria-labelledby="ins-h">
+    <div class="section-head"><div><div class="eyebrow" id="ins-eyebrow"></div><h2 id="ins-h">What changed</h2></div></div>
+    <div class="insights" id="insights"></div>
+  </section>
+
+  <section aria-labelledby="flash-h">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" id="flash-eyebrow"></div>
+        <h2 id="flash-h">Flash: latest estimate by crop</h2>
+      </div>
+      <div class="ctrls">
+        <label class="sel"><span class="muted">Region</span> <select id="geo" class="btn"></select></label>
+        <button type="button" class="btn" data-copy="flash-table">Copy table</button>
+      </div>
+    </div>
+    <div class="flash-wrap"><table class="flash" id="flash-table"></table></div>
+    <p class="flash-note" id="flash-note"></p>
+  </section>
+
+  <section aria-labelledby="dec-h">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" id="dec-eyebrow"></div>
+        <h2 id="dec-h">Area or yield?</h2>
+        <p class="sub" id="dec-sub"></p>
+      </div>
+      <div class="seg" role="group" aria-label="Compare with">
+        <button type="button" data-dec="yy" aria-pressed="true">vs last year</button>
+        <button type="button" data-dec="avg" aria-pressed="false">vs 5-yr average</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="legend" id="leg-dec"></div>
+      <div class="chart" id="ch-dec"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="prov-h">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" id="prov-eyebrow"></div>
+        <h2 id="prov-h">Where the revision came from</h2>
+        <p class="sub" id="prov-sub"></p>
+      </div>
+      <div class="seg" role="group" aria-label="Units">
+        <button type="button" data-pu="pct" aria-pressed="true">% change</button>
+        <button type="button" data-pu="kt" aria-pressed="false">kt change</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="table-wrap" style="padding:10px;border:0" id="prov"></div>
+      <div class="scale" id="prov-scale"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="hist-h">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" id="hist-eyebrow"></div>
+        <h2 id="hist-h">How far estimates move</h2>
+        <p class="sub" id="hist-sub"></p>
+      </div>
+      <div class="seg" role="group" aria-label="Revision">
+        <button type="button" data-rev="pre" aria-pressed="true">In-season → November</button>
+        <button type="button" data-rev="final" aria-pressed="false">November → final</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="table-wrap" style="padding:10px;border:0" id="hist"></div>
+      <div class="scale"><span>−15%</span><span class="scale-bar"></span><span>+15%</span><span class="muted" id="hist-scale-note"></span></div>
+    </div>
+    <div class="panel">
+      <div class="section-head">
+        <div class="panel-head"><h3 id="path-h">Estimate path</h3><p id="path-p"></p></div>
+        <label class="sel"><span class="muted">Crop</span> <select id="path-crop" class="btn"></select></label>
+      </div>
+      <div class="legend" id="leg-path"></div>
+      <div class="chart" id="ch-path" style="height:300px"></div>
+    </div>
+  </section>
+
+  <footer class="notes">
+    <h3 style="color:var(--ink)">About the data</h3>
+    <ul>
+      <li>Estimates: Statistics Canada, table <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210035901" target="_blank" rel="noopener">32-10-0359</a>, and its releases in <a href="https://www150.statcan.gc.ca/n1/dai-quo/index-eng.htm" target="_blank" rel="noopener">The Daily</a>. In late August and mid-September StatCan publishes model-based estimates (satellite and agroclimatic data). Until 2021 these were July and September farm surveys. In early December comes the November farm survey. Each harvest's figures are then revised for two more years, in the supply and disposition work.</li>
+      <li>The table keeps only the latest figure for each harvest. Earlier estimates come from two places. Canada by crop comes from Table 1 of each release in The Daily, as first published, in thousands of tonnes, from 2015 (2012–14 releases are not in a readable form). For every province, a copy of the table is saved at each release, from the 2026 harvest on (reference/statcan_production_estimates.csv).</li>
+      <li>Wheat is all wheat less durum, as on the wheat page. Rye's history is fall rye, the only rye in The Daily's table, and the flash table uses all rye. West is Manitoba, Saskatchewan, Alberta and British Columbia, the region CGC's weekly data covers. Yields are bushels per harvested acre, from StatCan's bushel production; pulses, canaryseed and mustard, which StatCan does not publish in bushels, are in pounds per acre ("lb"). Five-year averages are the five harvests before this one, at today's revised figures.</li>
+      <li>"Final" is the table's figure once a harvest's two years of revisions are done; later years show their figure to date. Area and yield parts of a change are each taken at the average of the other's two values, so they add up to the change in area × yield. That product can differ from StatCan's production by rounding. Bars are scaled to the actual change.</li>
+      <li id="gen"></li>
+    </ul>
+  </footer>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+(async function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  let D;
+  try {
+    D = await (await fetch("data.json")).json();
+  } catch (e) {
+    $("lede").textContent = "The data file (data.json) could not be loaded. Run src/production_data.py and republish.";
+    return;
+  }
+
+  // ---------- helpers ----------
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const H = D.meta.harvest, Y = String(H), LY = String(H - 1);
+  const FIVE = [1, 2, 3, 4, 5].map((i) => String(H - i));
+  const CROPS = D.meta.crops;
+  const label = Object.fromEntries(CROPS.map((c) => [c.key, c.label]));
+  const curRel = D.meta.current, prevRel = D.meta.previous;
+  const day = (s) => new Date(s + "T12:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+  const shortRel = (r) => r.release.replace(" model-based", " model");
+  const mean = (a) => { const v = a.filter((x) => x != null && isFinite(x)); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const median = (a) => { const v = a.filter((x) => x != null).sort((p, q) => p - q); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+  const ratio = (a, b) => (a == null || b == null || !(b > 0)) ? null : a / b - 1;
+  const sign = (r) => r > 0 ? "+" : r < 0 ? "−" : "±";
+  const fmtPct = (p, d = 1) => { if (p == null || !isFinite(p)) return "–"; const r = +(p * 100).toFixed(d); return sign(r) + Math.abs(r).toFixed(d) + "%"; };
+  const kt = (v) => v == null ? "–" : Math.round(v).toLocaleString();
+  const ktChg = (v) => v == null ? "–" : (Math.abs(v) < 10 ? sign(+v.toFixed(1)) + Math.abs(v).toFixed(1) : sign(Math.round(v)) + Math.abs(Math.round(v)).toLocaleString());
+  const f2 = (v) => v == null ? "–" : v.toFixed(2);
+  const f1 = (v) => v == null ? "–" : v.toFixed(1);
+  const pageOf = (k) => `../${k}/`;
+  const yl = (s) => s?.yield == null ? "–" : s.lb ? `${Math.round(s.yield).toLocaleString()} lb/ac` : `${s.yield.toFixed(1)} bu/ac`;
+  const ser = (k, g, y) => D.series[k]?.[g]?.[y] || null;
+  const prev = (k, g) => D.previous[k]?.[g] || null;
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function svgText(parent, attrs, text) { const t = el("text", attrs, parent); t.textContent = text; return t; }
+  function niceStep(max, n) {
+    const raw = max / n;
+    const e = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+    const f = raw / e;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+  }
+  function legend(host, items) {
+    host.replaceChildren();
+    for (const it of items) {
+      const s = document.createElement("span");
+      const k = document.createElement("span");
+      k.className = it.kind === "rect" ? "key-rect" : "key-line";
+      k.style.background = `var(${it.color})`;
+      if (it.kind === "dot") { k.className = "key-rect"; k.style.borderRadius = "50%"; }
+      s.append(k, document.createTextNode(it.label));
+      host.appendChild(s);
+    }
+  }
+  // diverging cell colour: blue up, red down, full at ±lim
+  function heatCell(td, v, lim) {
+    const t = Math.min(1, Math.abs(v) / lim);
+    td.style.background = `color-mix(in oklab, var(${v >= 0 ? "--div-pos" : "--div-neg"}) ${Math.round(t * 100)}%, var(--div-mid))`;
+    td.style.color = t > 0.55 ? "#ffffff" : "var(--ink)";
+  }
+
+  // ---------- tooltip ----------
+  const tip = $("tip");
+  function showTip(x, y, head, rows) {
+    tip.replaceChildren();
+    const h = document.createElement("div");
+    h.className = "tip-head";
+    h.textContent = head;
+    tip.appendChild(h);
+    for (const r of rows) {
+      const row = document.createElement("div");
+      row.className = "tip-row" + (r.em ? " em" : "");
+      const key = document.createElement("span");
+      if (r.color) key.style.cssText = `width:10px;height:10px;border-radius:2px;background:${r.color}`;
+      const b = document.createElement("b");
+      b.textContent = r.value;
+      const l = document.createElement("span");
+      l.textContent = r.label;
+      row.append(key, b, l);
+      tip.appendChild(row);
+    }
+    tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = x + 14, top = y + 14;
+    if (left + tw > innerWidth - 8) left = x - tw - 14;
+    if (top + th > innerHeight - 8) top = y - th - 14;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(8, top) + "px";
+  }
+  const hideTip = () => { tip.hidden = true; };
+  addEventListener("scroll", hideTip, { passive: true });
+  function hover(node, head, rows, onClick) {
+    node.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, head, rows));
+    node.addEventListener("pointerleave", hideTip);
+    node.addEventListener("focus", () => { const b = node.getBoundingClientRect(); showTip(b.right, b.bottom, head, rows); });
+    node.addEventListener("blur", hideTip);
+    if (onClick) {
+      node.addEventListener("click", onClick);
+      node.addEventListener("keydown", (e) => { if (e.key === "Enter") onClick(); });
+    }
+  }
+
+  // ---------- revision history (Canada, The Daily) ----------
+  const NOV = "12";
+  function revPre(k, y) {
+    const r = D.history[k]?.[y];
+    if (!r) return null;
+    const nov = r.releases.find((x) => x.released.slice(5, 7) === NOV);
+    const pre = r.releases.filter((x) => x.released.slice(5, 7) < NOV);
+    if (!nov || !pre.length || !pre[pre.length - 1].kt) return null;
+    return { v: nov.kt / pre[pre.length - 1].kt - 1, from: pre[pre.length - 1], to: nov };
+  }
+  function revFinal(k, y) {
+    const r = D.history[k]?.[y];
+    if (!r) return null;
+    const nov = r.releases.find((x) => x.released.slice(5, 7) === NOV);
+    if (!nov || !r.latest || !nov.kt) return null;
+    return { v: r.latest / nov.kt - 1, from: nov, to: { kt: r.latest, release: r.final ? "final" : "to date" }, final: r.final };
+  }
+  const histYears = [...new Set(Object.values(D.history).flatMap((h) => Object.keys(h)))].sort();
+
+  // ---------- state ----------
+  const state = { geo: "Canada", col: "dPrev", dir: 1, dec: "yy", pu: "pct", rev: "pre", crop: "canola" };
+
+  // ---------- insights ----------
+  function renderInsights() {
+    $("ins-eyebrow").textContent = `${curRel.release}, ${day(curRel.released)} · against the ${prevRel.release} estimate of ${day(prevRel.released)}`;
+    const host = $("insights");
+    host.replaceChildren();
+    for (const c of D.insights) {
+      const card = document.createElement("article");
+      card.className = "insight";
+      const kk = document.createElement("div"); kk.className = "kicker"; kk.textContent = c.kicker;
+      const h = document.createElement("h3"); h.textContent = c.head;
+      const p = document.createElement("p"); p.textContent = c.text;
+      card.append(kk, h, p);
+      host.appendChild(card);
+    }
+  }
+
+  // ---------- flash table ----------
+  function flashRows(g) {
+    return CROPS.map((c) => {
+      const k = c.key, now = ser(k, g, Y), last = ser(k, g, LY), was = prev(k, g);
+      if (!now) return null;
+      const five = FIVE.map((y) => ser(k, g, y));
+      const hist = histYears.filter((y) => y < Y).map((y) => revPre(k, y)?.v).filter((v) => v != null);
+      const fin = histYears.map((y) => revFinal(k, y)).filter((r) => r && r.final).map((r) => r.v);
+      return {
+        k, label: c.label,
+        kt: now.kt, dPrevKt: was ? now.kt - was.kt : null, dPrev: was ? ratio(now.kt, was.kt) : null,
+        yy: ratio(now.kt, last?.kt), v5: ratio(now.kt, mean(five.map((s) => s?.kt))),
+        harv: now.harv, harvYy: ratio(now.harv, last?.harv), harvPrev: was ? ratio(now.harv, was.harv) : null,
+        yld: now.yield, lb: now.lb, yldYy: ratio(now.yield, last?.yield), yld5: ratio(now.yield, mean(five.map((s) => s?.yield))), yldPrev: was ? ratio(now.yield, was.yield) : null,
+        typ: hist.length >= 5 ? median(hist.map(Math.abs)) : null, bias: hist.length >= 5 ? median(hist) : null,
+        fin: fin.length >= 5 ? median(fin) : null,
+      };
+    }).filter(Boolean);
+  }
+  const P = (v) => fmtPct(v);
+  function flashCols() {
+    const R = `vs ${shortRel(prevRel)}`;
+    return [
+      ["Production, kt", shortRel(curRel), "kt", kt], ["Production, kt", R + ", kt", "dPrevKt", ktChg], ["Production, kt", R, "dPrev", P],
+      ["Production, kt", "y/y", "yy", P], ["Production, kt", "vs 5-yr", "v5", P],
+      ["Harvested area, M ac", "Level", "harv", f2], ["Harvested area, M ac", "y/y", "harvYy", P], ["Harvested area, M ac", R, "harvPrev", P],
+      ["Yield, bu/ac or lb/ac", "Level", "yld", (v, r) => v == null ? "–" : r.lb ? Math.round(v).toLocaleString() + " lb" : v.toFixed(1)], ["Yield, bu/ac or lb/ac", "y/y", "yldYy", P], ["Yield, bu/ac or lb/ac", "vs 5-yr", "yld5", P], ["Yield, bu/ac or lb/ac", R, "yldPrev", P],
+      [`Canada history, ${D.meta.first_history} on`, "Usual move to Nov", "typ", (v) => v == null ? "–" : (100 * v).toFixed(1) + "%"],
+      [`Canada history, ${D.meta.first_history} on`, "Median, in-season → Nov", "bias", P],
+      [`Canada history, ${D.meta.first_history} on`, "Median, Nov → final", "fin", P],
+    ];
+  }
+  function renderFlash() {
+    const g = state.geo, cols = flashCols();
+    $("flash-eyebrow").textContent = `${g} · ${H} harvest · ${curRel.release}, ${day(curRel.released)}`;
+    const rows = flashRows(g);
+    const col = state.col;
+    rows.sort((a, b) => ((a[col] ?? Infinity) - (b[col] ?? Infinity)) * state.dir);
+    const t = $("flash-table");
+    t.replaceChildren();
+    const thead = t.createTHead();
+    const gr = thead.insertRow();
+    gr.className = "grp";
+    gr.appendChild(document.createElement("th"));
+    const groups = [];
+    for (const c of cols) { if (!groups.length || groups[groups.length - 1][0] !== c[0]) groups.push([c[0], 0]); groups[groups.length - 1][1]++; }
+    for (const [name, span] of groups) { const th = document.createElement("th"); th.colSpan = span; th.textContent = name; th.className = "sep"; gr.appendChild(th); }
+    const hr = thead.insertRow();
+    const h0 = document.createElement("th"); h0.textContent = "Crop"; h0.scope = "col"; hr.appendChild(h0);
+    cols.forEach(([grp, lab, key], i) => {
+      const th = document.createElement("th");
+      th.scope = "col"; th.textContent = lab; th.dataset.col = key; th.tabIndex = 0;
+      th.title = `Sort by ${grp.toLowerCase()} ${lab}`;
+      if (i === 0 || cols[i - 1][0] !== grp) th.className = "sep";
+      if (col === key) th.setAttribute("aria-sort", state.dir < 0 ? "descending" : "ascending");
+      const sort = () => { state.dir = state.col === key ? -state.dir : (["kt", "harv", "yld", "typ"].includes(key) ? -1 : 1); state.col = key; renderFlash(); };
+      th.addEventListener("click", sort);
+      th.addEventListener("keydown", (e) => { if (e.key === "Enter") sort(); });
+      hr.appendChild(th);
+    });
+    const body = t.createTBody();
+    for (const r of rows) {
+      const tr = body.insertRow();
+      tr.tabIndex = 0;
+      const go = () => { location.href = pageOf(r.k); };
+      tr.addEventListener("click", go);
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      tr.insertCell().textContent = r.label;
+      cols.forEach(([grp, , key, fmt], i) => {
+        const td = tr.insertCell();
+        const v = fmt(r[key], r);
+        td.textContent = v;
+        if (v.startsWith("−")) td.className = "neg";
+        if (i === 0 || cols[i - 1][0] !== grp) td.classList.add("sep");
+        // flag a revision bigger than this crop's usual move to November
+        if (key === "dPrev" && r.typ != null && r.dPrev != null && Math.abs(r.dPrev) > r.typ) { td.classList.add("hl"); td.title = `Larger than the usual move to November (${(100 * r.typ).toFixed(1)}%)`; }
+      });
+    }
+    $("flash-note").textContent = `${shortRel(curRel)} = ${curRel.release} (${day(curRel.released)}). vs ${shortRel(prevRel)} compares it with the ${prevRel.release} estimate of ${day(prevRel.released)}; bold where the move is larger than the crop's usual in-season-to-November move. y/y is against the ${LY} harvest and vs 5-yr against the ${FIVE[4]}–${FIVE[0]} average, both at today's revised figures. Canada history: the median size and the median direction of the move from the last in-season estimate to November, and the median move from November to the final figure, ${D.meta.first_history} on. Click a column to sort, or a crop to open its page.`;
+  }
+
+  // ---------- area vs yield ----------
+  // Shapley split of the change in area x yield, scaled to the change in production
+  function decRows(g, mode) {
+    return CROPS.map((c) => {
+      const k = c.key, a = ser(k, g, Y);
+      let b = mode === "yy" ? ser(k, g, LY) : null;
+      if (mode === "avg") {
+        const five = FIVE.map((y) => ser(k, g, y)).filter((s) => s && s.harv && s.yield);
+        if (five.length === 5) b = { kt: mean(five.map((s) => s.kt)), harv: mean(five.map((s) => s.harv)), yield: mean(five.map((s) => s.yield)), lb: five[0].lb };
+      }
+      if (!a || !b || !a.harv || !b.harv || !a.yield || !b.yield || !(b.kt > 0)) return null;
+      const dA = (a.harv - b.harv) * (a.yield + b.yield) / 2, dY = (a.yield - b.yield) * (a.harv + b.harv) / 2;
+      const tot = a.kt / b.kt - 1, s = (dA + dY) ? tot / (dA + dY) : 0;
+      return { k, label: c.label, area: dA * s, yld: dY * s, tot, a, b };
+    }).filter(Boolean).sort((p, q) => q.tot - p.tot);
+  }
+  function renderDec() {
+    const g = state.geo, mode = state.dec;
+    const base = mode === "yy" ? `the ${LY} harvest` : `the ${FIVE[4]}–${FIVE[0]} average`;
+    $("dec-eyebrow").textContent = `${g} · ${H} harvest vs ${mode === "yy" ? LY : "5-yr average"}`;
+    $("dec-sub").textContent = `Change in production against ${base}, split into harvested area and yield (bushels per harvested acre). Crops are sorted by the total change.`;
+    legend($("leg-dec"), [{ label: "Harvested area", color: "--s1", kind: "rect" }, { label: "Yield", color: "--s2", kind: "rect" }, { label: "Total", color: "--ink", kind: "dot" }]);
+    const rows = decRows(g, mode);
+    const host = $("ch-dec");
+    host.replaceChildren();
+    const W = host.clientWidth;
+    if (!W || !rows.length) return;
+    const rowH = 26, mg = { l: 104, r: 20, t: 6, b: 24 };
+    const Hh = mg.t + mg.b + rows.length * rowH;
+    host.style.height = Hh + "px";
+    // stacked from zero: negatives go left, positives right
+    const ext = rows.flatMap((r) => [Math.min(0, r.area) + Math.min(0, r.yld), Math.max(0, r.area) + Math.max(0, r.yld), r.tot]);
+    const lim = Math.min(1, Math.max(0.1, ...ext.map(Math.abs)));
+    const step = niceStep(2 * lim, 6);
+    const lo = -Math.ceil(lim / step) * step, hi = Math.ceil(lim / step) * step;
+    const x = (v) => mg.l + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - mg.l - mg.r);
+    const svg = el("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": `Production change by crop split into area and yield, ${g}` });
+    svg.style.display = "block";
+    host.appendChild(svg);
+    for (let v = lo; v <= hi + 1e-9; v += step) {
+      el("line", { x1: x(v), x2: x(v), y1: mg.t, y2: Hh - mg.b, stroke: Math.abs(v) < 1e-9 ? css("--axis") : css("--grid") }, svg);
+      svgText(svg, { x: x(v), y: Hh - 6, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, fmtPct(v, 0));
+    }
+    rows.forEach((r, i) => {
+      const yc = mg.t + i * rowH + rowH / 2, bh = 14;
+      svgText(svg, { x: mg.l - 10, y: yc + 4, "text-anchor": "end", "font-size": 12, fill: css("--ink") }, r.label);
+      let pos = 0, neg = 0;
+      for (const [v, c] of [[r.area, "--s1"], [r.yld, "--s2"]]) {
+        const start = v >= 0 ? pos : neg + v;
+        el("rect", { x: x(start), y: yc - bh / 2, width: Math.max(1, x(start + Math.abs(v)) - x(start)), height: bh, rx: 2, fill: css(c) }, svg);
+        if (v >= 0) pos += v; else neg += v;
+      }
+      el("circle", { cx: x(r.tot), cy: yc, r: 4, fill: css("--ink"), stroke: css("--surface"), "stroke-width": 1.5 }, svg);
+      const hit = el("rect", { x: 0, y: yc - rowH / 2, width: W, height: rowH, fill: "transparent", tabindex: 0, "aria-label": `${r.label}: production ${fmtPct(r.tot)}, area ${fmtPct(r.area)}, yield ${fmtPct(r.yld)}` }, svg);
+      hover(hit, `${r.label} · ${g}`, [
+        { value: fmtPct(r.tot), label: `production, ${kt(r.a.kt)} kt vs ${kt(r.b.kt)}`, em: true },
+        { value: fmtPct(r.area), label: `from area: ${f2(r.a.harv)} M ac vs ${f2(r.b.harv)}`, color: css("--s1") },
+        { value: fmtPct(r.yld), label: `from yield: ${yl(r.a)} vs ${yl(r.b)}`, color: css("--s2") },
+      ], () => { location.href = pageOf(r.k); });
+    });
+  }
+
+  // ---------- revision by province ----------
+  const PROV_GEOS = ["Manitoba", "Saskatchewan", "Alberta", "West", "Ontario", "Quebec", "Canada"];
+  const PROV_ABBR = { Manitoba: "MB", Saskatchewan: "SK", Alberta: "AB", West: "West", Ontario: "ON", Quebec: "QC", Canada: "Canada" };
+  function renderProv() {
+    const pu = state.pu;
+    $("prov-eyebrow").textContent = `${H} harvest · ${shortRel(prevRel)} (${day(prevRel.released)}) → ${shortRel(curRel)} (${day(curRel.released)})`;
+    $("prov-sub").textContent = `Change in each province's production from the ${prevRel.release} estimate to the ${curRel.release}. Crops are sorted by their change for Canada. Hover a cell for the area and yield behind it.`;
+    const lim = pu === "pct" ? 0.15 : 1000;
+    $("prov-scale").replaceChildren(...[pu === "pct" ? "−15%" : "−1,000 kt", null, pu === "pct" ? "+15%" : "+1,000 kt"].map((t) => {
+      const s = document.createElement("span");
+      if (t == null) s.className = "scale-bar"; else s.textContent = t;
+      return s;
+    }), Object.assign(document.createElement("span"), { className: "muted", textContent: "· blank: crop not estimated for that province, or under 1 kt" }));
+    const table = document.createElement("table");
+    table.className = "heat";
+    const head = table.createTHead().insertRow();
+    const corner = document.createElement("th"); corner.scope = "col"; corner.textContent = "Crop"; corner.style.textAlign = "left"; head.appendChild(corner);
+    for (const g of PROV_GEOS) { const th = document.createElement("th"); th.scope = "col"; th.textContent = PROV_ABBR[g]; head.appendChild(th); }
+    const ktTh = document.createElement("th"); ktTh.scope = "col"; ktTh.textContent = `Canada, ${shortRel(curRel)}`; head.appendChild(ktTh);
+    const body = table.createTBody();
+    const order = CROPS.filter((c) => ser(c.key, "Canada", Y)).sort((a, b) => (ratio(ser(a.key, "Canada", Y).kt, prev(a.key, "Canada")?.kt) ?? 0) - (ratio(ser(b.key, "Canada", Y).kt, prev(b.key, "Canada")?.kt) ?? 0));
+    for (const c of order) {
+      const tr = body.insertRow();
+      const th = document.createElement("th"); th.scope = "row"; th.textContent = c.label;
+      th.addEventListener("click", () => { location.href = pageOf(c.key); });
+      tr.appendChild(th);
+      for (const g of PROV_GEOS) {
+        const td = tr.insertCell(), a = ser(c.key, g, Y), b = prev(c.key, g);
+        if (!a || !b || b.kt < 1) { td.className = "blank"; td.textContent = ""; continue; }
+        const v = pu === "pct" ? a.kt / b.kt - 1 : a.kt - b.kt;
+        heatCell(td, v, lim);
+        td.textContent = pu === "pct" ? fmtPct(v, Math.abs(v) < 0.1 ? 1 : 0) : ktChg(v);
+        td.tabIndex = 0;
+        hover(td, `${c.label} · ${g}`, [
+          { value: `${kt(a.kt)} kt`, label: `${curRel.release} (${fmtPct(a.kt / b.kt - 1)}, ${ktChg(a.kt - b.kt)} kt)`, em: true },
+          { value: `${kt(b.kt)} kt`, label: prevRel.release },
+          { value: `${f2(a.harv)} M ac`, label: `harvested area (${fmtPct(ratio(a.harv, b.harv))})` },
+          { value: yl(a), label: `yield (${fmtPct(ratio(a.yield, b.yield))})` },
+        ]);
+      }
+      const last = tr.insertCell(); last.className = "stat"; last.textContent = kt(ser(c.key, "Canada", Y).kt) + " kt";
+    }
+    $("prov").replaceChildren(table);
+  }
+
+  // ---------- revision history heatmap ----------
+  function renderHist() {
+    const rev = state.rev, fn = rev === "pre" ? revPre : revFinal;
+    $("hist-eyebrow").textContent = `Canada · ${D.meta.first_history}–${H} · as published in The Daily`;
+    $("hist-sub").textContent = rev === "pre"
+      ? "Change from the last estimate published before the November survey (the late-August or mid-September model estimate; the July or September survey until 2021) to the November survey. Blue: November came in higher."
+      : `Change from the November survey to the figure in the table today. Harvests from ${H - 2} on are still being revised (italic). Blue: revised up.`;
+    $("hist-scale-note").textContent = rev === "pre" ? "· this year's column is outlined" : "· italic: revisions not finished";
+    const table = document.createElement("table");
+    table.className = "heat";
+    const head = table.createTHead().insertRow();
+    const corner = document.createElement("th"); corner.scope = "col"; corner.textContent = "Crop"; corner.style.textAlign = "left"; head.appendChild(corner);
+    const yrs = histYears.filter((y) => rev === "pre" || y < Y);
+    for (const y of yrs) { const th = document.createElement("th"); th.scope = "col"; th.textContent = y; if (y === Y) th.className = "cur"; head.appendChild(th); }
+    for (const t of ["Median", "Usual size", "Up"]) { const th = document.createElement("th"); th.scope = "col"; th.textContent = t; head.appendChild(th); }
+    const body = table.createTBody();
+    for (const c of CROPS) {
+      const tr = body.insertRow();
+      if (c.key === state.crop) tr.className = "current";
+      const th = document.createElement("th"); th.scope = "row"; th.textContent = c.label;
+      th.addEventListener("click", () => { state.crop = c.key; $("path-crop").value = c.key; renderHist(); renderPath(); });
+      tr.appendChild(th);
+      const done = [];
+      for (const y of yrs) {
+        const td = tr.insertCell(), r = fn(c.key, y);
+        if (!r) { td.className = "blank"; td.textContent = "–"; continue; }
+        heatCell(td, r.v, 0.15);
+        td.textContent = fmtPct(r.v, Math.abs(r.v) < 0.1 ? 1 : 0);
+        if (y === Y) td.style.boxShadow = "inset 0 0 0 2px var(--ink)";
+        if (rev === "final" && !r.final) td.classList.add("provisional");
+        if (y < Y && (rev === "pre" || r.final)) done.push(r.v);
+        td.tabIndex = 0;
+        const pick = () => { state.crop = c.key; $("path-crop").value = c.key; renderHist(); renderPath(); };
+        hover(td, `${c.label} · ${y} harvest`, [
+          { value: fmtPct(r.v), label: rev === "pre" ? "November vs in-season" : `${r.final ? "final" : "to date"} vs November`, em: true },
+          { value: `${kt(r.from.kt)} kt`, label: `${r.from.release}${r.from.released ? ", " + day(r.from.released) : ""}` },
+          { value: `${kt(r.to.kt)} kt`, label: r.to.released ? `${r.to.release}, ${day(r.to.released)}` : `table, ${r.to.release}` },
+        ], pick);
+      }
+      const st = (t) => { const td = tr.insertCell(); td.className = "stat"; td.textContent = t; };
+      st(done.length ? fmtPct(median(done)) : "–");
+      st(done.length ? (100 * median(done.map(Math.abs))).toFixed(1) + "%" : "–");
+      st(done.length ? `${done.filter((v) => v > 0.005).length} of ${done.length}` : "–");
+    }
+    $("hist").replaceChildren(table);
+    for (const b of document.querySelectorAll("[data-rev]")) b.setAttribute("aria-pressed", b.dataset.rev === rev);
+  }
+
+  // ---------- estimate path for one crop ----------
+  const STAGES = [
+    { key: "early", label: "Late-August estimate", color: "--s4", test: (r) => r.released.slice(5, 7) === "08" },
+    { key: "sep", label: "September estimate", color: "--s2", test: (r) => ["09", "10"].includes(r.released.slice(5, 7)) },
+    { key: "nov", label: "November survey", color: "--s1", test: (r) => r.released.slice(5, 7) === NOV },
+  ];
+  function renderPath() {
+    const k = state.crop, h = D.history[k] || {};
+    const yrs = histYears.filter((y) => h[y]);
+    $("path-h").textContent = `Estimate path: ${label[k]}, Canada`;
+    $("path-p").textContent = `Each harvest's estimates as published, in thousands of tonnes, against the figure in the table today (bar; final for harvests up to ${H - 2}).`;
+    legend($("leg-path"), [{ label: "Table today", color: "--other", kind: "rect" }, ...STAGES.map((s) => ({ label: s.label, color: s.color, kind: "dot" }))]);
+    const host = $("ch-path");
+    host.replaceChildren();
+    const W = host.clientWidth, Hh = host.clientHeight;
+    if (!W || !yrs.length) return;
+    const mg = { l: 56, r: 12, t: 10, b: 26 };
+    const vals = yrs.flatMap((y) => [h[y].latest, ...h[y].releases.map((r) => r.kt)]).filter((v) => v != null);
+    const step = niceStep(Math.max(...vals), 5), top = Math.ceil(Math.max(...vals) / step) * step;
+    const bw = (W - mg.l - mg.r) / yrs.length;
+    const x = (i) => mg.l + i * bw + bw / 2, yy = (v) => mg.t + (1 - v / top) * (Hh - mg.t - mg.b);
+    const svg = el("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": `${label[k]} production estimates by release and harvest year` });
+    svg.style.display = "block";
+    host.appendChild(svg);
+    for (let v = 0; v <= top + 1e-9; v += step) {
+      el("line", { x1: mg.l, x2: W - mg.r, y1: yy(v), y2: yy(v), stroke: v === 0 ? css("--axis") : css("--grid") }, svg);
+      svgText(svg, { x: mg.l - 6, y: yy(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted") }, v.toLocaleString());
+    }
+    yrs.forEach((y, i) => {
+      const r = h[y], cx = x(i);
+      if (r.latest != null) el("rect", { x: cx - bw * 0.32, y: yy(r.latest), width: bw * 0.64, height: yy(0) - yy(r.latest), rx: 2, fill: css("--other") }, svg);
+      const pts = STAGES.map((s) => ({ s, rel: [...r.releases].reverse().find(s.test) })).filter((p) => p.rel);
+      if (pts.length > 1) el("polyline", { points: pts.map((p, j) => `${cx - 8 + 8 * STAGES.indexOf(p.s)},${yy(p.rel.kt)}`).join(" "), fill: "none", stroke: css("--axis"), "stroke-width": 1.5 }, svg);
+      for (const p of pts) el("circle", { cx: cx - 8 + 8 * STAGES.indexOf(p.s), cy: yy(p.rel.kt), r: 4, fill: css(p.s.color), stroke: css("--surface"), "stroke-width": 1.5 }, svg);
+      svgText(svg, { x: cx, y: Hh - 8, "text-anchor": "middle", "font-size": 11, fill: y === Y ? css("--ink") : css("--muted") }, (bw < 40 ? "'" + y.slice(2) : y));
+      const hit = el("rect", { x: cx - bw / 2, y: mg.t, width: bw, height: Hh - mg.t - mg.b, fill: "transparent", tabindex: 0, "aria-label": `${y}: ${r.releases.map((q) => `${q.release} ${kt(q.kt)} kt`).join(", ")}` }, svg);
+      hover(hit, `${label[k]} · ${y} harvest`, [
+        ...r.releases.map((q) => ({ value: `${kt(q.kt)} kt`, label: `${q.release}, ${day(q.released)}`, color: css(STAGES.find((s) => s.test(q))?.color || "--muted") })),
+        ...(r.latest != null ? [{ value: `${kt(r.latest)} kt`, label: `table today${r.final ? " (final)" : ""}`, color: css("--other"), em: true }] : []),
+      ]);
+    });
+  }
+
+  // copy a table as tab-separated text (paste into a spreadsheet)
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    const table = $(btn.dataset.copy);
+    const tsv = [...table.rows].map((r) => [...r.cells].flatMap((c) => [c.textContent.trim().replace(/−/g, "-"), ...Array(Math.max(0, (c.colSpan || 1) - 1)).fill("")]).join("\t")).join("\n");
+    const done = (ok) => { btn.textContent = ok ? "Copied" : "Selected: press Ctrl/Cmd+C"; setTimeout(() => { btn.textContent = "Copy table"; }, 2000); };
+    const fallback = () => { const r = document.createRange(); r.selectNode(table); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(false); };
+    try { navigator.clipboard.writeText(tsv).then(() => done(true), fallback); } catch (err) { fallback(); }
+  });
+
+  // ---------- controls and boot ----------
+  const geoSel = $("geo");
+  for (const g of D.meta.geos) geoSel.add(new Option(g, g));
+  geoSel.addEventListener("change", () => { state.geo = geoSel.value; renderFlash(); renderDec(); });
+  const cropSel = $("path-crop");
+  for (const c of CROPS) cropSel.add(new Option(c.label, c.key));
+  cropSel.value = state.crop;
+  cropSel.addEventListener("change", () => { state.crop = cropSel.value; renderHist(); renderPath(); });
+  for (const b of document.querySelectorAll("[data-dec]")) b.addEventListener("click", () => { state.dec = b.dataset.dec; for (const o of document.querySelectorAll("[data-dec]")) o.setAttribute("aria-pressed", o === b); renderDec(); });
+  for (const b of document.querySelectorAll("[data-pu]")) b.addEventListener("click", () => { state.pu = b.dataset.pu; for (const o of document.querySelectorAll("[data-pu]")) o.setAttribute("aria-pressed", o === b); renderProv(); });
+  for (const b of document.querySelectorAll("[data-rev]")) b.addEventListener("click", () => { state.rev = b.dataset.rev; renderHist(); });
+
+  $("asof").textContent = `${H} harvest · ${curRel.release}, released ${day(curRel.released)} · previous estimate: ${prevRel.release}, ${day(prevRel.released)}`;
+  $("inputs").textContent = (D.meta.inputs || []).length ? "Inputs: " + D.meta.inputs.join(" · ") : "";
+  $("gen").textContent = `Built ${D.meta.generated} from the ${curRel.release} of ${day(curRel.released)}.`;
+  const renderAll = () => { renderInsights(); renderFlash(); renderDec(); renderProv(); renderHist(); renderPath(); };
+  renderAll();
+
+  let rt;
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { renderDec(); renderPath(); }, 120); }).observe(document.querySelector(".wrap"));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+  new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>

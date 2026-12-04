@@ -21,6 +21,7 @@ to the present.
 | **Crop pages** (15) | `/wheat/`, `/canola/`, `/durum/`, `/barley/`, `/peas/`, `/oats/`, `/lentils/`, `/soybeans/`, `/corn/`, `/flaxseed/`, `/rye/`, `/beans/`, `/canaryseed/`, `/chickpeas/`, `/mustard/` | One crop from farm to use: generated Things to watch cards, weekly flash, pace math, farmer selling (pace sized to the crop, rank, projection, direct-to-processor and province shares), deliveries by province this week, country elevator throughput (net build, weeks of cover), port terminals (Pacific receipts vs exports, weeks of cover, Thunder Bay before freeze-up, export grade mix), exports by port, processing, feed and stocks. Canola adds a backtested crush and export forecast. |
 | **Feed Grains** | `/feed/` | Our own estimate of domestic feed use by commodity (barley, wheat, durum, oats, Canadian and US corn) for West (MB, SK, AB, BC) and East (Ontario, Quebec and the Atlantic provinces), every crop year from 2012-13, and how we got there: animal numbers and slaughter set the grain energy needed, price and availability split it across grains, and corn is split by origin. Also soybean and canola meal fed, against apparent domestic use (crush + imports − exports). StatCan's residual feed figure is shown alongside for reference. |
 | **Methods** | `/methods/` | What every series means and how every derived number is calculated, for all pages. Each page's own notes keep only what is specific to it, and its formula lines ("= 7,915 kt delivered ÷ 26,482 kt western crop") link to the entry here. |
+| **Production Estimates** | `/production/` | What did StatCan's latest production estimate change? Each crop against the previous release, last year and the 5-yr average, by region (Canada, West, MB, SK, AB, ON, QC); the change split into harvested area and yield; the revision by province; and how far the November survey has moved the in-season estimate, and final figures have moved November, 2015 on. |
 | **Producer Margins** | `/margins/` | What does an acre of each crop earn after variable costs, at seeding (April) and harvest (August) prices, and are farmers selling faster where margins are good? Saskatchewan budgets, 9 crops, 2017 on. Delivery detail is on the crop pages. |
 
 Every page has summary tiles or cards, a weekly flash table (with a copy-to-spreadsheet button) and charts.
@@ -127,6 +128,10 @@ Before pushing, preview the site and check it (see [Checking a build](#checking-
   run `.venv/bin/python src/external.py --refresh`, which re-downloads every cached StatCan table and market series,
   then the weekly steps from `dashboard_data.py` on. Scripts only download what is missing, so without this, cached
   tables never update.
+- **StatCan production releases** are recorded automatically: `production_data.py` snapshots 32-10-0359 for the
+  current harvest whenever StatCan has updated it and the numbers changed, and the weekly refresh commits
+  `reference/statcan_production_estimates.csv`. If StatCan's full-table zip is older than the release (it lags by
+  some hours), `external.py` fills in the latest periods from the per-series API and says so in the refresh summary.
 - **StatCan in-season canola estimates** (late August, mid-September, early December): also add a row to
   `reference/statcan_canola_vintages.csv` (harvest year, release date, Mt, survey, link to The Daily). The canola
   forecast's backtest uses these as they were published.
@@ -169,6 +174,8 @@ src/
   crop_guide.py      parse the Saskatchewan Crop Planning Guide PDFs into per-acre budgets
   margins.py         producer margins by crop (price x trend yield - guide costs)
   margins_data.py    data for the Producer Margins page (margins plus deliveries of the same crops)
+  production_data.py data for the Production Estimates page; records each new StatCan production release in
+                     reference/statcan_production_estimates.csv (the table keeps only the latest figure)
   build_site.py      builds docs/ (HTML wrapper, navigation bar, favicons)
   check_site.py      render check: every page in headless Chrome, at desktop and phone width
   weekly_refresh.py  the whole refresh (downloads, build, check); what the scheduled GitHub Action runs

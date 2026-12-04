@@ -63,9 +63,9 @@ CHECK_JS = """
 
 
 def pages(site: Path) -> list[str]:
-    """Every page in the site: the overview, each crop page, feed and margins."""
+    """Every page in the site: the overview, each crop page, feed, margins and production."""
     crops = json.loads((site / "data.json").read_text())["meta"]["pages"].values()
-    found = [""] + sorted(crops) + ["feed", "margins"] + TEXT_PAGES
+    found = [""] + sorted(crops) + ["feed", "margins", "production"] + TEXT_PAGES
     missing = [p for p in found if not (site / p / "index.html").exists()]
     if missing:
         raise SystemExit(f"missing pages in {site.name}/: {missing}")

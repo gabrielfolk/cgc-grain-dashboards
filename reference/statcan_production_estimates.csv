@@ -1,0 +1,784 @@
+harvest_year,released,release,geo,crop,production_t,harvested_ac,seeded_ac,production_kbu,source
+2015,2015-08-21,July survey,Canada,Barley,7305000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,"Beans, all dry (white and coloured)",244000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,Canary seed,134000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,Canola (rapeseed),13343000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,Chick peas,86000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,Corn for grain,12312000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,Flaxseed,884000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,Lentils,2083000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,Mustard seed,109000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,Oats,3312000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,"Peas, dry",2921000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,"Rye, fall remaining",231000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,Soybeans,5857000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,Sunflower seed,94000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,"Wheat, all",24625000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,"Wheat, durum",4467000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,"Wheat, spring",17971000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-08-21,July survey,Canada,"Wheat, winter remaining",2187000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/150821/dq150821c-eng.htm
+2015,2015-10-02,September survey,Canada,Barley,7610000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,"Beans, all dry (white and coloured)",245000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,Canary seed,118000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,Canola (rapeseed),14297000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,Chick peas,101000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,Corn for grain,12204000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,Flaxseed,889000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,Lentils,2162000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,Mustard seed,109000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,Oats,3292000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,"Peas, dry",3156000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,"Rye, fall remaining",234000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,Soybeans,5928000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,Sunflower seed,91000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,"Wheat, all",26061000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,"Wheat, durum",4744000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,"Wheat, spring",19054000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-10-02,September survey,Canada,"Wheat, winter remaining",2263000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151002/dq151002a-eng.htm
+2015,2015-12-04,November survey,Canada,Barley,8226000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,"Beans, all dry (white and coloured)",243000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,Canary seed,149000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,Canola (rapeseed),17231000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,Chick peas,84000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,Corn for grain,13559000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,Flaxseed,942000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,Lentils,2373000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,Mustard seed,123000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,Oats,3428000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,"Peas, dry",3201000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,"Rye, fall remaining",226000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,Soybeans,6235000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,Sunflower seed,73000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,"Wheat, all",27594000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,"Wheat, durum",5389000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,"Wheat, spring",19962000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2015,2015-12-04,November survey,Canada,"Wheat, winter remaining",2243000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/151204/dq151204c-eng.htm
+2016,2016-08-23,July survey,Canada,Barley,8704000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,"Beans, all dry (white and coloured)",249000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,Canary seed,139000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,Canola (rapeseed),17024000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,Chick peas,107000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,Corn for grain,12349000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,Flaxseed,576000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,Lentils,3234000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,Mustard seed,251000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,Oats,3018000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,"Peas, dry",4611000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,"Rye, fall remaining",382000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,Soybeans,5827000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,Sunflower seed,54000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,"Wheat, all",30487000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,"Wheat, durum",6807000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,"Wheat, spring",20247000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-08-23,July survey,Canada,"Wheat, winter remaining",3434000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/160823/dq160823a-eng.htm
+2016,2016-12-06,November survey,Canada,Barley,8784000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,"Beans, all dry (white and coloured)",229000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,Canary seed,120000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,Canola (rapeseed),18424000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,Chick peas,75000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,Corn for grain,13193000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,Flaxseed,579000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,Lentils,3248000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,Mustard seed,234000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,Oats,3147000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,"Peas, dry",4836000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,"Rye, fall remaining",409000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,Soybeans,6463000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,Sunflower seed,51000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,"Wheat, all",31729000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,"Wheat, durum",7762000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,"Wheat, spring",20454000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2016,2016-12-06,November survey,Canada,"Wheat, winter remaining",3513000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/161206/dq161206b-eng.htm
+2017,2017-08-31,July survey,Canada,Barley,7212000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,"Beans, all dry (white and coloured)",317000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,Canary seed,117000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,Canola (rapeseed),18203000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,Chick peas,75000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,Corn for grain,13645000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,Flaxseed,507000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,Lentils,2291000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,Mustard seed,130000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,Oats,3685000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,"Peas, dry",3793000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,"Rye, fall remaining",326000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,Soybeans,7743000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,Sunflower seed,52000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,"Wheat, all",25541000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,"Wheat, durum",3898000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,"Wheat, spring",18889000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-08-31,July survey,Canada,"Wheat, winter remaining",2754000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170831/dq170831c-eng.htm
+2017,2017-09-19,August model-based,Canada,Barley,7305500,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,Canary seed,116300,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,Canola (rapeseed),19707925,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,Corn for grain,14312600,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,Flaxseed,501200,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,Lentils,2438600,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,Mixed grains,155500,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,Mustard seed,114900,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,Oats,3802200,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,"Peas, dry",3861600,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,"Rye, fall remaining",333600,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,Soybeans,8321100,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,"Wheat, all",27129800,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,"Wheat, durum",4299300,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,"Wheat, spring",20075900,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-09-19,August model-based,Canada,"Wheat, winter remaining",2754600,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/170919/dq170919b-eng.htm
+2017,2017-12-06,November survey,Canada,Barley,7891000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,"Beans, all dry (white and coloured)",322000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,Canary seed,137000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,Canola (rapeseed),21313000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,Chick peas,86000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,Corn for grain,14095000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,Flaxseed,548000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,Lentils,2558000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,Mustard seed,122000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,Oats,3724000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,"Peas, dry",4112000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,"Rye, fall remaining",324000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,Soybeans,7717000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,Sunflower seed,58000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,"Wheat, all",29984000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,"Wheat, durum",4962000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,"Wheat, spring",22167000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2017,2017-12-06,November survey,Canada,"Wheat, winter remaining",2855000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/171206/dq171206a-eng.htm
+2018,2018-08-31,July survey,Canada,Barley,7992000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,"Beans, all dry (white and coloured)",308000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,Canary seed,111000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,Canola (rapeseed),19162000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,Chick peas,264000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,Corn for grain,13789000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,Flaxseed,494000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,Lentils,2167000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,Mustard seed,175000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,Oats,3305000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,"Peas, dry",3635000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,"Rye, fall remaining",200000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,Soybeans,7010000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,Sunflower seed,58000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,"Wheat, all",28987000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,"Wheat, durum",5034000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,"Wheat, spring",21559000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-08-31,July survey,Canada,"Wheat, winter remaining",2394000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180831/dq180831b-eng.htm
+2018,2018-09-19,August model-based,Canada,Barley,8227000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,"Beans, all dry (white and coloured)",345000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Canary seed,111000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Canola (rapeseed),20999000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Chick peas,283000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Corn for grain,14461000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Flaxseed,511000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Lentils,2230000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Mixed grains,166000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Mustard seed,175000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Oats,3383000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,"Peas, dry",3735000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,"Rye, fall remaining",200000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Soybeans,7515000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,Sunflower seed,58000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,"Wheat, all",31019000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,"Wheat, durum",5706000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,"Wheat, spring",22910000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-09-19,August model-based,Canada,"Wheat, winter remaining",2394000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/180919/dq180919a-eng.htm
+2018,2018-12-06,November survey,Canada,Barley,8380000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,"Beans, all dry (white and coloured)",341000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,Canary seed,118000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,Canola (rapeseed),20343000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,Chick peas,311000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,Corn for grain,13885000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,Flaxseed,493000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,Lentils,2092000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,Mustard seed,174000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,Oats,3436000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,"Peas, dry",3581000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,"Rye, fall remaining",226000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,Soybeans,7267000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,Sunflower seed,57000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,"Wheat, all",31769000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,"Wheat, durum",5745000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,"Wheat, spring",23511000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2018,2018-12-06,November survey,Canada,"Wheat, winter remaining",2514000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/181206/dq181206b-eng.htm
+2019,2019-08-28,July survey,Canada,Barley,9644000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,"Beans, all dry (white and coloured)",368000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,Canary seed,70000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,Canola (rapeseed),18453000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,Chick peas,251000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,Corn for grain,13606000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,Flaxseed,558000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,Lentils,2384000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,Mustard seed,156000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,Oats,3953000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,"Peas, dry",4528000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,"Rye, fall remaining",283000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,Soybeans,6204000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,Sunflower seed,50000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,"Wheat, all",31251000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,"Wheat, durum",4420000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,"Wheat, spring",25108000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-08-28,July survey,Canada,"Wheat, winter remaining",1725000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190828/dq190828a-eng.htm
+2019,2019-09-12,August model-based,Canada,Barley,9987000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,"Beans, all dry (white and coloured)",356000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Canary seed,80000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Canola (rapeseed),19358000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Chick peas,263000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Corn for grain,14110000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Flaxseed,577000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Lentils,2520000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Mixed grains,199000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Mustard seed,141000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Oats,4016000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,"Peas, dry",4672000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,"Rye, fall remaining",279000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Soybeans,6485000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,Sunflower seed,47000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,"Wheat, all",32491000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,"Wheat, durum",4998000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,"Wheat, spring",25752000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-09-12,August model-based,Canada,"Wheat, winter remaining",1741000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/190912/dq190912b-eng.htm
+2019,2019-12-06,November survey,Canada,Barley,10383000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,"Beans, all dry (white and coloured)",317000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,Canary seed,125000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,Canola (rapeseed),18649000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,Chick peas,252000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,Corn for grain,13404000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,Flaxseed,486000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,Lentils,2167000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,Mustard seed,135000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,Oats,4157000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,"Peas, dry",4237000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,"Rye, fall remaining",326000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,Soybeans,6045000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,Sunflower seed,63000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,"Wheat, all",32348000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,"Wheat, durum",4977000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,"Wheat, spring",25670000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2019,2019-12-06,November survey,Canada,"Wheat, winter remaining",1701000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/191206/dq191206b-eng.htm
+2020,2020-08-31,July survey,Canada,Barley,10546000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,"Beans, all dry (white and coloured)",328000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,Canary seed,150000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,Canola (rapeseed),19403000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,Chick peas,205000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,Corn for grain,13928000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,Flaxseed,553000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,Lentils,2805000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,Mustard seed,91000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,Oats,4498000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,"Peas, dry",4996000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,"Rye, fall remaining",402000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,Soybeans,5962000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,Sunflower seed,95000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,"Wheat, all",35740000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,"Wheat, durum",6926000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,"Wheat, spring",25935000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-08-31,July survey,Canada,"Wheat, winter remaining",2879000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200831/dq200831a-eng.htm
+2020,2020-09-14,August model-based,Canada,Barley,10254000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,"Beans, all dry (white and coloured)",364000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Canary seed,159000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Canola (rapeseed),19393000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Chick peas,239000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Corn for grain,14029000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Flaxseed,552000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Lentils,3065000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Mixed grains,210000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Mustard seed,103000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Oats,4503000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,"Peas, dry",4360000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,"Rye, fall remaining",431000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Soybeans,6137000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,Sunflower seed,95000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,"Wheat, all",34145000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,"Wheat, durum",6134000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,"Wheat, spring",25162000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-09-14,August model-based,Canada,"Wheat, winter remaining",2849000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/200914/dq200914b-eng.htm
+2020,2020-12-03,November survey,Canada,Barley,10741000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,"Beans, all dry (white and coloured)",490000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,Canary seed,161000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,Canola (rapeseed),18720000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,Chick peas,214000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,Corn for grain,13563000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,Flaxseed,578000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,Lentils,2868000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,Mustard seed,99000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,Oats,4576000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,"Peas, dry",4594000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,"Rye, fall remaining",475000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,Soybeans,6359000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,Sunflower seed,101000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,"Wheat, all",35183000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,"Wheat, durum",6571000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,"Wheat, spring",25841000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2020,2020-12-03,November survey,Canada,"Wheat, winter remaining",2770000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/201203/dq201203b-eng.htm
+2021,2021-08-30,July survey,Canada,Barley,7836000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,Canola (rapeseed),14749000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,Chick peas,63000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,Corn for grain,13677000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,Flaxseed,416000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,Lentils,1979000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,Mustard seed,79000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,Oats,3070000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,"Peas, dry",2627000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,"Rye, fall remaining",433000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,Soybeans,5823000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,"Wheat, all",22948000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,"Wheat, durum",3998000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,"Wheat, spring",16102000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-08-30,July survey,Canada,"Wheat, winter remaining",2847000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210830/dq210830b-eng.htm
+2021,2021-09-14,August model-based,Canada,Barley,7141000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,Canola (rapeseed),12782000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,Chick peas,64000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,Corn for grain,14368000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,Flaxseed,379000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,Lentils,1802000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,Mixed grains,117000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,Mustard seed,71000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,Oats,2579000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,"Peas, dry",2527000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,"Rye, fall remaining",412000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,Soybeans,5886000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,"Wheat, all",21715000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,"Wheat, durum",3545000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,"Wheat, spring",15321000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-09-14,August model-based,Canada,"Wheat, winter remaining",2849000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/210914/dq210914b-eng.htm
+2021,2021-12-03,November survey,Canada,Barley,6948000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,"Beans, all dry (white and coloured)",386000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,Canary seed,109000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,Canola (rapeseed),12595000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,Chick peas,76000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,Corn for grain,13984000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,Flaxseed,346000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,Lentils,1606000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,Mustard seed,50000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,Oats,2606000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,"Peas, dry",2258000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,"Rye, fall remaining",466000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,Soybeans,6272000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,Sunflower seed,82000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,"Wheat, all",21652000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,"Wheat, durum",2654000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,"Wheat, spring",16009000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2021,2021-12-03,November survey,Canada,"Wheat, winter remaining",2989000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/211203/dq211203b-eng.htm
+2022,2022-08-29,July model-based,Canada,Barley,9346000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,Canola (rapeseed),19499000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,Chick peas,134000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,Corn for grain,14825000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,Flaxseed,488000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,Lentils,2906000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,Mustard seed,196000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,Oats,4471000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,"Peas, dry",3610000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,"Rye, fall remaining",447000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,Soybeans,6382000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,"Wheat, all",34572000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,"Wheat, durum",6473000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,"Wheat, spring",25565000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-08-29,July model-based,Canada,"Wheat, winter remaining",2534000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220829/dq220829a-eng.htm
+2022,2022-09-14,August model-based,Canada,Barley,9428000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,Canola (rapeseed),19099000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,Chick peas,157000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,Corn for grain,14861000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,Flaxseed,465000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,Lentils,2777000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,Mustard seed,177000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,Oats,4654000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,"Peas, dry",3586000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,"Rye, fall remaining",470000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,Soybeans,6505000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,"Wheat, all",34703000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,"Wheat, durum",6117000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,"Wheat, spring",26053000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-09-14,August model-based,Canada,"Wheat, winter remaining",2532000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/220914/dq220914b-eng.htm
+2022,2022-12-02,November survey,Canada,Barley,9987000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,"Beans, all dry (white and coloured)",313000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,Canary seed,159000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,Canola (rapeseed),18174000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,Chick peas,128000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,Corn for grain,14539000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,Flaxseed,473000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,Lentils,2301000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,Mustard seed,162000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,Oats,5226000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,"Peas, dry",3423000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,"Rye, fall remaining",514000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,Soybeans,6543000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,Sunflower seed,84000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,"Wheat, all",33824000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,"Wheat, durum",5443000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,"Wheat, spring",25679000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2022,2022-12-02,November survey,Canada,"Wheat, winter remaining",2701000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/221202/dq221202b-eng.htm
+2023,2023-08-29,July model-based,Canada,Barley,7924000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,Canola (rapeseed),17561000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,Chick peas,133000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,Corn for grain,14727000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,Flaxseed,265000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,Lentils,1537000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,Mustard seed,157000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,Oats,2429000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,"Peas, dry",2191000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,"Rye, fall remaining",358000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,Soybeans,6735000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,"Wheat, all",29472000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,"Wheat, durum",4259000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,"Wheat, spring",22102000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-08-29,July model-based,Canada,"Wheat, winter remaining",3112000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230829/dq230829a-eng.htm
+2023,2023-09-14,August model-based,Canada,Barley,7842000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,Canola (rapeseed),17368000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,Chick peas,134000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,Corn for grain,14932000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,Flaxseed,268000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,Lentils,1542000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,Mustard seed,168000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,Oats,2435000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,"Peas, dry",2272000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,"Rye, fall remaining",353000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,Soybeans,6722000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,"Wheat, all",29835000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,"Wheat, durum",4059000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,"Wheat, spring",22637000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-09-14,August model-based,Canada,"Wheat, winter remaining",3139000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/230914/dq230914b-eng.htm
+2023,2023-12-04,November survey,Canada,Barley,8896000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,"Beans, all dry (white and coloured)",339000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,Canary seed,112000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,Canola (rapeseed),18328000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,Chick peas,142000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,Corn for grain,15076000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,Flaxseed,273000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,Lentils,1671000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,Mustard seed,171000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,Oats,2636000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,"Peas, dry",2609000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,"Rye, fall remaining",354000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,Soybeans,6981000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,Sunflower seed,92000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,"Wheat, all",31954000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,"Wheat, durum",4045000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,"Wheat, spring",24762000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2023,2023-12-04,November survey,Canada,"Wheat, winter remaining",3147000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/231204/dq231204a-eng.htm
+2024,2024-08-28,July model-based,Canada,Barley,7469000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,Canary seed,162000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,Canola (rapeseed),19502000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,Chick peas,330000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,Corn for grain,15229000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,Flaxseed,300000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,Lentils,2774000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,Mustard seed,191000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,Oats,2911000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,"Peas, dry",3008000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,"Rye, fall remaining",381000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,Soybeans,7150000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,Sunflower seed,37000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,"Wheat, all",34373000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,"Wheat, durum",6022000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,"Wheat, spring",25351000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-08-28,July model-based,Canada,"Wheat, winter remaining",3001000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240828/dq240828b-eng.htm
+2024,2024-09-16,August model-based,Canada,Barley,7600000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,Canary seed,162000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,Canola (rapeseed),18980000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,Chick peas,327000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,Corn for grain,15168000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,Flaxseed,265000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,Lentils,2593000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,Mustard seed,211000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,Oats,3017000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,"Peas, dry",3160000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,"Rye, fall remaining",349000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,Soybeans,7197000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,Sunflower seed,36000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,"Wheat, all",34293000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,"Wheat, durum",6033000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,"Wheat, spring",25275000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-09-16,August model-based,Canada,"Wheat, winter remaining",2985000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/240916/dq240916b-eng.htm
+2024,2024-12-05,November survey,Canada,Barley,8144000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,"Beans, all dry (white and coloured)",424000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,Canary seed,185000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,Canola (rapeseed),17845000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,Chick peas,287000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,Corn for grain,15345000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,Flaxseed,258000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,Lentils,2431000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,Mustard seed,192000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,Oats,3358000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,"Peas, dry",2997000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,"Rye, fall remaining",416000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,Soybeans,7568000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,Sunflower seed,51000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,"Wheat, all",34958000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,"Wheat, durum",5870000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,"Wheat, spring",26076000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2024,2024-12-05,November survey,Canada,"Wheat, winter remaining",3012000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/241205/dq241205b-eng.htm
+2025,2025-08-28,July model-based,Canada,Barley,7991000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,"Beans, all dry (white and coloured)",353000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,Canary seed,153000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,Canola (rapeseed),19937000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,Chick peas,309000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,Corn for grain,15553000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,Flaxseed,328000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,Lentils,2655000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,Mustard seed,134000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,Oats,3393000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,"Peas, dry",3408000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,"Rye, fall remaining",554000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,Soybeans,7016000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,Sunflower seed,60000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,"Wheat, all",35548000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,"Wheat, durum",6078000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,"Wheat, spring",25992000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-08-28,July model-based,Canada,"Wheat, winter remaining",3478000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250828/dq250828c-eng.htm
+2025,2025-09-17,August model-based,Canada,Barley,8228000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,"Beans, all dry (white and coloured)",352000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,Canary seed,185000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,Canola (rapeseed),20028000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,Chick peas,331000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,Corn for grain,15500000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,Flaxseed,365000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,Lentils,2972000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,Mustard seed,141000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,Oats,3370000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,"Peas, dry",3563000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,"Rye, fall remaining",542000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,Soybeans,7134000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,Sunflower seed,61000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,"Wheat, all",36624000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,"Wheat, durum",6535000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,"Wheat, spring",26608000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-09-17,August model-based,Canada,"Wheat, winter remaining",3482000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/250917/dq250917b-eng.htm
+2025,2025-12-04,November survey,Canada,Barley,9725000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,"Beans, all dry (white and coloured)",438000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,Canary seed,235000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,Canola (rapeseed),21804000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,Chick peas,482000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,Corn for grain,14867000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,Flaxseed,454000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,Lentils,3363000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,Mustard seed,140000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,Oats,3920000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,"Peas, dry",3934000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,"Rye, fall remaining",672000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,Soybeans,6793000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,Sunflower seed,69000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,"Wheat, all",39955000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,"Wheat, durum",7135000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,"Wheat, spring",29259000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2025,2025-12-04,November survey,Canada,"Wheat, winter remaining",3561000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/251204/dq251204a-eng.htm
+2026,2026-09-16,August model-based,Canada,Barley,9713000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,"Beans, all dry (white and coloured)",354000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,Canary seed,142000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,Canola (rapeseed),22051000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,Chick peas,400000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,Corn for grain,16549000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,Flaxseed,386000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,Lentils,2467000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,Mustard seed,158000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,Oats,3031000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,"Peas, dry",3260000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,"Rye, fall remaining",394000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,Soybeans,7456000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,Sunflower seed,72000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,"Wheat, all",36122000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,"Wheat, durum",6417000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,"Wheat, spring",26452000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Canada,"Wheat, winter remaining",3253000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/260916/dq260916b-eng.htm
+2026,2026-09-16,August model-based,Alberta,Barley,5112546,3279700,3700600,234826,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,"Beans, all dry (white and coloured)",78182,57700,59100,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,Canola (rapeseed),6110606,6539600,6636700,269432,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,Chick peas,41100,55800,56000,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,Corn for grain,161530,43000,52600,6359,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,Flaxseed,65379,83000,85200,2575,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,Lentils,419764,528800,533800,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,Mustard seed,38758,105600,108100,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,Oats,709014,506200,743700,45967,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,"Peas, dry",1379085,1200800,1234600,50673,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,"Rye, all",119721,82900,126700,4717,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,"Rye, fall remaining",119721,82900,101000,4717,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,"Wheat, all",10945544,7382700,7637900,402180,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,"Wheat, all excluding durum wheat",9613938,6305000,6536900,353252,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Alberta,"Wheat, durum",1331606,1077700,1101000,48928,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,British Columbia,Barley,65194,48800,55600,2987,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,British Columbia,Canola (rapeseed),88417,109800,111700,3902,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,British Columbia,Corn for grain,1703,600,700,77,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,British Columbia,Oats,73614,60300,81000,4776,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,British Columbia,"Peas, dry",26460,26900,27800,972,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,British Columbia,"Wheat, all",83979,74700,86300,3086,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,British Columbia,"Wheat, all excluding durum wheat",83979,68800,80300,3086,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,Barley,9712899,6120700,6778500,446134,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,"Beans, all dry (white and coloured)",354184,335600,363500,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,Canary seed,142345,231500,236700,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,Canola (rapeseed),22050608,23241500,23450000,972264,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,Chick peas,400100,521700,532700,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,Corn for grain,16549371,3853500,3962500,651571,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,Flaxseed,385797,636000,663900,15187,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,Lentils,2466733,3843700,3901800,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,Mustard seed,157531,367200,377800,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,Oats,3030964,2076100,2544800,196528,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,"Peas, dry",3260187,2950500,3031700,119791,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,"Rye, all",394188,292200,582300,15520,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,"Rye, fall remaining",394188,292200,339200,15520,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,Soybeans,7455564,5909500,5960500,273977,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,"Wheat, all",36121549,24762000,25505500,1327240,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,"Wheat, all excluding durum wheat",29704500,19055800,19645600,1091454,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Canada,"Wheat, durum",6417049,5706200,5859900,235786,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,Barley,448477,283500,302200,20607,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,"Beans, all dry (white and coloured)",137908,153100,156500,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,Canola (rapeseed),3094212,3180000,3220000,136430,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,Corn for grain,2290750,666000,692600,90188,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,Flaxseed,26290,36500,38300,1032,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,Oats,661584,371900,400800,42897,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,"Peas, dry",138743,107300,109100,5098,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,"Rye, all",84228,52700,80500,3318,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,"Rye, fall remaining",84228,52700,55900,3318,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,Soybeans,1955376,1900800,1924300,71852,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,"Wheat, all",4936596,2996200,3025500,181389,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Manitoba,"Wheat, all excluding durum wheat",4916476,2921900,2951200,180650,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Ontario,Barley,79471,54500,58000,3657,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Ontario,"Beans, all dry (white and coloured)",138094,124900,127900,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Ontario,Canola (rapeseed),72455,62600,64900,3189,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Ontario,Corn for grain,10420433,2203200,2255900,410244,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Ontario,Oats,70278,52200,62200,4562,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Ontario,"Rye, all",66213,50400,136300,2606,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Ontario,"Rye, fall remaining",66213,50400,57900,2606,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Ontario,Soybeans,4037351,2852900,2872100,148353,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Ontario,"Wheat, all",2783828,1102500,1207700,102288,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Ontario,"Wheat, all excluding durum wheat",2783828,1102500,1181900,102288,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Quebec,Barley,67242,57100,58600,3089,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Quebec,Canola (rapeseed),23838,25700,26300,1051,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Quebec,Corn for grain,3535216,892600,900500,139178,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Quebec,Oats,131059,124800,130100,8499,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Quebec,"Rye, all",41135,31600,90400,1616,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Quebec,"Rye, fall remaining",41135,31600,34000,1616,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Quebec,Soybeans,1358111,1041900,1048300,49907,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Quebec,"Wheat, all",330558,230300,276700,12146,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Quebec,"Wheat, all excluding durum wheat",330558,230300,276700,12146,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,Barley,3860847,2340400,2538700,177329,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,Canary seed,133900,226700,230000,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,Canola (rapeseed),12657413,13319800,13386300,558101,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,Chick peas,359000,465900,476700,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,Flaxseed,294128,516500,535900,11580,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,Lentils,2046969,3314800,3363500,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,Mustard seed,118772,261600,268700,,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,Oats,1351940,929600,1092300,87658,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,"Peas, dry",1715899,1615400,1643700,63048,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,"Rye, all",82891,70200,125100,3263,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,"Rye, fall remaining",82891,70200,79700,3263,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,Soybeans,46436,62300,63300,1707,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,"Wheat, all",16933208,12919400,13204300,622189,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,"Wheat, all excluding durum wheat",11867886,8371100,8552200,436070,snapshot of 32-10-0359
+2026,2026-09-16,August model-based,Saskatchewan,"Wheat, durum",5065323,4548300,4652100,186119,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Barley,10594000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,"Beans, all dry (white and coloured)",397000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,Canary seed,149000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,Canola (rapeseed),20290000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,Chick peas,450000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,Corn for grain,16606000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,Flaxseed,415000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,Lentils,2469000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,Mustard seed,166000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,Oats,3262000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,"Peas, dry",3169000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,"Rye, fall remaining",447000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,Soybeans,7958000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,Sunflower seed,84000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,"Wheat, all",37336000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,"Wheat, durum",7326000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,"Wheat, spring",26840000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Canada,"Wheat, winter remaining",3170000,,,,https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm
+2026,2026-12-04,November survey,Alberta,Barley,5960042,3430400,3700600,273743,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,"Beans, all dry (white and coloured)",72348,55600,59100,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,Canola (rapeseed),5767409,6429500,6636700,254299,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,Chick peas,46224,55100,56000,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,Corn for grain,173310,47400,52600,6823,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,Flaxseed,71562,85000,85200,2817,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,Lentils,410947,531500,533800,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,Mustard seed,55778,107800,108100,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,Oats,798633,577800,743700,51785,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,"Peas, dry",1357308,1197800,1234600,49873,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,"Rye, all",126239,78800,126700,4970,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,"Rye, fall remaining",126239,78000,101000,4970,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,"Wheat, all",11384981,7416500,7637900,418326,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,"Wheat, all excluding durum wheat",9895901,6320100,6536900,363612,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Alberta,"Wheat, durum",1489080,1096500,1101000,54714,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,Barley,78732,50000,55600,3616,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,"Beans, all dry (white and coloured)",0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,Canola (rapeseed),87143,111300,111700,3842,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,Chick peas,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,Flaxseed,0,0,0,0,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,Mustard seed,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,Oats,66202,53500,81100,4293,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,"Peas, dry",26411,27400,27800,970,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,"Rye, all",9119,4100,15300,359,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,"Rye, fall remaining",9119,4100,4800,359,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,"Wheat, all",100049,76600,86300,3676,snapshot of 32-10-0359
+2026,2026-12-04,November survey,British Columbia,"Wheat, all excluding durum wheat",91314,70700,80300,3355,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Barley,10594213,6289500,6778400,486588,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,"Beans, all dry (white and coloured)",396523,352500,363500,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Canary seed,149123,210800,212800,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Canola (rapeseed),20289692,23011000,23501000,894622,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Chick peas,449983,520200,532700,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Corn for grain,16605845,3857700,3962500,653743,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Flaxseed,414838,646200,663900,16331,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Lentils,2469298,3835800,3901800,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Mustard seed,165948,376300,378400,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Oats,3262476,2170500,2545100,211545,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,"Peas, dry",3169164,2972600,3031700,116447,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,"Rye, all",449006,291600,582300,17677,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,"Rye, fall remaining",447291,286300,339200,17609,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,Soybeans,7958327,5860200,5960500,292418,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,"Wheat, all",37336349,24770000,25473700,1371876,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,"Wheat, all excluding durum wheat",30010500,19007100,19631600,1102697,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Canada,"Wheat, durum",7325849,5762900,5842100,269179,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,Barley,464897,280200,302200,21353,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,"Beans, all dry (white and coloured)",154147,152800,156500,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,Canola (rapeseed),2692102,3140900,3233300,118701,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,Chick peas,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,Corn for grain,2421417,663500,692600,95327,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,Flaxseed,28929,35600,38300,1139,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,Oats,683571,382500,400800,44324,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,"Peas, dry",138503,104100,109100,5089,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,"Rye, all",92739,52100,80500,3651,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,"Rye, fall remaining",92739,51900,55900,3651,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,Soybeans,2232622,1865600,1924300,82035,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,"Wheat, all",4724375,2896100,3007700,173591,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,"Wheat, all excluding durum wheat",4648492,2839800,2951200,170803,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Manitoba,"Wheat, durum",75883,56200,56500,2788,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,Barley,94027,55800,58000,4319,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,"Beans, all dry (white and coloured)",157168,124700,127900,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,Canary seed,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,Canola (rapeseed),67654,59500,64900,2983,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,Chick peas,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,Corn for grain,10397881,2212700,2255900,409346,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,Lentils,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,Mustard seed,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,Oats,76566,52500,62200,4965,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,"Peas, dry",9300,9600,10300,342,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,"Rye, all",91586,54500,136300,3606,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,"Rye, fall remaining",91586,52800,57900,3606,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,Soybeans,4236476,2847500,2872100,155664,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,"Wheat, all",2761159,1097500,1207700,101455,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Ontario,"Wheat, all excluding durum wheat",2711493,1071600,1181900,99630,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,Barley,73119,58100,58600,3358,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,"Beans, all dry (white and coloured)",5922,6300,6900,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,Canary seed,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,Canola (rapeseed),22200,25300,26300,979,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,Chick peas,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,Corn for grain,3425509,877600,900500,134856,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,Flaxseed,0,0,0,0,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,Lentils,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,Mustard seed,0,0,0,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,Oats,141724,125500,130100,9190,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,"Rye, all",37761,31900,90400,1487,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,"Rye, fall remaining",37357,31300,34000,1471,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,Soybeans,1371853,1037000,1048300,50407,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,"Wheat, all",334235,229400,276700,12281,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Quebec,"Wheat, all excluding durum wheat",334235,229400,276700,12281,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,Barley,3829874,2355400,2538700,175905,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,"Beans, all dry (white and coloured)",6938,13000,13200,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,Canary seed,145673,204900,205000,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,Canola (rapeseed),11648825,13240600,13424000,513625,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,Chick peas,403759,465200,476700,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,Flaxseed,311068,521100,535900,12246,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,Lentils,2058252,3301800,3363500,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,Mustard seed,109904,267600,268700,,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,Oats,1452684,946000,1092300,94195,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,"Peas, dry",1633941,1628800,1643700,60037,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,"Rye, all",88531,67800,125100,3485,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,"Rye, fall remaining",87219,65800,79700,3434,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,Soybeans,59374,59900,63300,2182,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,"Wheat, all",17927702,13002200,13200600,658730,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,"Wheat, all excluding durum wheat",12225414,8424000,8548600,449207,snapshot of 32-10-0359
+2026,2026-12-04,November survey,Saskatchewan,"Wheat, durum",5702288,4578200,4652100,209523,snapshot of 32-10-0359
