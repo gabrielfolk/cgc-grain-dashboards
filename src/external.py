@@ -69,10 +69,58 @@ def _statcan_csv(table: str, refresh: bool) -> pd.DataFrame:
     if refresh or not path.exists():
         RAW.mkdir(parents=True, exist_ok=True)
         meta = requests.get(f"https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/{table}/en", timeout=60).json()
-        z = zipfile.ZipFile(io.BytesIO(requests.get(meta["object"], timeout=300).content))
+        resp = requests.get(meta["object"], timeout=300)
+        z = zipfile.ZipFile(io.BytesIO(resp.content))
         path.write_bytes(z.read(f"{table}.csv"))
-        _record_release(table)
+        released = _record_release(table)
+        built = resp.headers.get("Last-Modified")
+        if released and built and pd.Timestamp(released).date() > pd.to_datetime(built).date():
+            _patch_from_vectors(table, path, built)
     return pd.read_csv(path, low_memory=False)
+
+
+VECTOR_BATCH = 300
+
+
+def _patch_from_vectors(table: str, path: Path, built: str) -> None:
+    """StatCan rebuilds a table's full CSV zip some hours after a release (32-10-0359 on 2026-12-04: the
+    November production estimates were out at 8:30 but the zip was still the Oct 9 build). When the zip
+    is older than the table's release, take the latest three periods of every series active in the last
+    two periods from the per-series API and write them over the cached CSV, adding a period it lacks."""
+    d = pd.read_csv(path, low_memory=False, dtype={"REF_DATE": str})
+    refs = sorted(d["REF_DATE"].unique())
+    active = d.loc[d["REF_DATE"].isin(refs[-2:]), "VECTOR"].dropna().unique()
+    fmt = {4: lambda r: r[:4], 7: lambda r: r[:7]}.get(len(refs[-1]), lambda r: r[:10])
+    points = []
+    for i in range(0, len(active), VECTOR_BATCH):
+        ids = [int(v[1:]) for v in active[i:i + VECTOR_BATCH]]
+        r = requests.post("https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods",
+                          json=[{"vectorId": v, "latestN": 3} for v in ids], timeout=300)
+        for o in r.json():
+            if o.get("status") == "SUCCESS":
+                points += [(f"v{o['object']['vectorId']}", fmt(p["refPer"]), p["value"])
+                           for p in o["object"]["vectorDataPoint"] if p.get("releaseTime")]
+    if not points:
+        print(f"WARNING: StatCan {table}: the download is the {built} build, older than the table's release, "
+              "and the per-series API returned nothing; the cache has the old data")
+        return
+    new = pd.DataFrame(points, columns=["VECTOR", "REF_DATE", "v"]).drop_duplicates(["VECTOR", "REF_DATE"], keep="last")
+    key = ["VECTOR", "REF_DATE"]
+    d = d.merge(new, on=key, how="left", indicator=True)
+    hit = d["_merge"] == "both"
+    d.loc[hit, "VALUE"] = d.loc[hit, "v"]
+    d.loc[hit, "STATUS"] = np.where(d.loc[hit, "v"].isna(), "..", None)
+    d = d.drop(columns=["v", "_merge"])
+    missing = new.merge(d[key], on=key, how="left", indicator=True).query("_merge == 'left_only'")
+    if len(missing):  # a period the old zip did not have: copy each series' latest row
+        tmpl = d.sort_values("REF_DATE").drop_duplicates("VECTOR", keep="last").set_index("VECTOR")
+        add = tmpl.loc[missing["VECTOR"]].reset_index()
+        add["REF_DATE"], add["VALUE"] = missing["REF_DATE"].values, missing["v"].values
+        add["STATUS"] = np.where(add["VALUE"].isna(), "..", None)
+        d = pd.concat([d, add], ignore_index=True)
+    d.to_csv(path, index=False)
+    print(f"WARNING: StatCan {table}: the full-table download was still the {built} build after the table's "
+          f"release; {int(hit.sum()) + len(missing)} values in the latest periods were taken from the per-series API")
 
 
 RELEASES = RAW / "statcan_releases.json"  # {table: date StatCan last updated it, as of our download}
@@ -211,8 +259,19 @@ def prices_as_of(as_of: pd.Timestamp) -> dict:
 
 @lru_cache(maxsize=None)
 def statcan_latest(table: str) -> str:
-    """The latest REF_DATE in a cached table."""
+    """The latest REF_DATE in a cached table (downloaded first if it is not cached yet)."""
+    if not (RAW / f"{table}.csv").exists():
+        _statcan_csv(table, refresh=False)
     return str(pd.read_csv(RAW / f"{table}.csv", usecols=["REF_DATE"])["REF_DATE"].astype(str).max())
+
+
+@lru_cache(maxsize=None)
+def production_year() -> int:
+    """The latest harvest with a production estimate in 32-10-0359. Not the table's latest year: from the
+    November survey on, it also holds the next harvest's fall-seeded winter wheat and rye area."""
+    p = _statcan_csv(STATCAN_TABLES["production"], refresh=False)
+    p = p[(p["Harvest disposition"] == "Production (metric tonnes)") & p["VALUE"].notna()]
+    return int(p["REF_DATE"].astype(str).str[:4].astype(int).max())
 
 
 def statcan(table: str, refresh: bool = False) -> pd.DataFrame:

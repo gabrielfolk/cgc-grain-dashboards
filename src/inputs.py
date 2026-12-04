@@ -57,7 +57,7 @@ def statcan(label: str, *tables: str) -> str:
 def production(label: str = "StatCan production") -> str:
     """Production: the harvest year of the latest estimate in the table, and when the table was updated."""
     released = external.statcan_released("32100359")
-    return (f"{label} (32-10-0359): {period(external.statcan_latest('32100359'))} crop, latest estimate"
+    return (f"{label} (32-10-0359): {external.production_year()} crop, latest estimate"
             + (f" (table updated {day(released)})" if released else ""))
 
 
