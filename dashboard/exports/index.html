@@ -1,0 +1,694 @@
+<title>Exports: CGC vs StatCan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --page: #f2f4f1;
+    --surface: #fcfcfb;
+    --ink: #101311;
+    --ink-2: #4c524d;
+    --muted: #767d77;
+    --grid: #e4e7e2;
+    --axis: #c3c8c1;
+    --border: rgba(16, 19, 17, 0.10);
+    --chip: #e9ece7;
+    --hover: rgba(16, 19, 17, 0.04);
+    --s1: #2a78d6;
+    --s2: #eb6834;
+    --s3: #1baf7a;
+    --s4: #eda100;
+    --s5: #e87ba4;
+    --s6: #008300;
+    --avg: #4c524d;
+    --band: rgba(76, 82, 77, 0.13);
+    --other: rgba(76, 82, 77, 0.28);
+    --div-pos: #1c5cab;
+    --div-neg: #c0392f;
+    --div-mid: #eceee9;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0e100f;
+      --surface: #181a19;
+      --ink: #f3f5f2;
+      --ink-2: #c1c7c0;
+      --muted: #8b928b;
+      --grid: #282b29;
+      --axis: #3b3f3c;
+      --border: rgba(255, 255, 255, 0.10);
+      --chip: #252826;
+      --hover: rgba(255, 255, 255, 0.05);
+      --s1: #3987e5;
+      --s2: #d95926;
+      --s3: #199e70;
+      --s4: #c98500;
+      --s5: #d55181;
+      --s6: #008300;
+      --avg: #c1c7c0;
+      --band: rgba(193, 199, 192, 0.12);
+      --other: rgba(193, 199, 192, 0.26);
+      --div-pos: #3987e5;
+      --div-neg: #e66767;
+      --div-mid: #262927;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0e100f;
+    --surface: #181a19;
+    --ink: #f3f5f2;
+    --ink-2: #c1c7c0;
+    --muted: #8b928b;
+    --grid: #282b29;
+    --axis: #3b3f3c;
+    --border: rgba(255, 255, 255, 0.10);
+    --chip: #252826;
+    --hover: rgba(255, 255, 255, 0.05);
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --s4: #c98500;
+    --s5: #d55181;
+    --s6: #008300;
+    --avg: #c1c7c0;
+    --band: rgba(193, 199, 192, 0.12);
+    --other: rgba(193, 199, 192, 0.26);
+    --div-pos: #3987e5;
+    --div-neg: #e66767;
+    --div-mid: #262927;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font: 14px/1.5 var(--sans);
+    padding-inline: 16px;
+    padding-block: 28px 56px;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 40px; }
+  h1, h2, h3 { margin: 0; text-wrap: balance; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
+  h2 { font-size: 18px; font-weight: 600; }
+  h3 { font-size: 14px; font-weight: 600; }
+  p { margin: 0; }
+  .eyebrow {
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sub { color: var(--ink-2); max-width: 68ch; }
+  .muted { color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+  a { color: var(--s1); }
+
+  header { display: grid; gap: 14px; }
+  .asof { font-size: 13px; color: var(--muted); }
+  .asof.inputs { margin-top: 4px; font-size: 12px; }
+
+  .btn, .seg {
+    font: 500 13px var(--sans); color: var(--ink);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  }
+  .btn { padding: 6px 12px; cursor: pointer; }
+  .btn:hover { background: var(--hover); }
+  .seg { display: inline-flex; overflow: hidden; }
+  .seg button { font: inherit; color: var(--ink-2); background: none; border: 0; padding: 6px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--chip); color: var(--ink); }
+  .seg button[hidden] { display: none; }
+  .ctrls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sel { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .sel select { padding: 5px 8px; }
+
+  .note { font-size: 13px; color: var(--muted); }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums;
+    background: var(--chip); color: var(--ink); border-radius: 4px; padding: 4px 6px; white-space: nowrap;
+  }
+  .chip .arr { font-size: 9px; color: var(--ink-2); }
+
+  /* sections */
+  section { display: grid; gap: 16px; }
+  .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 24px; }
+  .section-head > div:first-child { display: grid; gap: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .key-line { width: 16px; height: 2px; border-radius: 1px; display: inline-block; }
+  .key-band { width: 16px; height: 10px; border-radius: 2px; display: inline-block; background: var(--band); }
+  .key-rect { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .panel-head { display: grid; gap: 2px; }
+  .panel-head p { font-size: 12px; color: var(--muted); }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .two .wide { grid-column: 1 / -1; }
+  @media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .chart { position: relative; }
+
+  /* flash table */
+  .flash-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .flash { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .flash th, .flash td { padding: 6px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+  .flash thead th { font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+  .flash thead tr.grp th { color: var(--ink-2); text-align: center; border-bottom: 1px solid var(--axis); }
+  .flash thead th[data-col] { cursor: pointer; user-select: none; }
+  .flash thead th[data-col]:hover { color: var(--ink); }
+  .flash thead th[aria-sort="descending"]::after { content: " ▼"; font-size: 8px; }
+  .flash thead th[aria-sort="ascending"]::after { content: " ▲"; font-size: 8px; }
+  .flash th:first-child, .flash td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+  .flash td { font-variant-numeric: tabular-nums; }
+  .flash tbody tr { cursor: pointer; }
+  .flash tbody tr:hover td { background: var(--hover); }
+  .flash tbody tr.total td { font-weight: 600; }
+  .flash td.neg { color: var(--ink-2); }
+  .flash .sep { border-left: 1px solid var(--grid); }
+  .flash-note { font-size: 12px; color: var(--muted); max-width: 120ch; }
+
+  /* insight cards */
+  .insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+  .insight { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+  .insight .kicker { font: 500 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .insight h3 { font-size: 16px; line-height: 1.3; }
+  .insight .big { font-size: 28px; font-weight: 600; line-height: 1.1; }
+  .insight .big small { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+  .insight p { font-size: 13px; color: var(--ink-2); }
+  .insight .rows { display: grid; gap: 4px; font-size: 13px; }
+  .insight .rows span { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  /* tables */
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 8px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+  th { font: 500 11px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  th:first-child, td:first-child { text-align: left; }
+  td { font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable:hover { background: var(--hover); }
+  tr.current td { font-weight: 600; }
+
+  /* heatmap */
+  .heat { border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+  .heat th, .heat td { border: 0; padding: 0; }
+  .heat th { padding: 4px 6px; font-size: 10px; }
+  .heat th[scope="row"] { font: 500 13px var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); padding-right: 12px; text-align: left; cursor: pointer; }
+  .heat tr.current th[scope="row"] { font-weight: 600; text-decoration: underline; text-decoration-color: var(--s1); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .heat td { width: 62px; height: 30px; text-align: center; font: 500 11px var(--mono); border-radius: 3px; cursor: pointer; }
+  .heat td:hover, .heat td:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .scale { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+  .scale-bar { width: 180px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--div-neg), var(--div-mid), var(--div-pos)); }
+
+  /* tooltip */
+  #tip {
+    position: fixed; z-index: 10; pointer-events: none;
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+    padding: 8px 10px; font-size: 12px; min-width: 150px; max-width: 280px;
+  }
+  #tip .tip-head { color: var(--muted); margin-bottom: 4px; }
+  #tip .tip-row { display: grid; grid-template-columns: 14px auto 1fr; align-items: center; gap: 6px; }
+  #tip .tip-row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #tip .tip-row span:last-child { color: var(--ink-2); }
+  #tip .tip-row.em span:last-child { color: var(--ink); font-weight: 500; }
+
+  svg text { font-family: var(--sans); }
+  .notes { display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
+  .notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  @media (prefers-reduced-motion: no-preference) { .btn { transition: border-color 0.12s, background 0.12s, color 0.12s; } }
+  .quad-label { font: 500 11px var(--sans); fill: var(--muted); }
+</style>
+<style>
+  .heat td { width: 54px; }
+  .heat td.blank { background: none; color: var(--muted); cursor: default; }
+  .heat td.stat { width: auto; padding: 0 8px; text-align: right; color: var(--ink-2); background: none; cursor: default; font-family: var(--sans); }
+  .heat th.cur { color: var(--ink); text-decoration: underline; }
+  .flash td.hl { font-weight: 600; }
+  .flash td.dim { color: var(--muted); }
+  .lc { text-transform: none; }
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">CGC Grain Statistics Weekly · StatCan supply and disposition 32-10-0013, 32-10-0014</div>
+    <h1>Exports: CGC <span class="lc">vs</span> StatCan</h1>
+    <p class="sub" id="lede">CGC's weekly export count, against StatCan's customs-based count of the same exports. The gap is what leaves Canada outside the licensed handling system, such as trucks and rail to the US, processor and dealer containers, and Ontario and Quebec grain.</p>
+    <p class="asof" id="asof"></p>
+    <p class="asof inputs" id="inputs"></p>
+  </header>
+
+  <section aria-labelledby="ins-h">
+    <div class="section-head"><div><div class="eyebrow" id="ins-eyebrow"></div><h2 id="ins-h">What stands out</h2></div></div>
+    <div class="insights" id="insights"></div>
+  </section>
+
+  <section aria-labelledby="flash-h">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" id="flash-eyebrow"></div>
+        <h2 id="flash-h">Flash: StatCan <span class="lc">vs</span> CGC by crop</h2>
+      </div>
+      <div class="ctrls">
+        <label class="sel"><span class="muted">Crop year</span> <select id="year" class="btn"></select></label>
+        <div class="seg" role="group" aria-label="Period">
+          <button type="button" data-per="dec" aria-pressed="false">To Dec 31</button>
+          <button type="button" data-per="mar" aria-pressed="false">To Mar 31</button>
+          <button type="button" data-per="full" aria-pressed="false">Full year</button>
+        </div>
+        <button type="button" class="btn" data-copy="flash-table">Copy table</button>
+      </div>
+    </div>
+    <div class="flash-wrap"><table class="flash" id="flash-table"></table></div>
+    <p class="flash-note" id="flash-note"></p>
+  </section>
+
+  <section aria-labelledby="cur-h">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" id="cur-eyebrow"></div>
+        <h2 id="cur-h">This crop year on StatCan's basis</h2>
+        <p class="sub" id="cur-sub"></p>
+      </div>
+      <button type="button" class="btn" data-copy="cur-table">Copy table</button>
+    </div>
+    <div class="flash-wrap"><table class="flash" id="cur-table"></table></div>
+    <p class="flash-note" id="cur-note"></p>
+  </section>
+
+  <section aria-labelledby="hist-h">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" id="hist-eyebrow"></div>
+        <h2 id="hist-h">The gap by crop year</h2>
+        <p class="sub" id="hist-sub"></p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="table-wrap" style="padding:10px;border:0" id="hist"></div>
+      <div class="scale"><span>−50%</span><span class="scale-bar"></span><span>+50%</span><span class="muted">· blue: StatCan above CGC · blank: no StatCan figure, or under 1 kt</span></div>
+    </div>
+    <div class="panel">
+      <div class="section-head">
+        <div class="panel-head"><h3 id="bars-h"></h3><p id="bars-p"></p></div>
+        <label class="sel"><span class="muted">Crop</span> <select id="crop" class="btn"></select></label>
+      </div>
+      <div class="legend" id="leg-bars"></div>
+      <div class="chart" id="ch-bars" style="height:320px"></div>
+    </div>
+  </section>
+
+  <footer class="notes">
+    <h3 style="color:var(--ink)">About the data</h3>
+    <ul>
+      <li><b>CGC</b>: <a href="https://www.canada.ca/en/grain-commission/services/statistics/grain-statistics-weekly.html" target="_blank" rel="noopener">Grain Statistics Weekly</a> crop-year totals. These are port terminal exports in Western Canadian grades, port terminal exports in Canada Eastern grades (Ontario and Quebec wheat and corn), and shipments from licensed country elevators straight to export destinations or container loaders. It is the same count as the crop pages, plus the eastern grades.</li>
+      <li><b>StatCan</b>: grain exports from the supply and disposition tables, <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210001301" target="_blank" rel="noopener">32-10-0013</a>, and for corn <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210001401" target="_blank" rel="noopener">32-10-0014</a>. StatCan takes these from its customs-based merchandise trade data (<a href="https://www23.statcan.gc.ca/imdb/p2SV.pl?Function=getSurvey&amp;SDDS=5223" target="_blank" rel="noopener">survey 5223</a>), so they cover all of Canada and every route out. The latest month in each release is estimated. Wheat, durum, barley, oats and rye use the "grain exports" line (product exports such as flour and malt are left out). The other crops use "total exports", the only line the table gives. Wheat excludes durum. Dry beans are not in StatCan's supply and disposition tables.</li>
+      <li><b>Periods</b>: StatCan publishes exports three times a year, cumulative from the start of the crop year, to December 31, March 31 and the end of the crop year. Soybeans and corn run September to August at StatCan, so their CGC figure is also counted from September 1. CGC weeks end on Sundays, so the CGC figure at a month end is interpolated between the two weeks around it.</li>
+      <li><b>Gap</b> = (StatCan − CGC) ÷ StatCan: the share of StatCan's count that CGC's weekly data does not see. It can be slightly negative when timing differs: CGC records grain loaded at the port, while customs records the export declaration.</li>
+      <li><b>StatCan-basis estimate</b>: CGC's total so far this crop year × StatCan ÷ CGC for the period the latest CGC week falls in. Two ratios are shown: the average of the previous five years, and last year's. Each is backtested year by year, using only the years before it, against CGC unadjusted. Neither ratio wins for every crop, so both are shown and neither is picked per crop. Crops without enough StatCan history show none.</li>
+      <li id="gen"></li>
+    </ul>
+  </footer>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+(async function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  let D;
+  try {
+    D = await (await fetch("data.json")).json();
+  } catch (e) {
+    $("lede").textContent = "The data file (data.json) could not be loaded. Run src/exports_data.py and republish.";
+    return;
+  }
+
+  // ---------- helpers ----------
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const CROPS = D.meta.crops;
+  const label = Object.fromEntries(CROPS.map((c) => [c.key, c.label]));
+  const sepAug = Object.fromEntries(CROPS.map((c) => [c.key, c.sep_aug]));
+  const YB = D.meta.years_back;
+  const PER = { dec: "to Dec 31", mar: "to Mar 31", full: "full year" };
+  const PER_SA = { dec: "Sep 1 to Dec 31", mar: "Sep 1 to Mar 31", full: "Sep–Aug" };
+  const PER_AJ = { dec: "Aug 1 to Dec 31", mar: "Aug 1 to Mar 31", full: "Aug–Jul" };
+  const YEARS = [...new Set(Object.values(D.series).flatMap((s) => Object.keys(s)))].sort();
+  const day = (s) => new Date(s + "T12:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+  const mean = (a) => { const v = a.filter((x) => x != null && isFinite(x)); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const sign = (r) => r > 0 ? "+" : r < 0 ? "−" : "±";
+  const fmtPct = (p, d = 1) => { if (p == null || !isFinite(p)) return "–"; const r = +(p * 100).toFixed(d); return sign(r) + Math.abs(r).toFixed(d) + "%"; };
+  const pct0 = (p) => p == null || !isFinite(p) ? "–" : (p < 0 ? "−" : "") + Math.abs(100 * p).toFixed(0) + "%";
+  const kt = (v) => v == null ? "–" : Math.round(v).toLocaleString();
+  const ktChg = (v) => v == null ? "–" : (Math.abs(v) < 10 ? sign(+v.toFixed(1)) + Math.abs(v).toFixed(1) : sign(Math.round(v)) + Math.abs(Math.round(v)).toLocaleString());
+  const pageOf = (k) => `../${k}/`;
+  const rec = (k, y, p) => D.series[k]?.[y]?.[p] || null;
+  const gap = (r) => r && r.statcan > 0 ? (r.statcan - r.cgc) / r.statcan : null;
+  const prevYears = (y) => YEARS.filter((x) => x < y).slice(-YB);
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function svgText(parent, attrs, text) { const t = el("text", attrs, parent); t.textContent = text; return t; }
+  function niceStep(max, n) {
+    const raw = max / n;
+    const e = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+    const f = raw / e;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+  }
+  function legend(host, items) {
+    host.replaceChildren();
+    for (const it of items) {
+      const s = document.createElement("span");
+      const k = document.createElement("span");
+      k.className = it.kind === "rect" ? "key-rect" : "key-line";
+      k.style.background = `var(${it.color})`;
+      if (it.kind === "dot") { k.className = "key-rect"; k.style.borderRadius = "50%"; }
+      s.append(k, document.createTextNode(it.label));
+      host.appendChild(s);
+    }
+  }
+  function heatCell(td, v, lim) {
+    const t = Math.min(1, Math.abs(v) / lim);
+    td.style.background = `color-mix(in oklab, var(${v >= 0 ? "--div-pos" : "--div-neg"}) ${Math.round(t * 100)}%, var(--div-mid))`;
+    td.style.color = t > 0.55 ? "#ffffff" : "var(--ink)";
+  }
+
+  // ---------- tooltip ----------
+  const tip = $("tip");
+  function showTip(x, y, head, rows) {
+    tip.replaceChildren();
+    const h = document.createElement("div");
+    h.className = "tip-head";
+    h.textContent = head;
+    tip.appendChild(h);
+    for (const r of rows) {
+      const row = document.createElement("div");
+      row.className = "tip-row" + (r.em ? " em" : "");
+      const key = document.createElement("span");
+      if (r.color) key.style.cssText = `width:10px;height:10px;border-radius:2px;background:${r.color}`;
+      const b = document.createElement("b");
+      b.textContent = r.value;
+      const l = document.createElement("span");
+      l.textContent = r.label;
+      row.append(key, b, l);
+      tip.appendChild(row);
+    }
+    tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = x + 14, top = y + 14;
+    if (left + tw > innerWidth - 8) left = x - tw - 14;
+    if (top + th > innerHeight - 8) top = y - th - 14;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(8, top) + "px";
+  }
+  const hideTip = () => { tip.hidden = true; };
+  addEventListener("scroll", hideTip, { passive: true });
+  function hover(node, head, rows, onClick) {
+    node.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, head, rows));
+    node.addEventListener("pointerleave", hideTip);
+    node.addEventListener("focus", () => { const b = node.getBoundingClientRect(); showTip(b.right, b.bottom, head, rows); });
+    node.addEventListener("blur", hideTip);
+    if (onClick) {
+      node.addEventListener("click", onClick);
+      node.addEventListener("keydown", (e) => { if (e.key === "Enter") onClick(); });
+    }
+  }
+  function sortableTable(t, cols, rows, st, render, firstLabel, total) {
+    t.replaceChildren();
+    const thead = t.createTHead();
+    const gr = thead.insertRow();
+    gr.className = "grp";
+    gr.appendChild(document.createElement("th"));
+    const groups = [];
+    for (const c of cols) { if (!groups.length || groups[groups.length - 1][0] !== c[0]) groups.push([c[0], 0]); groups[groups.length - 1][1]++; }
+    for (const [name, span] of groups) { const th = document.createElement("th"); th.colSpan = span; th.textContent = name; th.className = "sep"; gr.appendChild(th); }
+    const hr = thead.insertRow();
+    const h0 = document.createElement("th"); h0.textContent = firstLabel; h0.scope = "col"; hr.appendChild(h0);
+    cols.forEach(([grp, lab, key], i) => {
+      const th = document.createElement("th");
+      th.scope = "col"; th.textContent = lab; th.dataset.col = key; th.tabIndex = 0;
+      th.title = `Sort by ${grp.toLowerCase()}: ${lab}`;
+      if (i === 0 || cols[i - 1][0] !== grp) th.className = "sep";
+      if (st.col === key) th.setAttribute("aria-sort", st.dir < 0 ? "descending" : "ascending");
+      const sort = () => { st.dir = st.col === key ? -st.dir : -1; st.col = key; render(); };
+      th.addEventListener("click", sort);
+      th.addEventListener("keydown", (e) => { if (e.key === "Enter") sort(); });
+      hr.appendChild(th);
+    });
+    rows.sort((a, b) => ((a[st.col] ?? -Infinity) - (b[st.col] ?? -Infinity)) * st.dir);
+    const body = t.createTBody();
+    for (const r of [...rows, ...(total ? [total] : [])]) {
+      const tr = body.insertRow();
+      if (r === total) tr.className = "total";
+      else {
+        tr.tabIndex = 0;
+        const go = () => { location.href = pageOf(r.k); };
+        tr.addEventListener("click", go);
+        tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      }
+      tr.insertCell().textContent = r.label;
+      cols.forEach(([grp, , key, fmt], i) => {
+        const td = tr.insertCell();
+        const v = fmt(r[key], r);
+        td.textContent = v;
+        if (v.startsWith("−")) td.className = "neg";
+        if (i === 0 || cols[i - 1][0] !== grp) td.classList.add("sep");
+        if (r.cls?.[key]) td.classList.add(r.cls[key]);
+        if (r.title?.[key]) td.title = r.title[key];
+      });
+    }
+  }
+
+  // ---------- state ----------
+  const LATEST = D.meta.latest;
+  const state = { year: LATEST.crop_year, per: LATEST.period, crop: "soybeans", flash: { col: "statcan", dir: -1 }, cur: { col: "cgc", dir: -1 } };
+
+  // ---------- insights ----------
+  function renderInsights() {
+    $("ins-eyebrow").textContent = `Latest StatCan period: ${LATEST.crop_year}, ${PER[LATEST.period]} · CGC to week ${D.meta.latest_week}, ${day(D.meta.week_ending)}`;
+    const host = $("insights");
+    host.replaceChildren();
+    for (const c of D.insights) {
+      const card = document.createElement("article");
+      card.className = "insight";
+      const kk = document.createElement("div"); kk.className = "kicker"; kk.textContent = c.kicker;
+      const h = document.createElement("h3"); h.textContent = c.head;
+      const p = document.createElement("p"); p.textContent = c.text;
+      card.append(kk, h, p);
+      host.appendChild(card);
+    }
+  }
+
+  // ---------- flash: one StatCan period, every crop ----------
+  function renderFlash() {
+    const y = state.year, p = state.per, prev = prevYears(y);
+    $("flash-eyebrow").textContent = `${y} · ${PER[p]} · kt`;
+    const rows = CROPS.map((c) => {
+      const r = rec(c.key, y, p);
+      if (!r) return null;
+      const g = prev.map((py) => gap(rec(c.key, py, p))).filter((v) => v != null);
+      const g0 = gap(r), avg = g.length === YB ? mean(g) : null;
+      const out = {
+        k: c.key, label: c.label + (c.sep_aug ? " (Sep–Aug)" : ""), statcan: r.statcan, cgc: r.cgc, diff: r.statcan - r.cgc, gap: g0,
+        west: r.west, east: r.east, direct: r.direct,
+        avg, lo: g.length === YB ? Math.min(...g) : null, hi: g.length === YB ? Math.max(...g) : null,
+        cls: {}, title: {},
+      };
+      if (avg != null && g0 != null && (g0 > out.hi || g0 < out.lo)) {
+        out.cls.gap = "hl";
+        out.title.gap = `Outside the range of the previous ${YB} years (${pct0(out.lo)} to ${pct0(out.hi)})`;
+      }
+      return out;
+    }).filter(Boolean);
+    const sum = (k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
+    const total = { label: "All crops shown", statcan: sum("statcan"), cgc: sum("cgc"), diff: sum("diff"), west: sum("west"), east: sum("east"), direct: sum("direct") };
+    total.gap = total.statcan > 0 ? total.diff / total.statcan : null;
+    const cols = [
+      ["StatCan vs CGC, kt", "StatCan", "statcan", kt], ["StatCan vs CGC, kt", "CGC", "cgc", kt],
+      ["StatCan vs CGC, kt", "Gap, kt", "diff", ktChg], ["StatCan vs CGC, kt", "Gap, % of StatCan", "gap", (v) => fmtPct(v)],
+      ["CGC by route, kt", "West terminals", "west", kt], ["CGC by route, kt", "CE grades", "east", kt], ["CGC by route, kt", "Direct from elevators", "direct", kt],
+      [`Gap, ${prev[0] || ""}–${prev[prev.length - 1] || ""}`, `${YB}-yr avg`, "avg", pct0], [`Gap, ${prev[0] || ""}–${prev[prev.length - 1] || ""}`, "Low", "lo", pct0], [`Gap, ${prev[0] || ""}–${prev[prev.length - 1] || ""}`, "High", "hi", pct0],
+    ];
+    sortableTable($("flash-table"), cols, rows, state.flash, renderFlash, "Crop", rows.length ? total : null);
+    $("flash-note").textContent = `StatCan exports ${PER[p]} of the ${y} crop year (${PER_AJ[p]}; soybeans and corn ${PER_SA[p]}) against CGC's count over the same dates. Gap = (StatCan − CGC) ÷ StatCan, the share of exports CGC's weekly data does not see; bold where it is outside the range of the ${YB} years before. CGC by route: port terminal exports in Western Canadian grades, port terminal exports in Canada Eastern grades, and licensed country elevator shipments straight to export or containers. Click a column to sort, or a crop to open its page.`;
+    for (const b of document.querySelectorAll("[data-per]")) b.setAttribute("aria-pressed", b.dataset.per === p);
+  }
+
+  // ---------- this crop year, CGC to date on StatCan's basis ----------
+  function renderCurrent() {
+    const C = D.current, cy = D.meta.current_year;
+    $("cur-eyebrow").textContent = `${cy} · CGC to week ${D.meta.latest_week}, ${day(D.meta.week_ending)} · kt`;
+    $("cur-sub").textContent = `StatCan's first ${cy} export figure (to Dec 31) comes out months after the period ends. This converts CGC's total so far to StatCan's basis with the StatCan ÷ CGC ratio of the same period in earlier years.`;
+    const rows = CROPS.filter((c) => C[c.key]).map((c) => {
+      const v = C[c.key], bt = v.backtest;
+      const r = {
+        k: c.key, label: c.label + (c.sep_aug ? " (from Sep 1)" : ""), cgc: v.cgc, ly: v.cgc_ly, yy: v.cgc_ly > 0 ? v.cgc / v.cgc_ly - 1 : null,
+        r5: v.ratio, e5: v.estimate, rl: v.ratio_ly, el: v.estimate_ly,
+        b5: bt ? bt.avg5 : null, bl: bt ? bt.last : null, bn: bt ? bt.none : null, n: bt ? bt.n : null, cls: {}, title: {},
+      };
+      if (bt) {
+        const best = Math.min(bt.avg5, bt.last, bt.none);
+        for (const [k, val] of [["b5", bt.avg5], ["bl", bt.last], ["bn", bt.none]]) if (val === best) r.cls[k] = "hl";
+        const t = `Backtest ${bt.first}–${bt.last_year}, ${PER[v.period]}`;
+        r.title.b5 = r.title.bl = r.title.bn = t;
+      }
+      if (!v.ratio) r.cls.e5 = "dim";
+      return r;
+    });
+    const per = Object.values(C)[0]?.period || "dec";
+    const f2 = (v) => v == null ? "–" : v.toFixed(2);
+    const e1 = (v) => v == null ? "–" : v.toFixed(1) + "%";
+    const cols = [
+      ["CGC to date, kt", cy, "cgc", kt], ["CGC to date, kt", "Last year", "ly", kt], ["CGC to date, kt", "y/y", "yy", (v) => fmtPct(v)],
+      [`${YB}-yr avg ratio`, "StatCan ÷ CGC", "r5", f2], [`${YB}-yr avg ratio`, "Estimate, kt", "e5", kt],
+      ["Last year's ratio", "StatCan ÷ CGC", "rl", f2], ["Last year's ratio", "Estimate, kt", "el", kt],
+      ["Backtest, median abs error", `${YB}-yr avg`, "b5", e1], ["Backtest, median abs error", "Last year", "bl", e1], ["Backtest, median abs error", "CGC as is", "bn", e1], ["Backtest, median abs error", "Years", "n", (v) => v == null ? "–" : String(v)],
+    ];
+    sortableTable($("cur-table"), cols, rows, state.cur, renderCurrent, "Crop", null);
+    $("cur-note").textContent = `CGC to date: Aug 1 to ${day(D.meta.week_ending)} (soybeans and corn from Sep 1), against the same dates last year. Ratios are StatCan ÷ CGC for the period ${PER[per]}. Estimate = CGC to date × ratio. Backtest: each crop year's StatCan figure for that period predicted from CGC with only the years before it; the lowest error of the three is bold. "CGC as is" is no adjustment. A dash means StatCan has too few years for that crop (canaryseed, chickpeas and mustard from 2018-19).`;
+  }
+
+  // ---------- heatmap: gap by crop and crop year ----------
+  function renderHist() {
+    const p = state.per;
+    $("hist-eyebrow").textContent = `${YEARS[0]}–${YEARS[YEARS.length - 1]} · ${PER[p]} · period set in the flash above`;
+    $("hist-sub").textContent = `Gap, as a share of StatCan's count, for every crop and crop year. Click a crop to chart it below.`;
+    const table = document.createElement("table");
+    table.className = "heat";
+    const head = table.createTHead().insertRow();
+    const corner = document.createElement("th"); corner.scope = "col"; corner.textContent = "Crop"; corner.style.textAlign = "left"; head.appendChild(corner);
+    for (const y of YEARS) { const th = document.createElement("th"); th.scope = "col"; th.textContent = y; if (y === state.year) th.className = "cur"; head.appendChild(th); }
+    for (const t of ["Median", "Latest, kt"]) { const th = document.createElement("th"); th.scope = "col"; th.textContent = t; head.appendChild(th); }
+    const body = table.createTBody();
+    for (const c of CROPS) {
+      const tr = body.insertRow();
+      if (c.key === state.crop) tr.className = "current";
+      const th = document.createElement("th"); th.scope = "row"; th.textContent = c.label;
+      const pick = () => { state.crop = c.key; $("crop").value = c.key; renderHist(); renderBars(); };
+      th.addEventListener("click", pick);
+      tr.appendChild(th);
+      const vals = [];
+      let lastRec = null;
+      for (const y of YEARS) {
+        const td = tr.insertCell(), r = rec(c.key, y, p), g = gap(r);
+        if (g == null || r.statcan < 1) { td.className = "blank"; td.textContent = "–"; continue; }
+        vals.push(g); lastRec = r;
+        heatCell(td, g, 0.5);
+        td.textContent = pct0(g);
+        if (y === state.year) td.style.boxShadow = "inset 0 0 0 2px var(--ink)";
+        td.tabIndex = 0;
+        hover(td, `${c.label} · ${y} · ${PER[p]}`, [
+          { value: fmtPct(g), label: "gap, % of StatCan", em: true },
+          { value: `${kt(r.statcan)} kt`, label: "StatCan" },
+          { value: `${kt(r.cgc)} kt`, label: "CGC" },
+          { value: `${ktChg(r.statcan - r.cgc)} kt`, label: "StatCan − CGC" },
+        ], pick);
+      }
+      const st = (t) => { const td = tr.insertCell(); td.className = "stat"; td.textContent = t; };
+      const sorted = [...vals].sort((a, b) => a - b);
+      st(sorted.length ? pct0(sorted.length % 2 ? sorted[sorted.length >> 1] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2) : "–");
+      st(lastRec ? kt(lastRec.statcan) : "–");
+    }
+    $("hist").replaceChildren(table);
+  }
+
+  // ---------- one crop: StatCan bar against CGC by route ----------
+  function renderBars() {
+    const k = state.crop, p = state.per;
+    const yrs = YEARS.filter((y) => rec(k, y, p));
+    $("bars-h").textContent = `${label[k]}: StatCan against CGC, ${PER[p]}`;
+    $("bars-p").textContent = `Each crop year: StatCan's count (left bar) against CGC's, by route (right bar), thousand tonnes. The figure above each pair is the gap.${sepAug[k] ? " Soybeans and corn run September to August." : ""}`;
+    legend($("leg-bars"), [
+      { label: "StatCan (customs)", color: "--s1", kind: "rect" }, { label: "CGC: west terminals", color: "--s2", kind: "rect" },
+      { label: "CGC: CE grades", color: "--s5", kind: "rect" }, { label: "CGC: direct from elevators", color: "--s4", kind: "rect" },
+    ]);
+    const host = $("ch-bars");
+    host.replaceChildren();
+    const W = host.clientWidth, Hh = host.clientHeight;
+    if (!W || !yrs.length) return;
+    const mg = { l: 56, r: 12, t: 22, b: 26 };
+    const max = Math.max(...yrs.map((y) => Math.max(rec(k, y, p).statcan, rec(k, y, p).cgc)));
+    const step = niceStep(max, 5), top = Math.ceil(max / step) * step || 1;
+    const bw = (W - mg.l - mg.r) / yrs.length;
+    const x = (i) => mg.l + i * bw + bw / 2, yy = (v) => mg.t + (1 - v / top) * (Hh - mg.t - mg.b);
+    const svg = el("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": `${label[k]} exports, StatCan against CGC by crop year, ${PER[p]}` });
+    svg.style.display = "block";
+    host.appendChild(svg);
+    for (let v = 0; v <= top + 1e-9; v += step) {
+      el("line", { x1: mg.l, x2: W - mg.r, y1: yy(v), y2: yy(v), stroke: v === 0 ? css("--axis") : css("--grid") }, svg);
+      svgText(svg, { x: mg.l - 6, y: yy(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted") }, v.toLocaleString() + (v === top ? " kt" : ""));
+    }
+    const half = Math.min(22, bw * 0.34);
+    yrs.forEach((y, i) => {
+      const r = rec(k, y, p), cx = x(i);
+      el("rect", { x: cx - half - 1, y: yy(r.statcan), width: half, height: Math.max(0, yy(0) - yy(r.statcan)), rx: 2, fill: css("--s1") }, svg);
+      let base = 0;
+      for (const [key, color] of [["west", "--s2"], ["east", "--s5"], ["direct", "--s4"]]) {
+        const v = r[key] || 0;
+        if (v <= 0) continue;
+        el("rect", { x: cx + 1, y: yy(base + v), width: half, height: Math.max(0.5, yy(base) - yy(base + v)), fill: css(color) }, svg);
+        base += v;
+      }
+      const g = gap(r);
+      if (bw >= 34) svgText(svg, { x: cx, y: yy(Math.max(r.statcan, r.cgc)) - 6, "text-anchor": "middle", "font-size": 10, fill: css("--ink-2") }, pct0(g));
+      svgText(svg, { x: cx, y: Hh - 8, "text-anchor": "middle", "font-size": 11, fill: y === state.year ? css("--ink") : css("--muted") }, bw < 52 ? "'" + y.slice(2, 4) : y);
+      const hit = el("rect", { x: cx - bw / 2, y: mg.t, width: bw, height: Hh - mg.t - mg.b, fill: "transparent", tabindex: 0, "aria-label": `${y}: StatCan ${kt(r.statcan)} kt, CGC ${kt(r.cgc)} kt, gap ${fmtPct(g)}` }, svg);
+      hover(hit, `${label[k]} · ${y} · ${PER[p]}`, [
+        { value: `${kt(r.statcan)} kt`, label: "StatCan", color: css("--s1"), em: true },
+        { value: `${kt(r.cgc)} kt`, label: "CGC, all routes", em: true },
+        { value: `${kt(r.west)} kt`, label: "west terminals", color: css("--s2") },
+        { value: `${kt(r.east)} kt`, label: "CE grades", color: css("--s5") },
+        { value: `${kt(r.direct)} kt`, label: "direct from elevators", color: css("--s4") },
+        { value: fmtPct(g), label: "gap, % of StatCan" },
+      ]);
+    });
+  }
+
+  // copy a table as tab-separated text (paste into a spreadsheet)
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    const table = $(btn.dataset.copy);
+    const tsv = [...table.rows].map((r) => [...r.cells].flatMap((c) => [c.textContent.trim().replace(/−/g, "-"), ...Array(Math.max(0, (c.colSpan || 1) - 1)).fill("")]).join("\t")).join("\n");
+    const done = (ok) => { btn.textContent = ok ? "Copied" : "Selected: press Ctrl/Cmd+C"; setTimeout(() => { btn.textContent = "Copy table"; }, 2000); };
+    const fallback = () => { const r = document.createRange(); r.selectNode(table); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(false); };
+    try { navigator.clipboard.writeText(tsv).then(() => done(true), fallback); } catch (err) { fallback(); }
+  });
+
+  // ---------- controls and boot ----------
+  const yearSel = $("year");
+  for (const y of [...YEARS].reverse()) yearSel.add(new Option(y, y));
+  yearSel.value = state.year;
+  // a period StatCan has not published for the chosen year is disabled
+  const syncPer = () => {
+    for (const b of document.querySelectorAll("[data-per]")) b.disabled = !CROPS.some((c) => rec(c.key, state.year, b.dataset.per));
+    if (!CROPS.some((c) => rec(c.key, state.year, state.per))) state.per = ["full", "mar", "dec"].find((p) => CROPS.some((c) => rec(c.key, state.year, p)));
+  };
+  yearSel.addEventListener("change", () => { state.year = yearSel.value; syncPer(); renderFlash(); renderHist(); renderBars(); });
+  for (const b of document.querySelectorAll("[data-per]")) b.addEventListener("click", () => { state.per = b.dataset.per; renderFlash(); renderHist(); renderBars(); });
+  const cropSel = $("crop");
+  for (const c of CROPS) cropSel.add(new Option(c.label, c.key));
+  cropSel.value = state.crop;
+  cropSel.addEventListener("change", () => { state.crop = cropSel.value; renderHist(); renderBars(); });
+  syncPer();
+
+  $("asof").textContent = `StatCan exports to the ${LATEST.crop_year} crop year, ${PER[LATEST.period]} · CGC to week ${D.meta.latest_week} of ${D.meta.current_year}, ending ${day(D.meta.week_ending)}`;
+  $("inputs").textContent = (D.meta.inputs || []).length ? "Inputs: " + D.meta.inputs.join(" · ") : "";
+  $("gen").textContent = `Built ${D.meta.generated} by src/exports_data.py.`;
+  const renderAll = () => { renderInsights(); renderFlash(); renderCurrent(); renderHist(); renderBars(); };
+  renderAll();
+
+  let rt;
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(renderBars, 120); }).observe(document.querySelector(".wrap"));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+  new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>

@@ -88,6 +88,16 @@ Other open data (feed model; cached as `data/raw/external/<name>.csv` by `extern
 | `aafc_poultry` | [AAFC weekly poultry slaughter](https://open.canada.ca/data/en/dataset/abf0347f-637b-4542-8d0b-d6f3496094f1) (by region, eviscerated weight) | Poultry meat on crop years and to the latest week |
 | `ers_cattle` | [USDA ERS livestock trade](https://www.ers.usda.gov/data-products/livestock-and-meat-international-trade-data) (monthly US cattle imports from Canada, by class) | Share of live cattle exports going to US slaughter (not feeders) |
 
+**Exports vs StatCan page** (`src/exports_data.py`): exports from 32-10-0013 ("grain exports" for wheat, durum,
+barley, oats and rye; "total exports", the only line given, for the other crops) and 32-10-0014 (corn, Canada,
+"total exports"). StatCan takes supply and disposition exports from its customs-based merchandise trade data
+(survey 5223 data sources; CGC's weekly data feeds only commercial stocks), so they cover every route out and all
+of Canada, and the latest month of each release is estimated. Periods are cumulative to Dec 31, Mar 31 and the
+crop year's end; soybeans and corn run Sep–Aug. The CGC side is terminal exports (all grades, including Canada
+Eastern) plus direct shipments from country elevators, interpolated by date to each period end. Dry beans are not
+in the supply and disposition tables. StatCan's monthly customs data by HS code (the CIMT web application) has no
+public API: its REST service only answers requests carrying the application page's Referer, so it is not used.
+
 Table 32-10-0007 (stocks) is in the cache but not used yet.
 
 **Notes:**

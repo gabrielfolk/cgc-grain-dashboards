@@ -70,6 +70,7 @@ PORT_SLUGS = {"Vancouver": "vancouver", "Prince Rupert": "prince_rupert", "Pacif
 LINKS = {
     "Overview": "../",
     "Production Estimates": "../production/",
+    "Exports vs StatCan": "../exports/",
     "Feed Grains": "../feed/",
     "Producer Margins": "../margins/",
 }
