@@ -39,6 +39,7 @@ import argparse
 import datetime as dt
 import io
 import json
+import re
 import zipfile
 from functools import lru_cache
 from pathlib import Path
@@ -351,6 +352,18 @@ def _cimt_year(year: int) -> pd.DataFrame:
     r.raise_for_status()
     z = zipfile.ZipFile(io.BytesIO(r.content))
     name = next(n for n in z.namelist() if "ODPFN017" in n)  # HS8 by country (ODPFN019 is HS6, 021 HS2)
+    # the country code list that comes with each year's file from 2019 (fixed width: code, number, valid from,
+    # valid to, names); the latest year's list is kept
+    cty = next((n for n in z.namelist() if "CtyDesc" in n), None)
+    rows = []
+    for line in (z.read(cty).decode("latin-1").splitlines() if cty else []):
+        m = re.match(r"^(\S{2})\s+\d+\s+\d{6}\s+(\d{6})\s+(.*?)\s{2,}", line)
+        if m:
+            rows.append(m.groups())
+    if rows:
+        names = pd.DataFrame(rows, columns=["code", "end", "name"]).sort_values("end").drop_duplicates("code", keep="last")
+        (RAW / "cimt").mkdir(parents=True, exist_ok=True)
+        names[["code", "name"]].to_csv(RAW / "cimt" / "countries.csv", index=False)
     d = pd.read_csv(z.open(name), dtype=str)
     d.columns = ["ym", "hs8", "country", "state", "value", "qty", "uom"]
     d = d[d["hs8"].str[:6].isin(CIMT_HS6)].copy()
@@ -373,7 +386,7 @@ def cimt_exports(refresh: bool = False) -> pd.DataFrame:
     this = dt.date.today().year
     for y in range(CIMT_FIRST_YEAR, this + 1):
         p = folder / f"{y}.csv"
-        if p.exists() and not (refresh and y >= this - 1):
+        if p.exists() and not (refresh and y >= this - 1) and (folder / "countries.csv").exists():
             continue
         try:
             _cimt_year(y).to_csv(p, index=False)
@@ -383,7 +396,7 @@ def cimt_exports(refresh: bool = False) -> pd.DataFrame:
             if not p.exists():
                 raise
             print(f"WARNING: CIMT {y}: download failed ({e}); using the cached copy")
-    parts = [pd.read_csv(p, dtype={"ym": str, "hs8": str}) for p in sorted(folder.glob("*.csv"))]
+    parts = [pd.read_csv(p, dtype={"ym": str, "hs8": str}) for p in sorted(folder.glob("[0-9]*.csv"))]
     d = pd.concat(parts, ignore_index=True).sort_values(["ym", "hs8", "country"])
     combined = RAW / "cimt_grain_exports.csv"
     text = d.to_csv(index=False)
@@ -391,6 +404,16 @@ def cimt_exports(refresh: bool = False) -> pd.DataFrame:
         combined.write_text(text)
     d["month"] = pd.to_datetime(d["ym"], format="%Y%m")
     return d
+
+
+def cimt_countries() -> dict[str, str]:
+    """CIMT country code (ISO 3166 alpha-2, plus StatCan's own for unknown and high seas) -> English name,
+    from the code list cached with the latest year's file."""
+    path = RAW / "cimt" / "countries.csv"
+    if not path.exists():
+        cimt_exports()
+    d = pd.read_csv(path, keep_default_na=False)  # "NA" is Namibia
+    return dict(zip(d["code"], d["name"]))
 
 
 def cgc_grade_distribution(cls: str, years: range, refresh: bool = False) -> pd.DataFrame:

@@ -317,6 +317,8 @@
   .heat th.cur { color: var(--ink); text-decoration: underline; }
   .flash td.hl { font-weight: 600; }
   .lc { text-transform: none; }
+  .flash td.bar { background-image: linear-gradient(90deg, color-mix(in oklab, var(--s1) 22%, transparent) var(--w), transparent var(--w)); }
+  .flash tbody tr.sub td { color: var(--ink-2); }
 </style>
 <nav class="site-nav" aria-label="Dashboards"><div class="site-nav-inner"><span class="site-name">CGC grain dashboards</span><ul><li><a href="../">Overview</a></li><li><a href="../production/">Production</a></li><li><a href="../exports/" aria-current="page">Exports vs StatCan</a></li><li><a href="../margins/">Producer Margins</a></li><li><a href="../feed/">Feed Grains</a></li><li><a href="../canola/">Canola</a></li><li><a href="../wheat/">Wheat</a></li><li><a href="../durum/">Durum</a></li><li><a href="../barley/">Barley</a></li><li><a href="../peas/">Peas</a></li><li><a href="../oats/">Oats</a></li><li><a href="../lentils/">Lentils</a></li><li><a href="../soybeans/">Soybeans</a></li><li><a href="../corn/">Corn</a></li><li><details><summary>Special Crops</summary><div class="menu"><a href="../flaxseed/">Flaxseed</a><a href="../rye/">Rye</a><a href="../beans/">Beans</a><a href="../canaryseed/">Canaryseed</a><a href="../chickpeas/">Chickpeas</a><a href="../mustard/">Mustard</a></div></details></li><li><a href="../methods/">Methods</a></li></ul></div></nav>
 <script>
@@ -391,6 +393,27 @@
       <div class="legend" id="leg-month"></div>
       <div class="chart" id="ch-month" style="height:300px"></div>
     </div>
+  </section>
+
+  <section aria-labelledby="dest-h">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" id="dest-eyebrow"></div>
+        <h2 id="dest-h">By destination country</h2>
+        <p class="sub" id="dest-sub"></p>
+      </div>
+      <div class="ctrls">
+        <label class="sel"><span class="muted">Crop</span> <select id="dest-crop" class="btn"></select></label>
+        <label class="sel"><span class="muted">Period</span> <select id="dest-period" class="btn"></select></label>
+        <div class="seg" role="group" aria-label="Rows">
+          <button type="button" data-top="15" aria-pressed="true">Top 15</button>
+          <button type="button" data-top="0" aria-pressed="false">All</button>
+        </div>
+        <button type="button" class="btn" data-copy="dest-table">Copy table</button>
+      </div>
+    </div>
+    <div class="flash-wrap"><table class="flash" id="dest-table"></table></div>
+    <p class="flash-note" id="dest-note"></p>
   </section>
 
   <section aria-labelledby="hist-h">
@@ -532,7 +555,7 @@
   }
 
   // ---------- state ----------
-  const state = { month: BOTH, crop: "wheat", dest: "all", col: "s", dir: -1 };
+  const state = { month: BOTH, crop: "wheat", dest: "all", col: "s", dir: -1, period: "12m", top: 15, dcol: "s", ddir: -1 };
 
   // ---------- insights ----------
   function renderInsights() {
@@ -710,6 +733,74 @@
     for (const b of document.querySelectorAll("[data-dest]")) b.setAttribute("aria-pressed", b.dataset.dest === state.dest);
   }
 
+  // ---------- one crop by destination country ----------
+  const periodLab = (p) => p === "12m" ? `12 months to ${mlab(BOTH)}` : (cyOf(BOTH) === +p.slice(0, 4) ? `${p}, Aug to ${mlab(BOTH)}` : `${p} crop year`);
+  const lyLab = (p) => p === "12m" ? "the 12 months before" : (cyOf(BOTH) === +p.slice(0, 4) ? "the same months a year earlier" : "the crop year before");
+  function renderDest() {
+    const k = state.crop, p = state.period, rows0 = D.destinations[k]?.[p] || [];
+    $("dest-eyebrow").textContent = `${label[k]} · ${periodLab(p)} · kt`;
+    $("dest-sub").textContent = `Where ${label[k].toLowerCase()} went, by each count. A country customs shows well above CGC is where exports leave outside CGC's count; the US is usually the largest.`;
+    const yy = (a, b) => a == null || !(b > 0) ? null : a / b - 1;
+    const mk = ([name, code, s, c, sl, cl]) => ({ name, code, s, c, d: s == null || c == null ? null : s - c, g: s == null ? null : gap(s, c ?? 0), sy: yy(s, sl), cy: yy(c, cl), sl, cl });
+    let rows = rows0.map(mk);
+    const totS = rows.reduce((t, r) => t + (r.s || 0), 0), totC = rows.reduce((t, r) => t + (r.c || 0), 0);
+    const totSL = rows.reduce((t, r) => t + (r.sl || 0), 0), totCL = rows.reduce((t, r) => t + (r.cl || 0), 0);
+    for (const r of rows) r.sh = r.s == null ? null : r.s / totS;
+    rows.sort((a, b) => ((a[state.dcol] ?? -Infinity) - (b[state.dcol] ?? -Infinity)) * state.ddir);
+    let shown = rows, rest = null;
+    if (state.top && rows.length > state.top) {
+      const big = [...rows].sort((a, b) => Math.max(b.s || 0, b.c || 0) - Math.max(a.s || 0, a.c || 0)).slice(0, state.top);
+      shown = rows.filter((r) => big.includes(r));
+      const others = rows.filter((r) => !big.includes(r));
+      const sm = (key) => others.reduce((t, r) => t + (r[key] || 0), 0);
+      rest = { name: `Other destinations (${others.length})`, s: sm("s"), c: sm("c"), sl: sm("sl"), cl: sm("cl"), cls: "sub" };
+      rest.d = rest.s - rest.c; rest.g = gap(rest.s, rest.c); rest.sy = yy(rest.s, rest.sl); rest.cy = yy(rest.c, rest.cl); rest.sh = rest.s / totS;
+    }
+    const tot = { name: "All destinations", s: totS, c: totC, d: totS - totC, g: gap(totS, totC), sh: 1, sy: yy(totS, totSL), cy: yy(totC, totCL), cls: "total" };
+    const P = (v) => fmtPct(v), K = (v) => kt(v);
+    const cols = [
+      [periodLab(p), "StatCan", "s", K], [periodLab(p), "CGC", "c", K], [periodLab(p), "Gap, kt", "d", ktChg], [periodLab(p), "Gap", "g", P],
+      [periodLab(p), "Share of StatCan", "sh", (v) => v == null ? "–" : (100 * v).toFixed(1) + "%"],
+      [`Change on ${lyLab(p)}`, "StatCan", "sy", P], [`Change on ${lyLab(p)}`, "CGC", "cy", P],
+    ];
+    const t = $("dest-table");
+    t.replaceChildren();
+    const thead = t.createTHead();
+    const gr = thead.insertRow(); gr.className = "grp"; gr.appendChild(document.createElement("th"));
+    const groups = [];
+    for (const c of cols) { if (!groups.length || groups[groups.length - 1][0] !== c[0]) groups.push([c[0], 0]); groups[groups.length - 1][1]++; }
+    for (const [name, span] of groups) { const th = document.createElement("th"); th.colSpan = span; th.textContent = name; th.className = "sep"; gr.appendChild(th); }
+    const hr = thead.insertRow();
+    const h0 = document.createElement("th"); h0.textContent = "Destination"; h0.scope = "col"; hr.appendChild(h0);
+    cols.forEach(([grp, lab, key], j) => {
+      const th = document.createElement("th");
+      th.scope = "col"; th.textContent = lab; th.dataset.col = key; th.tabIndex = 0; th.title = `Sort by ${lab}`;
+      if (j === 0 || cols[j - 1][0] !== grp) th.className = "sep";
+      if (state.dcol === key) th.setAttribute("aria-sort", state.ddir < 0 ? "descending" : "ascending");
+      const sort = () => { state.ddir = state.dcol === key ? -state.ddir : -1; state.dcol = key; renderDest(); };
+      th.addEventListener("click", sort);
+      th.addEventListener("keydown", (e) => { if (e.key === "Enter") sort(); });
+      hr.appendChild(th);
+    });
+    const body = t.createTBody();
+    for (const r of [...shown, ...(rest ? [rest] : []), tot]) {
+      const tr = body.insertRow();
+      if (r.cls) tr.className = r.cls;
+      tr.insertCell().textContent = r.name;
+      cols.forEach(([grp, , key, fmt], j) => {
+        const td = tr.insertCell();
+        const v = fmt(r[key]);
+        td.textContent = v;
+        if (v.startsWith("−")) td.className = "neg";
+        if (j === 0 || cols[j - 1][0] !== grp) td.classList.add("sep");
+        if (key === "sh" && r.sh != null && r !== tot) { td.classList.add("bar"); td.style.setProperty("--w", (100 * Math.min(1, r.sh)).toFixed(1) + "%"); }
+      });
+    }
+    if (!rows.length) { const tr = body.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length + 1; td.textContent = "No exports recorded in this period."; }
+    $("dest-note").textContent = `StatCan: customs-based exports by country of final destination. CGC: its monthly report, by destination. Gap = (StatCan − CGC) ÷ StatCan. Change compares with ${lyLab(p)}. "CGC only" rows are CGC destinations that are not a single country (regions, not specified), so they have no customs figure. Click a column to sort.`;
+    for (const b of document.querySelectorAll("[data-top]")) b.setAttribute("aria-pressed", +b.dataset.top === state.top);
+  }
+
   // ---------- heatmap: gap by crop and crop year ----------
   function renderHist() {
     const years = [...new Set(M.filter((m) => m <= BOTH).map(cyOf))];
@@ -730,7 +821,7 @@
       const k = c.key, tr = body.insertRow();
       if (k === state.crop) tr.className = "current";
       const th = document.createElement("th"); th.scope = "row"; th.textContent = c.label;
-      const pick = () => { state.crop = k; $("crop").value = k; renderHist(); renderMonths(); };
+      const pick = () => { setCrop(k); };
       th.addEventListener("click", pick);
       tr.appendChild(th);
       const done = [];
@@ -780,17 +871,25 @@
   for (const m of M.filter((m) => m <= BOTH).reverse()) monthSel.add(new Option(mlab(m), m));
   monthSel.value = state.month;
   monthSel.addEventListener("change", () => { state.month = monthSel.value; renderFlash(); });
-  const cropSel = $("crop");
-  for (const c of CROPS) cropSel.add(new Option(c.label, c.key));
-  cropSel.value = state.crop;
-  cropSel.addEventListener("change", () => { state.crop = cropSel.value; renderMonths(); renderHist(); });
+  const cropSel = $("crop"), destCrop = $("dest-crop");
+  for (const s of [cropSel, destCrop]) {
+    for (const c of CROPS) s.add(new Option(c.label, c.key));
+    s.value = state.crop;
+    s.addEventListener("change", () => setCrop(s.value));
+  }
+  function setCrop(k) { state.crop = k; cropSel.value = k; destCrop.value = k; renderMonths(); renderDest(); renderHist(); }
+  const perSel = $("dest-period");
+  for (const p of D.dest_periods.filter((p) => p === "12m").concat(D.dest_periods.filter((p) => p !== "12m").reverse())) perSel.add(new Option(periodLab(p), p));
+  perSel.value = state.period;
+  perSel.addEventListener("change", () => { state.period = perSel.value; renderDest(); });
+  for (const b of document.querySelectorAll("[data-top]")) b.addEventListener("click", () => { state.top = +b.dataset.top; renderDest(); });
   for (const b of document.querySelectorAll("[data-dest]")) b.addEventListener("click", () => { state.dest = b.dataset.dest; renderMonths(); renderHist(); });
   $("hs-list").textContent = CROPS.map((c) => `${c.label} ${c.hs.join(", ")}`).join("; ");
 
   $("asof").textContent = `StatCan customs exports to ${mlab(D.meta.statcan_last)} · CGC monthly exports to ${mlab(D.meta.cgc_last)} · monthly from ${mlab(M[0])}`;
   $("inputs").textContent = (D.meta.inputs || []).length ? "Inputs: " + D.meta.inputs.join(" · ") : "";
   $("gen").textContent = `Built ${D.meta.generated} by src/exports_data.py.`;
-  const renderAll = () => { renderInsights(); renderFlash(); renderMonths(); renderHist(); };
+  const renderAll = () => { renderInsights(); renderFlash(); renderMonths(); renderDest(); renderHist(); };
   renderAll();
 
   let rt;

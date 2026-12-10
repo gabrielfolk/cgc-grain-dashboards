@@ -101,6 +101,10 @@ Other open data (feed model; cached as `data/raw/external/<name>.csv` by `extern
   Quantities are KGM or TNE by code. This is the source of StatCan's supply and disposition exports: crop-year
   sums agree with 32-10-0013 within about 1%. The CIMT web application's REST service needs its page's Referer,
   so it is not used.
+- Destination countries: customs gives ISO codes, with names in each year's zip from 2019 (`CtyDesc`, cached as
+  `cimt/countries.csv`); CGC gives names, matched to the customs list on letters only plus
+  `CGC_COUNTRY_ALIASES` in `src/exports_data.py`. CGC's "West Africa", "Not Specified" and "Congo" (customs has
+  both Congos) stay unmatched and show as CGC only.
 - Crops matched by HS6 (listed on the page). CGC grain of US or other foreign origin is dropped; Canadian and
   imported origin (CIO) lots are kept. Dry beans are left out: CGC's "Beans" ran above customs' total for all
   dry-bean codes from 2024-25 on, and CGC does not define the category.

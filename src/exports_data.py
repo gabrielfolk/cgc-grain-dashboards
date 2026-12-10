@@ -58,6 +58,69 @@ CROPS = {
     "mustard": (["120750"], ["Mustard Seed"]),
 }
 CGC_EXITS = {"TERMINALS": "terminals", "PRIMARY": "elevators", "CONTAINER": "containers"}
+# CGC destination names that differ from the customs country list (matched on letters only otherwise).
+# Not matched, so shown as CGC only: "West Africa" and "Not Specified" (regions, not countries), and "Congo"
+# (customs has both Congos and CGC does not say which).
+CGC_COUNTRY_ALIASES = {
+    "Cape Verde": "CV", "China P. R.": "CN", "China P.R.": "CN", "Czech Republic": "CZ", "Ivory Coast": "CI",
+    "Republic of Korea": "KR", "South Korea": "KR", "Russia": "RU", "St. Lucia": "LC", "Swaziland": "SZ",
+    "Tanzania": "TZ", "United States": "US",
+}
+# shorter names for the page than the customs list's formal ones
+SHORT_NAMES = {"US": "United States", "KR": "South Korea", "KP": "North Korea", "TZ": "Tanzania", "RU": "Russia",
+               "IR": "Iran", "VE": "Venezuela", "SY": "Syria", "CD": "Congo (DRC)", "CG": "Congo (Republic)",
+               "TW": "Taiwan", "VN": "Vietnam", "BO": "Bolivia", "MD": "Moldova", "LA": "Laos"}
+MIN_DEST_KT = 0.05  # destinations below this in both sources and both years are left out of a period
+
+
+def _norm(s: str) -> str:
+    import unicodedata
+    return "".join(ch for ch in unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower() if ch.isalpha())
+
+
+def country_codes(cgc_names, cimt_names: dict) -> dict:
+    """CGC destination name -> customs country code, or None when it has no single match."""
+    by_name = {_norm(n): k for k, n in cimt_names.items()}
+    return {n: CGC_COUNTRY_ALIASES.get(n.strip()) or by_name.get(_norm(n)) for n in cgc_names}
+
+
+def destinations(sc: pd.DataFrame, cg: pd.DataFrame, both: pd.Timestamp, names: dict) -> tuple[dict, list]:
+    """Exports by destination country, per crop and period: {crop: {period: [[name, code, sc, cgc, sc_ly, cgc_ly]]}}
+    (kt), where a period is "12m" (the 12 months to `both`, against the 12 before) or a crop year ("2025-26": the
+    full year, or for the current one August to `both`, against the same months a year earlier). Customs rows
+    carry the country code; CGC destinations with no customs match carry their own name and no code."""
+    first_cy, last_cy = FIRST.year, crop_year_of(both)
+    periods = {"12m": (both - pd.DateOffset(months=11), both)}
+    for y in range(first_cy, last_cy + 1):
+        periods[f"{y}-{str(y + 1)[2:]}"] = (pd.Timestamp(y, 8, 1), min(pd.Timestamp(y + 1, 7, 1), both))
+    sc_k = sc.groupby(["crop", "month", "country"])["tonnes"].sum() / 1000
+    cg_k = cg.groupby(["crop", "month", "dest"])["Ktonnes"].sum()
+    out = {k: {} for k in CROPS}
+    for name, (a, b) in periods.items():
+        la, lb = a - pd.DateOffset(years=1), b - pd.DateOffset(years=1)
+        def window(s, lo, hi):
+            m = s.index.get_level_values("month")
+            return s[(m >= lo) & (m <= hi)].groupby(level=[0, 2]).sum()
+        parts = [window(sc_k, a, b), window(cg_k, a, b), window(sc_k, la, lb) if la >= FIRST else None,
+                 window(cg_k, la, lb) if la >= FIRST else None]
+        frame = pd.concat({i: p for i, p in enumerate(parts) if p is not None}, axis=1)
+        for k in CROPS:
+            if k not in frame.index.get_level_values(0):
+                continue
+            f = frame.loc[k]
+            rows = []
+            for dest, r in f.iterrows():
+                v = [None if (i not in r.index or pd.isna(r.get(i))) else round(float(r[i]), 1) for i in range(4)]
+                if max((x or 0) for x in v) < MIN_DEST_KT:
+                    continue
+                code = dest if dest in names else None
+                label = SHORT_NAMES.get(dest, names.get(dest, dest)) if code else f"{dest} (CGC only)"
+                if code is None:
+                    v[0] = v[2] = None  # no customs figure for a CGC-only destination
+                rows.append([label, code, *v])
+            rows.sort(key=lambda r: -max(r[2] or 0, r[3] or 0))
+            out[k][name] = rows
+    return out, list(periods)
 
 
 def ym(t: pd.Timestamp) -> str:
@@ -68,9 +131,10 @@ def crop_year_of(t: pd.Timestamp) -> int:
     return t.year if t.month >= 8 else t.year - 1
 
 
-def monthly() -> tuple[dict, list[pd.Timestamp], pd.Timestamp, pd.Timestamp]:
+def monthly() -> tuple:
     """{crop: {series: [kt per month]}} for months FIRST .. the later source's latest month (None past a
-    source's own latest month), the month list, and each source's latest month."""
+    source's own latest month), the month list, each source's latest month, and exports by destination
+    country (see destinations()) with its period names."""
     sc = external.cimt_exports()
     cg = external.cgc_monthly_exports()
     sc_last, cg_last = sc["month"].max(), cg["month"].max()
@@ -78,8 +142,11 @@ def monthly() -> tuple[dict, list[pd.Timestamp], pd.Timestamp, pd.Timestamp]:
     hs_crop = {h: k for k, (hs, _) in CROPS.items() for h in hs}
     grain_crop = {g: k for k, (_, gs) in CROPS.items() for g in gs}
     sc = sc.assign(crop=sc["hs8"].str[:6].map(hs_crop), us=sc["country"] == "US").dropna(subset=["crop"])
+    names = external.cimt_countries()
+    codes = country_codes(cg["Destination"].unique(), names)
     cg = cg.assign(crop=cg["Grain"].map(grain_crop), us=cg["Destination"].str.strip() == "United States",
-                   exit=cg["Elevator"].map(CGC_EXITS)).dropna(subset=["crop"])
+                   exit=cg["Elevator"].map(CGC_EXITS),
+                   dest=[codes[n] or n.strip() for n in cg["Destination"]]).dropna(subset=["crop"])
     unknown = set(cg["Elevator"]) - set(CGC_EXITS)
     if unknown:
         raise ValueError(f"CGC monthly exports: unknown exit types {unknown}")
@@ -97,7 +164,8 @@ def monthly() -> tuple[dict, list[pd.Timestamp], pd.Timestamp, pd.Timestamp]:
     for name, by_crop in parts.items():
         for k, v in by_crop.items():
             out[k][name] = v
-    return out, months, sc_last, cg_last
+    dest, periods = destinations(sc, cg, min(sc_last, cg_last), names)
+    return out, months, sc_last, cg_last, dest, periods
 
 
 # ---------------------------------------------------------------- insights (built from the numbers each refresh)
@@ -207,7 +275,7 @@ def insights(S: dict, months: list, sc_last: pd.Timestamp, cg_last: pd.Timestamp
 # ---------------------------------------------------------------- page data
 
 def main() -> None:
-    S, months, sc_last, cg_last = monthly()
+    S, months, sc_last, cg_last, dest, periods = monthly()
     labels = {k: GRAINS[k]["title"].removesuffix(" Pipeline") for k in CROPS}
     data = {
         "meta": {
@@ -220,6 +288,8 @@ def main() -> None:
                        f"StatCan Canadian International Merchandise Trade, customs-based total exports, to {_month(sc_last)}"],
         },
         "series": S,
+        "destinations": dest,
+        "dest_periods": periods,
         "insights": insights(S, months, sc_last, cg_last, labels),
     }
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
