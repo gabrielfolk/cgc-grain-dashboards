@@ -26,6 +26,8 @@ Other pages:
                               aafc_red_meat  AAFC weekly federally inspected red meat slaughter, by class
                               aafc_poultry   AAFC weekly poultry slaughter, by region (head, eviscerated weight)
                               ers_cattle     USDA ERS monthly US cattle trade, by country and class
+    cgc_monthly_exports()   CGC monthly exports from licensed facilities, by grain, grade, exit and destination
+    cimt_exports()          StatCan monthly customs-based exports at HS8 by destination (grain codes only)
 
     python src/external.py --refresh   # re-download every cached StatCan table and Yahoo series
     python src/external.py --markets   # re-download the Yahoo series only (quick; for the weekly refresh)
@@ -307,6 +309,90 @@ def open_csv(name: str, refresh: bool = False) -> pd.DataFrame:
     return pd.read_csv(path, encoding="utf-8-sig")
 
 
+CGC_MONTHLY_EXPORTS = ("https://www.canada.ca/content/dam/cgc-ccg/documents/statistiques-statistics/"
+                       "exports-grain-licensed-facilities/exports-grain-licensed-facilities.csv")
+CIMT_ZIP = "https://www150.statcan.gc.ca/n1/pub/71-607-x/2021004/zip/CIMT-CICM_Tot_Exp_{year}.zip"
+# HS6 codes kept from StatCan's customs exports: cereals, oilseeds and pulses the exports page compares
+CIMT_HS6 = {
+    "100111", "100119", "100191", "100199", "100210", "100290", "100310", "100390", "100410", "100490",
+    "100510", "100590", "100830", "120110", "120190", "120400", "120510", "120590", "120750",
+    "071310", "071320", "071331", "071332", "071333", "071334", "071335", "071339", "071340", "071350",
+}
+CIMT_FIRST_YEAR = 2013
+
+
+def cgc_monthly_exports(refresh: bool = False) -> pd.DataFrame:
+    """CGC's monthly Exports of Canadian grain from licensed facilities (open data, Jan 2013 on): one row per
+    month, grain, grade, exit (TERMINALS by port, PRIMARY = country elevators direct, CONTAINER = container
+    loaders, licensed or not) and destination country, in thousand tonnes. Revised in place by CGC, so it is
+    re-downloaded on refresh; a failed download keeps the cached copy (with a WARNING)."""
+    path = RAW / "cgc_monthly_exports.csv"
+    if refresh or not path.exists():
+        try:
+            r = requests.get(CGC_MONTHLY_EXPORTS, headers=UA, timeout=120)
+            r.raise_for_status()
+            if not r.content.startswith(b"Year,Month"):
+                raise ValueError("not the expected CSV (CGC may have moved the file)")
+            RAW.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(r.content)
+        except (requests.RequestException, ValueError) as e:
+            if not path.exists():
+                raise
+            print(f"WARNING: CGC monthly exports: download failed ({e}); using the cached copy")
+    d = pd.read_csv(path, encoding="latin-1")
+    d["month"] = pd.to_datetime(d["Year"].astype(str) + " " + d["Month"].str.strip(), format="%Y %B")
+    return d
+
+
+def _cimt_year(year: int) -> pd.DataFrame:
+    """One calendar year of StatCan's customs-based total exports (domestic exports plus re-exports) at HS8, by
+    destination country, for the CIMT_HS6 codes: ym, hs8, country, tonnes, value (C$)."""
+    r = requests.get(CIMT_ZIP.format(year=year), headers=UA, timeout=300)
+    r.raise_for_status()
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    name = next(n for n in z.namelist() if "ODPFN017" in n)  # HS8 by country (ODPFN019 is HS6, 021 HS2)
+    d = pd.read_csv(z.open(name), dtype=str)
+    d.columns = ["ym", "hs8", "country", "state", "value", "qty", "uom"]
+    d = d[d["hs8"].str[:6].isin(CIMT_HS6)].copy()
+    qty = pd.to_numeric(d["qty"])
+    d["tonnes"] = np.where(d["uom"] == "KGM", qty / 1000, np.where(d["uom"] == "TNE", qty, np.nan))
+    if d["tonnes"].isna().any():
+        raise ValueError(f"CIMT {year}: unexpected units {sorted(d.loc[d['tonnes'].isna(), 'uom'].unique())}")
+    d["value"] = pd.to_numeric(d["value"])
+    return d.groupby(["ym", "hs8", "country"], as_index=False)[["tonnes", "value"]].sum()
+
+
+def cimt_exports(refresh: bool = False) -> pd.DataFrame:
+    """StatCan's monthly customs-based exports (Canadian International Merchandise Trade, bulk CSV from the
+    CIMT web application, 71-607-X) for the grain HS codes, Jan 2013 to the latest month. Each calendar year
+    is one zip, cached as data/raw/external/cimt/<year>.csv; on refresh the current and previous years are
+    re-downloaded (StatCan revises them), and data/raw/external/cimt_grain_exports.csv is rewritten (the file
+    the weekly refresh watches for changes). A failed download keeps the cached year (with a WARNING)."""
+    folder = RAW / "cimt"
+    folder.mkdir(parents=True, exist_ok=True)
+    this = dt.date.today().year
+    for y in range(CIMT_FIRST_YEAR, this + 1):
+        p = folder / f"{y}.csv"
+        if p.exists() and not (refresh and y >= this - 1):
+            continue
+        try:
+            _cimt_year(y).to_csv(p, index=False)
+        except (requests.RequestException, zipfile.BadZipFile, StopIteration, ValueError) as e:
+            if y == this and not p.exists():
+                continue  # the new year's file may not be out yet
+            if not p.exists():
+                raise
+            print(f"WARNING: CIMT {y}: download failed ({e}); using the cached copy")
+    parts = [pd.read_csv(p, dtype={"ym": str, "hs8": str}) for p in sorted(folder.glob("*.csv"))]
+    d = pd.concat(parts, ignore_index=True).sort_values(["ym", "hs8", "country"])
+    combined = RAW / "cimt_grain_exports.csv"
+    text = d.to_csv(index=False)
+    if not combined.exists() or combined.read_text() != text:
+        combined.write_text(text)
+    d["month"] = pd.to_datetime(d["ym"], format="%Y%m")
+    return d
+
+
 def cgc_grade_distribution(cls: str, years: range, refresh: bool = False) -> pd.DataFrame:
     """Share of CGC Harvest Sample Program samples by grade, per harvest year.
 
@@ -428,6 +514,10 @@ def refresh_cache(markets_only: bool = False) -> None:
     for name in OPEN_CSV:
         d = open_csv(name, refresh=True)
         print(f"{name}: {len(d)} rows")
+    d = cgc_monthly_exports(refresh=True)
+    print(f"CGC monthly exports: to {d['month'].max():%Y-%m}")
+    d = cimt_exports(refresh=True)
+    print(f"StatCan CIMT exports: to {d['month'].max():%Y-%m}")
     for p in RAW.glob("comtrade_*.json"):
         hs = p.stem.removeprefix("comtrade_")
         d = comtrade_canada_us(hs, min(int(y) for y in json.loads(p.read_text())), refresh=True)

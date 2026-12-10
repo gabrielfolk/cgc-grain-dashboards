@@ -1,31 +1,24 @@
-"""Build dashboard/exports/data.json for the Exports: CGC vs StatCan page.
+"""Build dashboard/exports/data.json for the Exports: CGC vs StatCan page, month by month.
 
-Two counts of the same exports:
-    CGC      Grain Statistics Weekly: what leaves through the licensed handling system, namely port terminal
-             exports (Western Canadian grades and Canada Eastern grades) plus shipments from licensed country
-             elevators straight to export destinations or container loaders.
-    StatCan  supply and disposition tables (32-10-0013; corn 32-10-0014). StatCan takes its export figures from
-             Canadian International Merchandise Trade, customs basis (survey 5223 data sources), so they count
-             every export: by truck or rail to the US, containers loaded by processors and dealers outside the
-             licensed system, and Ontario and Quebec grain. Exports for the latest month are estimated.
+Two monthly counts of the same exports:
+    CGC      Exports of Canadian grain from licensed facilities (monthly open data): port terminal exports, country
+             elevator shipments straight to export, and container exports (from licensed and unlicensed
+             facilities, counted from Aug 2015), by grain, grade and destination country.
+    StatCan  Canadian International Merchandise Trade, customs basis, total exports (domestic exports plus
+             re-exports), HS8 by destination country, from the CIMT web application's bulk files. The same
+             source as StatCan's supply and disposition exports: crop-year sums agree with 32-10-0013 within
+             about 1%.
 
-StatCan publishes exports three times a year, cumulative from the start of the crop year: to Dec 31, Mar 31 and
-Jul 31 (Aug–Jul crops), or to Dec 31, Mar 31 and Aug 31 for soybeans and corn, whose StatCan crop year runs
-Sep–Aug. CGC's crop-year totals are weekly (weeks end on Sundays, Aug–Jul), so the CGC figure for a StatCan period
-is interpolated by date between the two weeks around its end, and for Sep–Aug crops the window is the CGC total
-to the period end less the total to Aug 31.
+    gap = (StatCan − CGC) ÷ StatCan    the share of exports CGC's monthly report does not see
 
-    gap = (StatCan − CGC) ÷ StatCan    the share of exports CGC's weekly data does not see
+split by destination: to the United States (where trucks and rail go) and elsewhere.
 
-For the current crop year the page also puts CGC's crop year to date on StatCan's basis:
+The page starts with the 2015-16 crop year, the first with CGC's container exports. Crops are matched as below
+(HS = the customs codes). CGC grain of US or other foreign origin is left out; "Canadian and imported origin"
+lots (CIO) are kept, as customs counts them as exports too. Dry beans are left out: CGC's "Beans" ran above
+customs' total for every dry-bean code from 2024-25 on, and what CGC includes in it is not documented.
 
-    StatCan-basis estimate = CGC to date × StatCan ÷ CGC for the StatCan period the latest week falls in, with
-                             two ratios: the previous five years' average, and last year's
-
-both backtested year by year (each year uses only the years before it), against CGC as it is (ratio 1). Neither
-ratio wins for every crop, so the page shows both rather than picking one per crop on its test-year score.
-
-Run after src/ingest.py:
+Run after src/external.py has cached both sources:
     python src/exports_data.py
 """
 
@@ -40,322 +33,200 @@ import pandas as pd
 
 import external
 import inputs
-from db import EASTERN_GRADE, connect
-from grain_data import DIRECT_EXPORT_REGIONS, GRAINS
+from grain_data import GRAINS
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "dashboard" / "exports" / "data.json"
-S_AND_D, CORN = "32100013", "32100014"
-
-# page crop key -> StatCan crop in 32-10-0013 (corn: 32-10-0014). Dry beans are not in StatCan's supply and
-# disposition tables. Wheat is wheat excluding durum, as on the wheat page.
-STATCAN = {
-    "wheat": "Wheat, excluding durum", "canola": "Canola", "durum": "Durum wheat", "barley": "Barley",
-    "peas": "Dry peas", "lentils": "Lentils", "oats": "Oats", "soybeans": "Soybeans", "corn": "Corn",
-    "flaxseed": "Flaxseed", "rye": "Rye", "canaryseed": "Canary seed", "chickpeas": "Chickpeas", "mustard": "Mustard seed",
-}
-SEP_AUG = {"soybeans", "corn"}  # StatCan crop year September to August
-# Crops whose table rows split exports into grain and product exports: the grain line is compared. For the
-# other crops the table has only total exports, which is the grain (seed) itself.
-GRAIN_LINE = {"Wheat, excluding durum", "Durum wheat", "Barley", "Oats", "Rye"}
-PERIODS = {"12": "dec", "03": "mar", "07": "full", "08": "full"}
-PERIOD_END = {"dec": (12, 31), "mar": (3, 31)}  # full year: Jul 31, or Aug 31 for Sep–Aug crops
-COMPONENTS = ("west", "east", "direct")
+FIRST = pd.Timestamp(2015, 8, 1)  # CGC's monthly report counts container exports from Aug 2015
 YEARS_BACK = 5
-MIN_BACKTEST = 4  # years of backtest needed before an error is shown
+
+# page crop -> (customs HS6 codes, CGC grain names)
+CROPS = {
+    "wheat": (["100191", "100199"], ["Wheat"]),
+    "canola": (["120510", "120590"], ["Canola"]),
+    "durum": (["100111", "100119"], ["Amber Durum", "CIO ADurum"]),
+    "barley": (["100310", "100390"], ["Barley"]),
+    "peas": (["071310"], ["Peas", "Split Peas", "CIO Peas"]),
+    "lentils": (["071340"], ["Lentil", "CIO Lentil"]),
+    "oats": (["100410", "100490"], ["Oat"]),
+    "soybeans": (["120110", "120190"], ["Soybeans"]),
+    "corn": (["100510", "100590"], ["Corn"]),
+    "flaxseed": (["120400"], ["Flaxseed"]),
+    "rye": (["100210", "100290"], ["Rye"]),
+    "canaryseed": (["100830"], ["Canaryseed"]),
+    "chickpeas": (["071320"], ["Chick Peas"]),
+    "mustard": (["120750"], ["Mustard Seed"]),
+}
+CGC_EXITS = {"TERMINALS": "terminals", "PRIMARY": "elevators", "CONTAINER": "containers"}
 
 
-# ---------------------------------------------------------------- CGC side
-
-def cgc_cumulative(con) -> pd.DataFrame:
-    """Crop-year-to-date exports by grain and week, split three ways (kt):
-        west    port terminal exports, Western Canadian grades
-        east    port terminal exports, Canada Eastern grades (Ontario and Quebec wheat and corn)
-        direct  licensed country elevator shipments straight to export destinations or container loaders
-    """
-    grains = ", ".join(f"'{GRAINS[k]['grain']}'" for k in STATCAN)
-    df = con.execute(f"""
-        select crop_year, grain_week, any_value(week_ending) week_ending, grain,
-               coalesce(sum(ktonnes) filter (where worksheet = 'Terminal Exports' and not {EASTERN_GRADE}), 0) west,
-               coalesce(sum(ktonnes) filter (where worksheet = 'Terminal Exports' and {EASTERN_GRADE}), 0) east,
-               coalesce(sum(ktonnes) filter (where worksheet = 'Primary Shipment Distribution'
-                   and metric = 'Shipment Distribution' and region in {DIRECT_EXPORT_REGIONS}), 0) direct
-        from gsw where period = 'Crop Year' and grain in ({grains})
-          and (worksheet = 'Terminal Exports' or worksheet = 'Primary Shipment Distribution')
-        group by crop_year, grain_week, grain
-    """).df()
-    # every crop and week of the report, so a crop with no exports one week still has a row
-    weeks = con.execute("select crop_year, grain_week, any_value(week_ending) week_ending from gsw "
-                        "where period = 'Crop Year' group by all").df()
-    full = weeks.merge(pd.DataFrame({"grain": [GRAINS[k]["grain"] for k in STATCAN]}), how="cross")
-    df = full.merge(df.drop(columns="week_ending"), on=["crop_year", "grain_week", "grain"], how="left").fillna(0)
-    return df.sort_values(["grain", "week_ending"])
+def ym(t: pd.Timestamp) -> str:
+    return f"{t:%Y-%m}"
 
 
-class Cgc:
-    """CGC exports to any date, interpolated between week-end totals within the crop year."""
-
-    def __init__(self, df: pd.DataFrame):
-        self.by = {k: g for k, g in df.groupby(["grain", "crop_year"])}
-        self.last_date = df["week_ending"].max()
-
-    def to(self, grain: str, d: pd.Timestamp) -> dict | None:
-        """Crop-year-to-date exports at date d (crop year Aug 1–Jul 31 containing d), by component."""
-        y = d.year if d.month >= 8 else d.year - 1
-        s = self.by.get((grain, f"{y}-{y + 1}"))
-        if s is None or s["week_ending"].max() < d - pd.Timedelta(days=3):
-            return None  # not reported to this date yet (a few days' slack for the crop year's last week)
-        start = pd.Timestamp(y, 8, 1)
-        x = np.r_[start.value, s["week_ending"].values.astype("datetime64[ns]").astype("int64")]
-        return {c: float(np.interp(d.value, x, np.r_[0.0, s[c].values])) for c in COMPONENTS}
-
-    def window(self, grain: str, start_year: int, end: pd.Timestamp, sep_aug: bool) -> dict | None:
-        """Exports from the StatCan crop year's start (Aug 1, or Sep 1 for Sep–Aug crops) to `end`."""
-        if not sep_aug:
-            return self.to(grain, end)
-        sep = pd.Timestamp(start_year, 8, 31)
-        before = self.to(grain, sep)
-        if before is None:
-            return None
-        if end.year == start_year + 1 and end.month == 8:  # Sep–Aug: rest of the Aug–Jul year, plus August
-            jul, aug = self.to(grain, pd.Timestamp(start_year + 1, 7, 31)), self.to(grain, end)
-            if jul is None or aug is None:
-                return None
-            return {c: jul[c] - before[c] + aug[c] for c in COMPONENTS}
-        now = self.to(grain, end)
-        return None if now is None else {c: now[c] - before[c] for c in COMPONENTS}
+def crop_year_of(t: pd.Timestamp) -> int:
+    return t.year if t.month >= 8 else t.year - 1
 
 
-# ---------------------------------------------------------------- StatCan side
+def monthly() -> tuple[dict, list[pd.Timestamp], pd.Timestamp, pd.Timestamp]:
+    """{crop: {series: [kt per month]}} for months FIRST .. the later source's latest month (None past a
+    source's own latest month), the month list, and each source's latest month."""
+    sc = external.cimt_exports()
+    cg = external.cgc_monthly_exports()
+    sc_last, cg_last = sc["month"].max(), cg["month"].max()
+    months = list(pd.date_range(FIRST, max(sc_last, cg_last), freq="MS"))
+    hs_crop = {h: k for k, (hs, _) in CROPS.items() for h in hs}
+    grain_crop = {g: k for k, (_, gs) in CROPS.items() for g in gs}
+    sc = sc.assign(crop=sc["hs8"].str[:6].map(hs_crop), us=sc["country"] == "US").dropna(subset=["crop"])
+    cg = cg.assign(crop=cg["Grain"].map(grain_crop), us=cg["Destination"].str.strip() == "United States",
+                   exit=cg["Elevator"].map(CGC_EXITS)).dropna(subset=["crop"])
+    unknown = set(cg["Elevator"]) - set(CGC_EXITS)
+    if unknown:
+        raise ValueError(f"CGC monthly exports: unknown exit types {unknown}")
 
-def statcan_exports() -> pd.DataFrame:
-    """(crop, start_year, period, kt) from the supply and disposition tables."""
-    sd = external.statcan(S_AND_D)
-    line = sd["Supply and disposition of grains"]
-    keep = ((line == "Grain exports") & sd["Type of crop"].isin(GRAIN_LINE)) | \
-           ((line == "Total exports") & ~sd["Type of crop"].isin(GRAIN_LINE))
-    sd = sd[keep & (sd["GEO"] == "Canada")][["REF_DATE", "Type of crop", "VALUE"]].rename(columns={"Type of crop": "name"})
-    corn = external.statcan(CORN)
-    corn = corn[(corn["GEO"] == "Canada") & (corn["Supply and disposition of corn"] == "Total exports")]
-    corn = corn[["REF_DATE"]].assign(name="Corn", VALUE=corn["VALUE"])
-    rows = []
-    names = {v: k for k, v in STATCAN.items()}
-    for r in pd.concat([sd, corn]).dropna(subset=["VALUE"]).itertuples():
-        crop = names.get(r.name)
-        year, month = int(str(r.REF_DATE)[:4]), str(r.REF_DATE)[5:7]
-        if crop is None or month not in PERIODS:
-            continue
-        first_month = 9 if crop in SEP_AUG else 8
-        start = year if int(month) >= first_month else year - 1
-        rows.append((crop, start, PERIODS[month], float(r.VALUE)))
-    return pd.DataFrame(rows, columns=["crop", "start", "period", "statcan"])
+    def series(df: pd.DataFrame, value: str, scale: float, last: pd.Timestamp) -> dict:
+        s = (df.groupby(["crop", "month"])[value].sum() / scale)
+        return {k: [None if m > last else round(float(s.get((k, m), 0.0)), 2) for m in months] for k in CROPS}
 
-
-def period_end(crop: str, start: int, period: str) -> pd.Timestamp:
-    if period == "full":
-        return pd.Timestamp(start + 1, 8, 31) if crop in SEP_AUG else pd.Timestamp(start + 1, 7, 31)
-    m, d = PERIOD_END[period]
-    return pd.Timestamp(start if m >= 8 else start + 1, m, d)
-
-
-def crop_year(start: int) -> str:
-    return f"{start}-{str(start + 1)[2:]}"
-
-
-# ---------------------------------------------------------------- comparison, estimate and backtest
-
-def compare(cgc: Cgc, sc: pd.DataFrame, first_year: int) -> pd.DataFrame:
-    rows = []
-    for r in sc.itertuples():
-        if r.start < first_year:
-            continue
-        c = cgc.window(GRAINS[r.crop]["grain"], r.start, period_end(r.crop, r.start, r.period), r.crop in SEP_AUG)
-        if c is None:
-            continue
-        rows.append({"crop": r.crop, "start": r.start, "period": r.period, "statcan": r.statcan, **c,
-                     "cgc": sum(c.values())})
-    return pd.DataFrame(rows)
-
-
-def prior_ratio(cmp: pd.DataFrame, crop: str, period: str, start: int, n: int) -> float | None:
-    """Average StatCan ÷ CGC ratio for a crop and period over the n crop years before `start` (all n needed)."""
-    h = cmp[(cmp["crop"] == crop) & (cmp["period"] == period) & (cmp["start"] < start) & (cmp["start"] >= start - n)]
-    h = h[h["cgc"] > 0]
-    if len(h) < n:
-        return None
-    return float((h["statcan"] / h["cgc"]).mean())
-
-
-def backtest(cmp: pd.DataFrame, crop: str, period: str) -> dict | None:
-    """Median absolute error (%) of StatCan exports predicted from CGC: 5-yr average ratio, last year's ratio,
-    and CGC unadjusted, each year using only the years before it."""
-    errs = {"avg5": [], "last": [], "none": []}
-    years = []
-    for r in cmp[(cmp["crop"] == crop) & (cmp["period"] == period)].itertuples():
-        a5, l1 = prior_ratio(cmp, crop, period, r.start, YEARS_BACK), prior_ratio(cmp, crop, period, r.start, 1)
-        if a5 is None or l1 is None or r.statcan <= 0:
-            continue
-        years.append(r.start)
-        for k, ratio in (("avg5", a5), ("last", l1), ("none", 1.0)):
-            errs[k].append(abs(r.cgc * ratio / r.statcan - 1))
-    if len(years) < MIN_BACKTEST:
-        return None
-    med = {k: round(100 * float(np.median(v)), 1) for k, v in errs.items()}
-    return {**med, "n": len(years), "first": crop_year(min(years)), "last_year": crop_year(max(years))}
-
-
-def current(cgc: Cgc, cmp: pd.DataFrame, cy_start: int) -> dict:
-    """This crop year to CGC's latest week, and the StatCan-basis estimate, per crop."""
-    d = cgc.last_date
-    out = {}
-    for crop in STATCAN:
-        sep_aug = crop in SEP_AUG
-        if sep_aug and d < pd.Timestamp(cy_start, 9, 1):
-            continue  # StatCan's Sep–Aug year has not started
-        start = cy_start
-        now = cgc.window(GRAINS[crop]["grain"], start, d, sep_aug)
-        if now is None:
-            continue
-        # the StatCan period the latest week falls in: its ratio converts the total so far
-        period = next(p for p in ("dec", "mar", "full") if d <= period_end(crop, start, p))
-        ratio = prior_ratio(cmp, crop, period, start, YEARS_BACK)
-        ratio_ly = prior_ratio(cmp, crop, period, start, 1)
-        tot = sum(now.values())
-        ly = cgc.window(GRAINS[crop]["grain"], start - 1, d - pd.DateOffset(years=1), sep_aug)
-        out[crop] = {
-            **{c: round(v, 1) for c, v in now.items()}, "cgc": round(tot, 1),
-            "cgc_ly": round(sum(ly.values()), 1) if ly else None,
-            "from": f"{start}-{'09-01' if sep_aug else '08-01'}",
-            "period": period, "ratio": None if ratio is None else round(ratio, 4),
-            "estimate": None if ratio is None else round(tot * ratio, 1),
-            "ratio_ly": None if ratio_ly is None else round(ratio_ly, 4),
-            "estimate_ly": None if ratio_ly is None else round(tot * ratio_ly, 1),
-            "backtest": backtest(cmp, crop, period),
-        }
-    return out
+    out = {k: {} for k in CROPS}
+    parts = {
+        "sc": series(sc, "tonnes", 1000, sc_last), "sc_us": series(sc[sc["us"]], "tonnes", 1000, sc_last),
+        "cgc": series(cg, "Ktonnes", 1, cg_last), "cgc_us": series(cg[cg["us"]], "Ktonnes", 1, cg_last),
+        **{f"cgc_{v}": series(cg[cg["exit"] == v], "Ktonnes", 1, cg_last) for v in CGC_EXITS.values()},
+    }
+    for name, by_crop in parts.items():
+        for k, v in by_crop.items():
+            out[k][name] = v
+    return out, months, sc_last, cg_last
 
 
 # ---------------------------------------------------------------- insights (built from the numbers each refresh)
-
-PERIOD_TEXT = {"dec": "to Dec 31", "mar": "to Mar 31", "full": "full year"}
-
 
 def _kt(v: float) -> str:
     return f"{v / 1e3:.2f} Mt" if abs(v) >= 1000 else f"{v:,.0f} kt"
 
 
 def _pct(v: float, d: int = 0) -> str:
-    s = f"{abs(100 * v):.{d}f}%"
-    return ("+" if v > 0 else "−" if v < 0 else "±") + s
+    return ("+" if v > 0 else "−" if v < 0 else "±") + f"{abs(100 * v):.{d}f}%"
 
 
-def insights(cmp: pd.DataFrame, cur: dict, labels: dict, latest: tuple[int, str]) -> list[dict]:
-    start, period = latest
-    when = f"{crop_year(start)} {PERIOD_TEXT[period]}"
-    last = cmp[(cmp["start"] == start) & (cmp["period"] == period)].copy()
-    last["gap"] = (last["statcan"] - last["cgc"]) / last["statcan"]
+def _month(t: pd.Timestamp) -> str:
+    return f"{inputs.MONTHS[t.month - 1]} {t.year}"
+
+
+def insights(S: dict, months: list, sc_last: pd.Timestamp, cg_last: pd.Timestamp, labels: dict) -> list[dict]:
+    idx = {m: i for i, m in enumerate(months)}
+    both = min(sc_last, cg_last)
+    cy = crop_year_of(both)
+    start = pd.Timestamp(cy, 8, 1)
+
+    def total(k: str, name: str, a: pd.Timestamp, b: pd.Timestamp) -> float | None:
+        if a < FIRST:
+            return None
+        v = S[k][name][idx[a]: idx[b] + 1]
+        return None if any(x is None for x in v) else sum(v)
+
     out = []
+    # cards 1-3: the 12 months to the latest month both sources have (stable early in a crop year, when a
+    # month or two of timing differences would dominate); card 4: crop year to date against the same months
+    year_ago = both - pd.DateOffset(months=11)
+    span = f"12 months to {_month(both)}"
+    cy_span = f"{inputs.MONTHS[7]}–{inputs.MONTHS[both.month - 1]} {cy}-{str(cy + 1)[2:]}" if both != start else _month(both)
+    rows = []
+    for k in CROPS:
+        s, c = total(k, "sc", year_ago, both), total(k, "cgc", year_ago, both)
+        su, cu = total(k, "sc_us", year_ago, both), total(k, "cgc_us", year_ago, both)
+        ys, yc = total(k, "sc", start, both), total(k, "cgc", start, both)
+        hist = []
+        for y in range(cy - YEARS_BACK, cy):
+            a = pd.Timestamp(y, 8, 1)
+            b = a + pd.DateOffset(months=(both.year - start.year) * 12 + both.month - start.month)
+            hs, hc = total(k, "sc", a, b), total(k, "cgc", a, b)
+            if hs and hc is not None:
+                hist.append((hs - hc) / hs)
+        rows.append({"k": k, "s": s, "c": c, "su": su, "cu": cu, "ys": ys, "yc": yc, "hist": hist})
 
-    # 1. the most exports outside the licensed system, in tonnes
-    if len(last):
-        r = last.assign(diff=last["statcan"] - last["cgc"]).sort_values("diff").iloc[-1]
-        out.append({"kicker": f"Largest gap · {when}", "crop": r.crop,
-                    "head": f"{labels[r.crop]}: StatCan counted {_kt(r.statcan - r.cgc)} more exports than CGC",
-                    "text": f"StatCan {_kt(r.statcan)} against CGC {_kt(r.cgc)}: {100 * r.gap:.0f}% of "
-                            f"StatCan's count left outside the licensed handling system."})
+    # 1. the most tonnes CGC does not see, crop year to date
+    r = max(rows, key=lambda r: r["s"] - r["c"])
+    out.append({"kicker": f"Largest gap · {span}", "crop": r["k"],
+                "head": f"{labels[r['k']]}: customs counted {_kt(r['s'] - r['c'])} more than CGC",
+                "text": f"StatCan {_kt(r['s'])} against CGC {_kt(r['c'])}: "
+                        f"{100 * (r['s'] - r['c']) / r['s']:.0f}% of exports outside CGC's monthly count."})
 
-    # 2. the big crops: how close the two counts are
-    big = last[last["statcan"] >= 2000].sort_values("statcan", ascending=False)
-    if len(big):
-        worst = big.loc[big["gap"].abs().idxmax()]
-        close = big[big["gap"].abs() <= 0.05]
-        head = (f"{len(close)} of {len(big)} crops over 2 Mt agree within 5%" if len(close) else
-                f"No crop over 2 Mt agrees within 5%")
-        text = ", ".join(f"{labels[r.crop]} {_pct(r.gap, 1)}" for r in big.itertuples()) + \
-               f" (StatCan above CGC, as a share of StatCan). Widest: {labels[worst.crop].lower()}."
-        out.append({"kicker": f"Big crops · {when}", "crop": worst.crop, "head": head, "text": text})
+    # 2. the gap by destination, all crops: to the US against everywhere else
+    gap = sum(r["s"] - r["c"] for r in rows)
+    gap_us = sum(r["su"] - r["cu"] for r in rows)
+    other = gap - gap_us
+    top = max(rows, key=lambda r: r["su"] - r["cu"])
+    us_s, us_c = sum(r["su"] for r in rows), sum(r["cu"] for r in rows)
+    out.append({"kicker": f"Where the gap goes · {span}", "crop": top["k"],
+                "head": f"To the US, customs counts {_kt(gap_us)} more than CGC" if gap_us >= 0 else
+                        f"To the US, CGC counts {_kt(-gap_us)} more than customs",
+                "text": f"All crops to the US: customs {_kt(us_s)}, CGC {_kt(us_c)}; grain to the US moves by truck and "
+                        f"rail outside the licensed system. Other destinations: "
+                        + (f"customs {_kt(other)} above CGC. " if other >= 0 else f"CGC {_kt(-other)} above customs. ")
+                        + f"Largest US gap: {labels[top['k']].lower()}, {_kt(top['su'] - top['cu'])}."})
 
-    # 3. the gap that moved most against its own five-year average
+    # 3. the big crops: how close the two counts are
+    big = sorted([r for r in rows if r["s"] >= 300], key=lambda r: -r["s"])
+    if big:
+        close = [r for r in big if abs(r["s"] - r["c"]) / r["s"] <= 0.05]
+        out.append({"kicker": f"Big crops · {span}", "crop": big[0]["k"],
+                    "head": f"{len(close)} of {len(big)} crops over 300 kt agree within 5%",
+                    "text": ", ".join(f"{labels[r['k']]} {_pct((r['s'] - r['c']) / r['s'], 1)}" for r in big)
+                            + " (customs above CGC, as a share of customs)."})
+
+    # 4. a gap outside its own range of the previous years, same months
     best = None
-    for r in last.itertuples():
-        h = cmp[(cmp["crop"] == r.crop) & (cmp["period"] == period) & (cmp["start"] < start) & (cmp["start"] >= start - YEARS_BACK)]
-        if len(h) < YEARS_BACK or r.statcan < 50:
+    for r in rows:
+        if len(r["hist"]) < YEARS_BACK or not r["ys"] or r["ys"] < 20:
             continue
-        g5 = float(((h["statcan"] - h["cgc"]) / h["statcan"]).mean())
-        lo, hi = float(((h["statcan"] - h["cgc"]) / h["statcan"]).min()), float(((h["statcan"] - h["cgc"]) / h["statcan"]).max())
-        if (r.gap > hi or r.gap < lo) and (best is None or abs(r.gap - g5) > best[0]):
-            best = (abs(r.gap - g5), r, g5, lo, hi)
+        g, lo, hi, avg = (r["ys"] - r["yc"]) / r["ys"], min(r["hist"]), max(r["hist"]), float(np.mean(r["hist"]))
+        if (g > hi or g < lo) and (best is None or abs(g - avg) > best[0]):
+            best = (abs(g - avg), r, g, lo, hi, avg)
     if best:
-        _, r, g5, lo, hi = best
-        word = "wider" if r.gap > g5 else "narrower"
-        out.append({"kicker": f"Outside its range · {when}", "crop": r.crop,
-                    "head": f"{labels[r.crop]}: gap {100 * r.gap:.0f}%, {word} than any of the last {YEARS_BACK} years",
-                    "text": f"Five-year average {100 * g5:.0f}% (range {100 * lo:.0f}% to {100 * hi:.0f}%). "
-                            f"StatCan {_kt(r.statcan)}, CGC {_kt(r.cgc)}."})
+        _, r, g, lo, hi, avg = best
+        out.append({"kicker": f"Outside its range · {cy_span}", "crop": r["k"],
+                    "head": f"{labels[r['k']]}: gap {100 * g:.0f}%, {'wider' if g > hi else 'narrower'} than any of "
+                            f"the last {YEARS_BACK} years",
+                    "text": f"Customs {_kt(r['ys'])}, CGC {_kt(r['yc'])}. Same months, {cy - YEARS_BACK}-{str(cy - YEARS_BACK + 1)[2:]} to {cy - 1}-{str(cy)[2:]}: "
+                            f"average {100 * avg:.0f}%, range {100 * lo:.1f}% to {100 * hi:.1f}% (this year {100 * g:.1f}%)."})
 
-    # 4. this crop year: the largest tonnage CGC's count leaves out, on StatCan's basis
-    est = [(k, v) for k, v in cur.items() if v.get("estimate") and v.get("estimate_ly")]
-    if est:
-        k, v = max(est, key=lambda kv: (kv[1]["estimate"] + kv[1]["estimate_ly"]) / 2 - kv[1]["cgc"])
-        lo, hi = sorted((v["estimate"], v["estimate_ly"]))
-        bt = v.get("backtest")
-        err = (f" Median backtest error {bt['avg5']:.0f}% and {bt['last']:.0f}%, against {bt['none']:.0f}% for CGC "
-               f"unadjusted ({bt['n']} years).") if bt else ""
-        out.append({"kicker": "This crop year · CGC to date on StatCan's basis", "crop": k,
-                    "head": f"{labels[k]}: {_kt(v['cgc'])} through CGC, {_kt(lo)} to {_kt(hi)} on StatCan's basis",
-                    "text": f"CGC's total since {inputs.day(v['from'])} times StatCan ÷ CGC for the period "
-                            f"{PERIOD_TEXT[v['period']]}: {v['ratio']:.2f}, the {YEARS_BACK}-year average, and "
-                            f"{v['ratio_ly']:.2f}, last year's.{err}"})
+    # 5. customs' month ahead of CGC's report
+    if sc_last > cg_last:
+        i, ly = idx[sc_last], idx.get(sc_last - pd.DateOffset(years=1))
+        tops = sorted(CROPS, key=lambda k: -(S[k]["sc"][i] or 0))[:4]
+        parts = [f"{labels[k]} {_kt(S[k]['sc'][i])}" + (f" ({_pct(S[k]['sc'][i] / S[k]['sc'][ly] - 1)} y/y)"
+                 if ly is not None and S[k]["sc"][ly] else "") for k in tops]
+        out.append({"kicker": f"Customs, {_month(sc_last)} · ahead of CGC's report", "crop": tops[0],
+                    "head": f"{_month(sc_last)} customs exports: {_kt(sum(S[k]['sc'][i] or 0 for k in CROPS))} across these crops",
+                    "text": "; ".join(parts) + f". CGC's monthly report runs to {_month(cg_last)}."})
     return out
 
 
 # ---------------------------------------------------------------- page data
 
 def main() -> None:
-    con = connect()
-    df = cgc_cumulative(con)
-    cgc = Cgc(df)
-    years = sorted(df["crop_year"].unique())
-    first_year, cy_start = int(years[0][:4]), int(years[-1][:4])
-    sc = statcan_exports()
-    cmp = compare(cgc, sc, first_year)
-    latest_week, week_ending = con.execute(
-        "select grain_week, week_ending from gsw where crop_year = ? order by grain_week desc limit 1", [years[-1]]).fetchone()
-
-    labels = {k: GRAINS[k]["title"].removesuffix(" Pipeline") for k in STATCAN}
-    order = list(STATCAN)
-    # the latest StatCan period any crop has (all Aug–Jul crops share it)
-    key = cmp.assign(o=cmp["period"].map({"dec": 0, "mar": 1, "full": 2}))
-    latest = key.sort_values(["start", "o"]).iloc[-1]
-    latest = (int(latest["start"]), str(latest["period"]))
-    cur = current(cgc, cmp, cy_start)
-
-    series = {}
-    for r in cmp.itertuples():
-        series.setdefault(r.crop, {}).setdefault(crop_year(r.start), {})[r.period] = {
-            "statcan": round(r.statcan, 1), "cgc": round(r.cgc, 1), **{c: round(getattr(r, c), 1) for c in COMPONENTS}}
-
+    S, months, sc_last, cg_last = monthly()
+    labels = {k: GRAINS[k]["title"].removesuffix(" Pipeline") for k in CROPS}
     data = {
         "meta": {
             "generated": dt.date.today().isoformat(),
-            "crops": [{"key": k, "label": labels[k], "sep_aug": k in SEP_AUG} for k in order],
-            "latest": {"crop_year": crop_year(latest[0]), "period": latest[1]},
-            "current_year": crop_year(cy_start),
-            "latest_week": latest_week,
-            "week_ending": week_ending.date().isoformat(),
+            "crops": [{"key": k, "label": labels[k], "hs": CROPS[k][0], "cgc": CROPS[k][1]} for k in CROPS],
+            "months": [ym(m) for m in months],
+            "statcan_last": ym(sc_last), "cgc_last": ym(cg_last),
             "years_back": YEARS_BACK,
-            "inputs": [inputs.cgc(latest_week, week_ending.date().isoformat()),
-                       inputs.statcan("StatCan supply and disposition, exports", S_AND_D, CORN)],
+            "inputs": [f"CGC Exports of Canadian grain from licensed facilities, monthly, to {_month(cg_last)}",
+                       f"StatCan Canadian International Merchandise Trade, customs-based total exports, to {_month(sc_last)}"],
         },
-        "series": series,
-        "current": cur,
-        "insights": insights(cmp, cur, labels, latest),
+        "series": S,
+        "insights": insights(S, months, sc_last, cg_last, labels),
     }
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(data, separators=(",", ":"), allow_nan=False)
     OUT_PATH.write_text(text)
-    print(f"Wrote {OUT_PATH.relative_to(ROOT)} ({len(text) / 1e3:.0f} KB): {len(cmp)} crop periods, "
-          f"latest StatCan period {crop_year(latest[0])} {latest[1]}")
+    print(f"Wrote {OUT_PATH.relative_to(ROOT)} ({len(text) / 1e3:.0f} KB): {ym(months[0])} to {ym(months[-1])}; "
+          f"StatCan to {ym(sc_last)}, CGC to {ym(cg_last)}")
 
 
 if __name__ == "__main__":

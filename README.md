@@ -22,7 +22,7 @@ to the present.
 | **Feed Grains** | `/feed/` | Our own estimate of domestic feed use by commodity (barley, wheat, durum, oats, Canadian and US corn) for West (MB, SK, AB, BC) and East (Ontario, Quebec and the Atlantic provinces), every crop year from 2012-13, and how we got there: animal numbers and slaughter set the grain energy needed, price and availability split it across grains, and corn is split by origin. Also soybean and canola meal fed, against apparent domestic use (crush + imports − exports). StatCan's residual feed figure is shown alongside for reference. |
 | **Methods** | `/methods/` | What every series means and how every derived number is calculated, for all pages. Each page's own notes keep only what is specific to it, and its formula lines ("= 7,915 kt delivered ÷ 26,482 kt western crop") link to the entry here. |
 | **Production Estimates** | `/production/` | What did StatCan's latest production estimate change? Each crop against the previous release, last year and the 5-yr average, by region (Canada, West, MB, SK, AB, ON, QC); the change split into harvested area and yield; the revision by province; and how far the November survey has moved the in-season estimate, and final figures have moved November, 2015 on. |
-| **Exports vs StatCan** | `/exports/` | How much of Canada's exports does CGC's weekly count miss? CGC's exports (west terminals, Canada Eastern grades, direct from elevators) against StatCan's customs-based exports from the supply and disposition tables, to Dec 31, Mar 31 and full year, 14 crops, 2013-14 on: the gap by crop and year, and this crop year's CGC total converted to StatCan's basis (5-yr and last-year ratios, both backtested). |
+| **Exports vs StatCan** | `/exports/` | How much of Canada's grain exports does CGC count? CGC's monthly report of exports from licensed facilities against StatCan's monthly customs-based exports (CIMT), month by month from Aug 2015, 14 crops: the gap by month, crop year and 12 months, split into exports to the US and elsewhere, with CGC by exit (terminals, elevators direct, containers). |
 | **Producer Margins** | `/margins/` | What does an acre of each crop earn after variable costs, at seeding (April) and harvest (August) prices, and are farmers selling faster where margins are good? Saskatchewan budgets, 9 crops, 2017 on. Delivery detail is on the crop pages. |
 
 Every page has summary tiles or cards, a weekly flash table (with a copy-to-spreadsheet button) and charts.
@@ -42,7 +42,7 @@ CGC quality pages ──> src/external.py│                                    
                                      ├─ src/canola_forecast.py ─> dashboard/canola/forecast.json
                                      ├─ src/feed_data.py       ─> dashboard/feed/data.json
                                      │    (+ src/feed_model.py, feed demand model)
-                                     ├─ src/exports_data.py    ─> dashboard/exports/data.json (vs StatCan exports)
+                                     ├─ src/exports_data.py    ─> dashboard/exports/data.json (CGC monthly vs StatCan customs exports)
                                      └─ src/methods_data.py    ─> dashboard/methods/data.json (CGC revision gaps)
                                                    │
                                        src/build_site.py ─> docs/ ─> GitHub Pages

@@ -46,6 +46,7 @@ SOURCE_NAMES = {
     "32100359": "StatCan 32-10-0359 (production)", "32100077": "StatCan 32-10-0077 (farm prices)",
     "32100007": "StatCan 32-10-0007 (stocks)", "aafc_red_meat": "AAFC red meat slaughter",
     "aafc_poultry": "AAFC poultry slaughter", "ers_cattle": "USDA ERS cattle trade",
+    "cgc_monthly_exports": "CGC monthly exports", "cimt_grain_exports": "StatCan monthly customs exports (CIMT)",
 }
 
 

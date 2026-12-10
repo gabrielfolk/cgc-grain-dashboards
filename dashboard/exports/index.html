@@ -229,16 +229,16 @@
   .heat td { width: 54px; }
   .heat td.blank { background: none; color: var(--muted); cursor: default; }
   .heat td.stat { width: auto; padding: 0 8px; text-align: right; color: var(--ink-2); background: none; cursor: default; font-family: var(--sans); }
+  .heat td.partial { font-style: italic; }
   .heat th.cur { color: var(--ink); text-decoration: underline; }
   .flash td.hl { font-weight: 600; }
-  .flash td.dim { color: var(--muted); }
   .lc { text-transform: none; }
 </style>
 <div class="wrap">
   <header>
-    <div class="eyebrow">CGC Grain Statistics Weekly · StatCan supply and disposition 32-10-0013, 32-10-0014</div>
+    <div class="eyebrow">CGC monthly exports from licensed facilities · StatCan customs-based merchandise trade (CIMT)</div>
     <h1>Exports: CGC <span class="lc">vs</span> StatCan</h1>
-    <p class="sub" id="lede">CGC's weekly export count, against StatCan's customs-based count of the same exports. The gap is what leaves Canada outside the licensed handling system, such as trucks and rail to the US, processor and dealer containers, and Ontario and Quebec grain.</p>
+    <p class="sub" id="lede">CGC's monthly export report against StatCan's customs count of the same exports, month by month. The gap is grain that leaves Canada outside CGC's count, mostly by truck and rail to the US.</p>
     <p class="asof" id="asof"></p>
     <p class="asof inputs" id="inputs"></p>
   </header>
@@ -255,12 +255,7 @@
         <h2 id="flash-h">Flash: StatCan <span class="lc">vs</span> CGC by crop</h2>
       </div>
       <div class="ctrls">
-        <label class="sel"><span class="muted">Crop year</span> <select id="year" class="btn"></select></label>
-        <div class="seg" role="group" aria-label="Period">
-          <button type="button" data-per="dec" aria-pressed="false">To Dec 31</button>
-          <button type="button" data-per="mar" aria-pressed="false">To Mar 31</button>
-          <button type="button" data-per="full" aria-pressed="false">Full year</button>
-        </div>
+        <label class="sel"><span class="muted">Month</span> <select id="month" class="btn"></select></label>
         <button type="button" class="btn" data-copy="flash-table">Copy table</button>
       </div>
     </div>
@@ -268,17 +263,26 @@
     <p class="flash-note" id="flash-note"></p>
   </section>
 
-  <section aria-labelledby="cur-h">
+  <section aria-labelledby="crop-h">
     <div class="section-head">
       <div>
-        <div class="eyebrow" id="cur-eyebrow"></div>
-        <h2 id="cur-h">This crop year on StatCan's basis</h2>
-        <p class="sub" id="cur-sub"></p>
+        <div class="eyebrow" id="crop-eyebrow"></div>
+        <h2 id="crop-h">Month by month</h2>
+        <p class="sub" id="crop-sub"></p>
       </div>
-      <button type="button" class="btn" data-copy="cur-table">Copy table</button>
+      <div class="ctrls">
+        <label class="sel"><span class="muted">Crop</span> <select id="crop" class="btn"></select></label>
+        <div class="seg" role="group" aria-label="Destination">
+          <button type="button" data-dest="all" aria-pressed="true">All destinations</button>
+          <button type="button" data-dest="us" aria-pressed="false">To the US</button>
+          <button type="button" data-dest="other" aria-pressed="false">Elsewhere</button>
+        </div>
+      </div>
     </div>
-    <div class="flash-wrap"><table class="flash" id="cur-table"></table></div>
-    <p class="flash-note" id="cur-note"></p>
+    <div class="panel">
+      <div class="legend" id="leg-month"></div>
+      <div class="chart" id="ch-month" style="height:300px"></div>
+    </div>
   </section>
 
   <section aria-labelledby="hist-h">
@@ -291,26 +295,18 @@
     </div>
     <div class="panel">
       <div class="table-wrap" style="padding:10px;border:0" id="hist"></div>
-      <div class="scale"><span>−50%</span><span class="scale-bar"></span><span>+50%</span><span class="muted">· blue: StatCan above CGC · blank: no StatCan figure, or under 1 kt</span></div>
-    </div>
-    <div class="panel">
-      <div class="section-head">
-        <div class="panel-head"><h3 id="bars-h"></h3><p id="bars-p"></p></div>
-        <label class="sel"><span class="muted">Crop</span> <select id="crop" class="btn"></select></label>
-      </div>
-      <div class="legend" id="leg-bars"></div>
-      <div class="chart" id="ch-bars" style="height:320px"></div>
+      <div class="scale"><span>−50%</span><span class="scale-bar"></span><span>+50%</span><span class="muted">· blue: StatCan above CGC · italic: crop year not complete</span></div>
     </div>
   </section>
 
   <footer class="notes">
     <h3 style="color:var(--ink)">About the data</h3>
     <ul>
-      <li><b>CGC</b>: <a href="https://www.canada.ca/en/grain-commission/services/statistics/grain-statistics-weekly.html" target="_blank" rel="noopener">Grain Statistics Weekly</a> crop-year totals. These are port terminal exports in Western Canadian grades, port terminal exports in Canada Eastern grades (Ontario and Quebec wheat and corn), and shipments from licensed country elevators straight to export destinations or container loaders. It is the same count as the crop pages, plus the eastern grades.</li>
-      <li><b>StatCan</b>: grain exports from the supply and disposition tables, <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210001301" target="_blank" rel="noopener">32-10-0013</a>, and for corn <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210001401" target="_blank" rel="noopener">32-10-0014</a>. StatCan takes these from its customs-based merchandise trade data (<a href="https://www23.statcan.gc.ca/imdb/p2SV.pl?Function=getSurvey&amp;SDDS=5223" target="_blank" rel="noopener">survey 5223</a>), so they cover all of Canada and every route out. The latest month in each release is estimated. Wheat, durum, barley, oats and rye use the "grain exports" line (product exports such as flour and malt are left out). The other crops use "total exports", the only line the table gives. Wheat excludes durum. Dry beans are not in StatCan's supply and disposition tables.</li>
-      <li><b>Periods</b>: StatCan publishes exports three times a year, cumulative from the start of the crop year, to December 31, March 31 and the end of the crop year. Soybeans and corn run September to August at StatCan, so their CGC figure is also counted from September 1. CGC weeks end on Sundays, so the CGC figure at a month end is interpolated between the two weeks around it.</li>
-      <li><b>Gap</b> = (StatCan − CGC) ÷ StatCan: the share of StatCan's count that CGC's weekly data does not see. It can be slightly negative when timing differs: CGC records grain loaded at the port, while customs records the export declaration.</li>
-      <li><b>StatCan-basis estimate</b>: CGC's total so far this crop year × StatCan ÷ CGC for the period the latest CGC week falls in. Two ratios are shown: the average of the previous five years, and last year's. Each is backtested year by year, using only the years before it, against CGC unadjusted. Neither ratio wins for every crop, so both are shown and neither is picked per crop. Crops without enough StatCan history show none.</li>
+      <li><b>CGC</b>: <a href="https://www.canada.ca/en/grain-commission/services/statistics/exports-grain-licensed-facilities.html" target="_blank" rel="noopener">Exports of Canadian grain from licensed facilities</a>, CGC's monthly report (open data). It covers port terminal exports, shipments from licensed country elevators straight to export, and container exports from licensed and unlicensed loaders, by grain, grade and destination country. Containers are counted from August 2015, so the page starts with the 2015-16 crop year. Grain of US or other foreign origin is left out. Lots of Canadian and imported origin are kept, because customs counts them as exports too. CGC revises recent months in place.</li>
+      <li><b>StatCan</b>: <a href="https://open.canada.ca/data/en/dataset/2909a648-5753-4924-878a-b069392d9cde" target="_blank" rel="noopener">Canadian International Merchandise Trade</a>, customs-based total exports (domestic exports plus re-exports), by HS code and destination country. This is the same source as StatCan's supply and disposition exports (32-10-0013): summed over a crop year, they agree within about 1%. StatCan revises the current and previous calendar years.</li>
+      <li><b>Crops</b> (customs HS codes): <span id="hs-list"></span>. Wheat excludes durum, and both include seed wheat. Peas include split peas on both sides. Dry beans are left out: from 2024-25 on, CGC's "Beans" ran above customs' total for every dry-bean code, and CGC does not say what the category covers.</li>
+      <li><b>Gap</b> = (StatCan − CGC) ÷ StatCan, the share of customs exports CGC does not count. A single month can be negative, because CGC records grain when it is loaded and customs when it is declared, so a shipment can fall in different months. Crop-year and 12-month sums smooth this out.</li>
+      <li><b>Destinations</b>: each source names the destination country. The US part of the gap is mostly grain moved by truck and rail, which the licensed system does not handle. The two sources can also record different destinations for the same shipment, for example grain railed to a US port and shipped on. Read the totals first and the split second.</li>
       <li id="gen"></li>
     </ul>
   </footer>
@@ -331,25 +327,31 @@
 
   // ---------- helpers ----------
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const CROPS = D.meta.crops;
+  const CROPS = D.meta.crops, S = D.series, M = D.meta.months, YB = D.meta.years_back;
   const label = Object.fromEntries(CROPS.map((c) => [c.key, c.label]));
-  const sepAug = Object.fromEntries(CROPS.map((c) => [c.key, c.sep_aug]));
-  const YB = D.meta.years_back;
-  const PER = { dec: "to Dec 31", mar: "to Mar 31", full: "full year" };
-  const PER_SA = { dec: "Sep 1 to Dec 31", mar: "Sep 1 to Mar 31", full: "Sep–Aug" };
-  const PER_AJ = { dec: "Aug 1 to Dec 31", mar: "Aug 1 to Mar 31", full: "Aug–Jul" };
-  const YEARS = [...new Set(Object.values(D.series).flatMap((s) => Object.keys(s)))].sort();
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const mlab = (m) => `${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
+  const cyOf = (m) => { const y = +m.slice(0, 4); return +m.slice(5) >= 8 ? y : y - 1; };
+  const cyLab = (y) => `${y}-${String(y + 1).slice(2)}`;
+  const idx = Object.fromEntries(M.map((m, i) => [m, i]));
+  const BOTH = D.meta.statcan_last < D.meta.cgc_last ? D.meta.statcan_last : D.meta.cgc_last;
   const day = (s) => new Date(s + "T12:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
   const mean = (a) => { const v = a.filter((x) => x != null && isFinite(x)); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
   const sign = (r) => r > 0 ? "+" : r < 0 ? "−" : "±";
   const fmtPct = (p, d = 1) => { if (p == null || !isFinite(p)) return "–"; const r = +(p * 100).toFixed(d); return sign(r) + Math.abs(r).toFixed(d) + "%"; };
   const pct0 = (p) => p == null || !isFinite(p) ? "–" : (p < 0 ? "−" : "") + Math.abs(100 * p).toFixed(0) + "%";
-  const kt = (v) => v == null ? "–" : Math.round(v).toLocaleString();
+  const kt = (v) => v == null ? "–" : (Math.abs(v) < 10 && v !== 0 ? v.toFixed(1) : Math.round(v).toLocaleString());
   const ktChg = (v) => v == null ? "–" : (Math.abs(v) < 10 ? sign(+v.toFixed(1)) + Math.abs(v).toFixed(1) : sign(Math.round(v)) + Math.abs(Math.round(v)).toLocaleString());
   const pageOf = (k) => `../${k}/`;
-  const rec = (k, y, p) => D.series[k]?.[y]?.[p] || null;
-  const gap = (r) => r && r.statcan > 0 ? (r.statcan - r.cgc) / r.statcan : null;
-  const prevYears = (y) => YEARS.filter((x) => x < y).slice(-YB);
+  const gap = (s, c) => s == null || c == null || !(s > 0) ? null : (s - c) / s;
+  // sum of one series over months [a, b] (indexes); null if any month is missing
+  function sum(k, name, a, b) {
+    if (a < 0 || b >= M.length || a > b) return null;
+    let t = 0;
+    for (let i = a; i <= b; i++) { const v = S[k][name][i]; if (v == null) return null; t += v; }
+    return t;
+  }
+  const other = (k, side, a, b) => { const t = sum(k, side, a, b), u = sum(k, side + "_us", a, b); return t == null || u == null ? null : t - u; };
   function el(tag, attrs, parent) {
     const n = document.createElementNS(NS, tag);
     for (const k in attrs) n.setAttribute(k, attrs[k]);
@@ -370,7 +372,6 @@
       const k = document.createElement("span");
       k.className = it.kind === "rect" ? "key-rect" : "key-line";
       k.style.background = `var(${it.color})`;
-      if (it.kind === "dot") { k.className = "key-rect"; k.style.borderRadius = "50%"; }
       s.append(k, document.createTextNode(it.label));
       host.appendChild(s);
     }
@@ -421,59 +422,13 @@
       node.addEventListener("keydown", (e) => { if (e.key === "Enter") onClick(); });
     }
   }
-  function sortableTable(t, cols, rows, st, render, firstLabel, total) {
-    t.replaceChildren();
-    const thead = t.createTHead();
-    const gr = thead.insertRow();
-    gr.className = "grp";
-    gr.appendChild(document.createElement("th"));
-    const groups = [];
-    for (const c of cols) { if (!groups.length || groups[groups.length - 1][0] !== c[0]) groups.push([c[0], 0]); groups[groups.length - 1][1]++; }
-    for (const [name, span] of groups) { const th = document.createElement("th"); th.colSpan = span; th.textContent = name; th.className = "sep"; gr.appendChild(th); }
-    const hr = thead.insertRow();
-    const h0 = document.createElement("th"); h0.textContent = firstLabel; h0.scope = "col"; hr.appendChild(h0);
-    cols.forEach(([grp, lab, key], i) => {
-      const th = document.createElement("th");
-      th.scope = "col"; th.textContent = lab; th.dataset.col = key; th.tabIndex = 0;
-      th.title = `Sort by ${grp.toLowerCase()}: ${lab}`;
-      if (i === 0 || cols[i - 1][0] !== grp) th.className = "sep";
-      if (st.col === key) th.setAttribute("aria-sort", st.dir < 0 ? "descending" : "ascending");
-      const sort = () => { st.dir = st.col === key ? -st.dir : -1; st.col = key; render(); };
-      th.addEventListener("click", sort);
-      th.addEventListener("keydown", (e) => { if (e.key === "Enter") sort(); });
-      hr.appendChild(th);
-    });
-    rows.sort((a, b) => ((a[st.col] ?? -Infinity) - (b[st.col] ?? -Infinity)) * st.dir);
-    const body = t.createTBody();
-    for (const r of [...rows, ...(total ? [total] : [])]) {
-      const tr = body.insertRow();
-      if (r === total) tr.className = "total";
-      else {
-        tr.tabIndex = 0;
-        const go = () => { location.href = pageOf(r.k); };
-        tr.addEventListener("click", go);
-        tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-      }
-      tr.insertCell().textContent = r.label;
-      cols.forEach(([grp, , key, fmt], i) => {
-        const td = tr.insertCell();
-        const v = fmt(r[key], r);
-        td.textContent = v;
-        if (v.startsWith("−")) td.className = "neg";
-        if (i === 0 || cols[i - 1][0] !== grp) td.classList.add("sep");
-        if (r.cls?.[key]) td.classList.add(r.cls[key]);
-        if (r.title?.[key]) td.title = r.title[key];
-      });
-    }
-  }
 
   // ---------- state ----------
-  const LATEST = D.meta.latest;
-  const state = { year: LATEST.crop_year, per: LATEST.period, crop: "soybeans", flash: { col: "statcan", dir: -1 }, cur: { col: "cgc", dir: -1 } };
+  const state = { month: BOTH, crop: "wheat", dest: "all", col: "s", dir: -1 };
 
   // ---------- insights ----------
   function renderInsights() {
-    $("ins-eyebrow").textContent = `Latest StatCan period: ${LATEST.crop_year}, ${PER[LATEST.period]} · CGC to week ${D.meta.latest_week}, ${day(D.meta.week_ending)}`;
+    $("ins-eyebrow").textContent = `Both sources to ${mlab(BOTH)}` + (D.meta.statcan_last > BOTH ? ` · customs to ${mlab(D.meta.statcan_last)}` : "") + (D.meta.cgc_last > BOTH ? ` · CGC to ${mlab(D.meta.cgc_last)}` : "");
     const host = $("insights");
     host.replaceChildren();
     for (const c of D.insights) {
@@ -487,169 +442,218 @@
     }
   }
 
-  // ---------- flash: one StatCan period, every crop ----------
+  // ---------- flash: one month, every crop ----------
+  function flashRow(k, i) {
+    const cy = cyOf(M[i]), a = idx[`${cy}-08`] ?? 0, n = i - a;  // crop year starts in August
+    const ys = sum(k, "sc", a, i), yc = sum(k, "cgc", a, i);
+    const hist = [];
+    for (let y = 1; y <= YB; y++) {
+      const ha = idx[`${cy - y}-08`];
+      if (ha == null) continue;
+      const g = gap(sum(k, "sc", ha, ha + n), sum(k, "cgc", ha, ha + n));
+      if (g != null) hist.push(g);
+    }
+    const ly = idx[`${cy - 1}-08`];
+    const r = {
+      k, label: label[k],
+      s: S[k].sc[i], c: S[k].cgc[i], d: S[k].sc[i] - S[k].cgc[i], g: gap(S[k].sc[i], S[k].cgc[i]),
+      ys, yc, yg: gap(ys, yc), lyg: ly == null ? null : gap(sum(k, "sc", ly, ly + n), sum(k, "cgc", ly, ly + n)),
+      avg: hist.length === YB ? mean(hist) : null, lo: hist.length === YB ? Math.min(...hist) : null, hi: hist.length === YB ? Math.max(...hist) : null,
+      ts: sum(k, "sc", i - 11, i), tc: sum(k, "cgc", i - 11, i),
+      us: ys == null ? null : sum(k, "sc_us", a, i) - sum(k, "cgc_us", a, i),
+      ot: ys == null ? null : other(k, "sc", a, i) - other(k, "cgc", a, i),
+      term: sum(k, "cgc_terminals", a, i), elev: sum(k, "cgc_elevators", a, i), cont: sum(k, "cgc_containers", a, i),
+      cls: {}, title: {},
+    };
+    r.tg = gap(r.ts, r.tc);
+    if (r.avg != null && r.yg != null && (r.yg > r.hi || r.yg < r.lo)) {
+      r.cls.yg = "hl";
+      r.title.yg = `Outside the range of the same months in the previous ${YB} years (${pct0(r.lo)} to ${pct0(r.hi)})`;
+    }
+    return r;
+  }
   function renderFlash() {
-    const y = state.year, p = state.per, prev = prevYears(y);
-    $("flash-eyebrow").textContent = `${y} · ${PER[p]} · kt`;
-    const rows = CROPS.map((c) => {
-      const r = rec(c.key, y, p);
-      if (!r) return null;
-      const g = prev.map((py) => gap(rec(c.key, py, p))).filter((v) => v != null);
-      const g0 = gap(r), avg = g.length === YB ? mean(g) : null;
-      const out = {
-        k: c.key, label: c.label + (c.sep_aug ? " (Sep–Aug)" : ""), statcan: r.statcan, cgc: r.cgc, diff: r.statcan - r.cgc, gap: g0,
-        west: r.west, east: r.east, direct: r.direct,
-        avg, lo: g.length === YB ? Math.min(...g) : null, hi: g.length === YB ? Math.max(...g) : null,
-        cls: {}, title: {},
-      };
-      if (avg != null && g0 != null && (g0 > out.hi || g0 < out.lo)) {
-        out.cls.gap = "hl";
-        out.title.gap = `Outside the range of the previous ${YB} years (${pct0(out.lo)} to ${pct0(out.hi)})`;
-      }
-      return out;
-    }).filter(Boolean);
-    const sum = (k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
-    const total = { label: "All crops shown", statcan: sum("statcan"), cgc: sum("cgc"), diff: sum("diff"), west: sum("west"), east: sum("east"), direct: sum("direct") };
-    total.gap = total.statcan > 0 ? total.diff / total.statcan : null;
+    const i = idx[state.month], m = state.month, cy = cyOf(m);
+    $("flash-eyebrow").textContent = `${mlab(m)} · crop year ${cyLab(cy)} to date · kt`;
+    const rows = CROPS.map((c) => flashRow(c.key, i));
+    const tot = { label: "All crops shown", cls: {}, title: {} };
+    for (const key of ["s", "c", "d", "ys", "yc", "ts", "tc", "us", "ot", "term", "elev", "cont"]) tot[key] = rows.reduce((t, r) => t + (r[key] || 0), 0);
+    tot.g = gap(tot.s, tot.c); tot.yg = gap(tot.ys, tot.yc); tot.tg = gap(tot.ts, tot.tc);
+    const P = (v) => fmtPct(v);
+    const first = mlab(M[idx[`${cy}-08`] ?? 0]).slice(0, 3);
     const cols = [
-      ["StatCan vs CGC, kt", "StatCan", "statcan", kt], ["StatCan vs CGC, kt", "CGC", "cgc", kt],
-      ["StatCan vs CGC, kt", "Gap, kt", "diff", ktChg], ["StatCan vs CGC, kt", "Gap, % of StatCan", "gap", (v) => fmtPct(v)],
-      ["CGC by route, kt", "West terminals", "west", kt], ["CGC by route, kt", "CE grades", "east", kt], ["CGC by route, kt", "Direct from elevators", "direct", kt],
-      [`Gap, ${prev[0] || ""}–${prev[prev.length - 1] || ""}`, `${YB}-yr avg`, "avg", pct0], [`Gap, ${prev[0] || ""}–${prev[prev.length - 1] || ""}`, "Low", "lo", pct0], [`Gap, ${prev[0] || ""}–${prev[prev.length - 1] || ""}`, "High", "hi", pct0],
+      [mlab(m), "StatCan", "s", kt], [mlab(m), "CGC", "c", kt], [mlab(m), "Gap, kt", "d", ktChg], [mlab(m), "Gap", "g", P],
+      [`Crop year, ${first}–${mlab(m).slice(0, 3)}`, "StatCan", "ys", kt], [`Crop year, ${first}–${mlab(m).slice(0, 3)}`, "CGC", "yc", kt], [`Crop year, ${first}–${mlab(m).slice(0, 3)}`, "Gap", "yg", P],
+      [`Crop year, ${first}–${mlab(m).slice(0, 3)}`, "Gap LY", "lyg", P], [`Crop year, ${first}–${mlab(m).slice(0, 3)}`, `${YB}-yr avg`, "avg", P],
+      ["12 months", "StatCan", "ts", kt], ["12 months", "CGC", "tc", kt], ["12 months", "Gap", "tg", P],
+      ["Gap by destination, crop year, kt", "To US", "us", ktChg], ["Gap by destination, crop year, kt", "Elsewhere", "ot", ktChg],
+      ["CGC by exit, crop year, kt", "Terminals", "term", kt], ["CGC by exit, crop year, kt", "Elevators direct", "elev", kt], ["CGC by exit, crop year, kt", "Containers", "cont", kt],
     ];
-    sortableTable($("flash-table"), cols, rows, state.flash, renderFlash, "Crop", rows.length ? total : null);
-    $("flash-note").textContent = `StatCan exports ${PER[p]} of the ${y} crop year (${PER_AJ[p]}; soybeans and corn ${PER_SA[p]}) against CGC's count over the same dates. Gap = (StatCan − CGC) ÷ StatCan, the share of exports CGC's weekly data does not see; bold where it is outside the range of the ${YB} years before. CGC by route: port terminal exports in Western Canadian grades, port terminal exports in Canada Eastern grades, and licensed country elevator shipments straight to export or containers. Click a column to sort, or a crop to open its page.`;
-    for (const b of document.querySelectorAll("[data-per]")) b.setAttribute("aria-pressed", b.dataset.per === p);
+    const t = $("flash-table");
+    t.replaceChildren();
+    const thead = t.createTHead();
+    const gr = thead.insertRow();
+    gr.className = "grp";
+    gr.appendChild(document.createElement("th"));
+    const groups = [];
+    for (const c of cols) { if (!groups.length || groups[groups.length - 1][0] !== c[0]) groups.push([c[0], 0]); groups[groups.length - 1][1]++; }
+    for (const [name, span] of groups) { const th = document.createElement("th"); th.colSpan = span; th.textContent = name; th.className = "sep"; gr.appendChild(th); }
+    const hr = thead.insertRow();
+    const h0 = document.createElement("th"); h0.textContent = "Crop"; h0.scope = "col"; hr.appendChild(h0);
+    cols.forEach(([grp, lab, key], j) => {
+      const th = document.createElement("th");
+      th.scope = "col"; th.textContent = lab; th.dataset.col = key; th.tabIndex = 0;
+      th.title = `Sort by ${grp}: ${lab}`;
+      if (j === 0 || cols[j - 1][0] !== grp) th.className = "sep";
+      if (state.col === key) th.setAttribute("aria-sort", state.dir < 0 ? "descending" : "ascending");
+      const sort = () => { state.dir = state.col === key ? -state.dir : -1; state.col = key; renderFlash(); };
+      th.addEventListener("click", sort);
+      th.addEventListener("keydown", (e) => { if (e.key === "Enter") sort(); });
+      hr.appendChild(th);
+    });
+    rows.sort((a, b) => ((a[state.col] ?? -Infinity) - (b[state.col] ?? -Infinity)) * state.dir);
+    const body = t.createTBody();
+    for (const r of [...rows, tot]) {
+      const tr = body.insertRow();
+      if (r === tot) tr.className = "total";
+      else {
+        tr.tabIndex = 0;
+        const go = () => { location.href = pageOf(r.k); };
+        tr.addEventListener("click", go);
+        tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      }
+      tr.insertCell().textContent = r.label;
+      cols.forEach(([grp, , key, fmt], j) => {
+        const td = tr.insertCell();
+        const v = fmt(r[key]);
+        td.textContent = v;
+        if (v.startsWith("−")) td.className = "neg";
+        if (j === 0 || cols[j - 1][0] !== grp) td.classList.add("sep");
+        if (r.cls[key]) td.classList.add(r.cls[key]);
+        if (r.title[key]) td.title = r.title[key];
+      });
+    }
+    $("flash-note").textContent = `StatCan: customs-based exports. CGC: its monthly report of exports from licensed facilities. Gap = (StatCan − CGC) ÷ StatCan. Crop year: August to ${mlab(m)}; Gap LY and ${YB}-yr avg are the same months in earlier crop years. Bold where this year's gap is outside the range of the previous ${YB} years. Gap by destination splits the crop-year gap (kt) into exports to the US and to everywhere else. Click a column to sort, or a crop to open its page.`;
   }
 
-  // ---------- this crop year, CGC to date on StatCan's basis ----------
-  function renderCurrent() {
-    const C = D.current, cy = D.meta.current_year;
-    $("cur-eyebrow").textContent = `${cy} · CGC to week ${D.meta.latest_week}, ${day(D.meta.week_ending)} · kt`;
-    $("cur-sub").textContent = `StatCan's first ${cy} export figure (to Dec 31) comes out months after the period ends. This converts CGC's total so far to StatCan's basis with the StatCan ÷ CGC ratio of the same period in earlier years.`;
-    const rows = CROPS.filter((c) => C[c.key]).map((c) => {
-      const v = C[c.key], bt = v.backtest;
-      const r = {
-        k: c.key, label: c.label + (c.sep_aug ? " (from Sep 1)" : ""), cgc: v.cgc, ly: v.cgc_ly, yy: v.cgc_ly > 0 ? v.cgc / v.cgc_ly - 1 : null,
-        r5: v.ratio, e5: v.estimate, rl: v.ratio_ly, el: v.estimate_ly,
-        b5: bt ? bt.avg5 : null, bl: bt ? bt.last : null, bn: bt ? bt.none : null, n: bt ? bt.n : null, cls: {}, title: {},
-      };
-      if (bt) {
-        const best = Math.min(bt.avg5, bt.last, bt.none);
-        for (const [k, val] of [["b5", bt.avg5], ["bl", bt.last], ["bn", bt.none]]) if (val === best) r.cls[k] = "hl";
-        const t = `Backtest ${bt.first}–${bt.last_year}, ${PER[v.period]}`;
-        r.title.b5 = r.title.bl = r.title.bn = t;
-      }
-      if (!v.ratio) r.cls.e5 = "dim";
-      return r;
+  // ---------- one crop, month by month ----------
+  const DEST = { all: ["sc", "cgc", "all destinations"], us: ["sc_us", "cgc_us", "to the US"], other: [null, null, "to everywhere but the US"] };
+  function val(k, side, i) {
+    if (state.dest === "other") { const t = S[k][side][i], u = S[k][side + "_us"][i]; return t == null || u == null ? null : t - u; }
+    return S[k][side + (state.dest === "us" ? "_us" : "")][i];
+  }
+  function renderMonths() {
+    const k = state.crop;
+    const last = M.length - 1, first = Math.max(0, last - 35);
+    $("crop-eyebrow").textContent = `${label[k]} · ${mlab(M[first])} to ${mlab(M[last])} · kt a month`;
+    $("crop-sub").textContent = `StatCan's customs count (left bar) against CGC's monthly report (right bar), ${DEST[state.dest][2]}. Single months swing with timing; the dots are the 12-month gap.`;
+    legend($("leg-month"), [{ label: "StatCan (customs)", color: "--s1", kind: "rect" }, { label: "CGC", color: "--s2", kind: "rect" }, { label: "12-month gap, right axis", color: "--ink", kind: "line" }]);
+    const host = $("ch-month");
+    host.replaceChildren();
+    const W = host.clientWidth, Hh = host.clientHeight;
+    if (!W) return;
+    const mg = { l: 52, r: 44, t: 12, b: 26 };
+    const ix = []; for (let i = first; i <= last; i++) ix.push(i);
+    const vals = ix.flatMap((i) => [val(k, "sc", i), val(k, "cgc", i)]).filter((v) => v != null);
+    const max = Math.max(1, ...vals), min = Math.min(0, ...vals);
+    const step = niceStep(max - min, 5), top = Math.ceil(max / step) * step, bot = Math.floor(min / step) * step;
+    const bw = (W - mg.l - mg.r) / ix.length;
+    const x = (j) => mg.l + j * bw + bw / 2, yy = (v) => mg.t + (1 - (v - bot) / (top - bot)) * (Hh - mg.t - mg.b);
+    // 12-month gap on its own axis, scaled to this crop's range (at least 0 to 10%)
+    const g12s = ix.map((i) => {
+      let ts = 0, tc = 0;
+      for (let q = i - 11; q <= i; q++) { const a = q < 0 ? null : val(k, "sc", q), b = q < 0 ? null : val(k, "cgc", q); if (a == null || b == null) return null; ts += a; tc += b; }
+      return gap(ts, tc);
     });
-    const per = Object.values(C)[0]?.period || "dec";
-    const f2 = (v) => v == null ? "–" : v.toFixed(2);
-    const e1 = (v) => v == null ? "–" : v.toFixed(1) + "%";
-    const cols = [
-      ["CGC to date, kt", cy, "cgc", kt], ["CGC to date, kt", "Last year", "ly", kt], ["CGC to date, kt", "y/y", "yy", (v) => fmtPct(v)],
-      [`${YB}-yr avg ratio`, "StatCan ÷ CGC", "r5", f2], [`${YB}-yr avg ratio`, "Estimate, kt", "e5", kt],
-      ["Last year's ratio", "StatCan ÷ CGC", "rl", f2], ["Last year's ratio", "Estimate, kt", "el", kt],
-      ["Backtest, median abs error", `${YB}-yr avg`, "b5", e1], ["Backtest, median abs error", "Last year", "bl", e1], ["Backtest, median abs error", "CGC as is", "bn", e1], ["Backtest, median abs error", "Years", "n", (v) => v == null ? "–" : String(v)],
-    ];
-    sortableTable($("cur-table"), cols, rows, state.cur, renderCurrent, "Crop", null);
-    $("cur-note").textContent = `CGC to date: Aug 1 to ${day(D.meta.week_ending)} (soybeans and corn from Sep 1), against the same dates last year. Ratios are StatCan ÷ CGC for the period ${PER[per]}. Estimate = CGC to date × ratio. Backtest: each crop year's StatCan figure for that period predicted from CGC with only the years before it; the lowest error of the three is bold. "CGC as is" is no adjustment. A dash means StatCan has too few years for that crop (canaryseed, chickpeas and mustard from 2018-19).`;
+    const gv = g12s.filter((g) => g != null);
+    const gStep = niceStep(Math.max(0.1, ...gv.map(Math.abs)) * (gv.some((g) => g < 0) ? 2 : 1), 4);
+    const gTop = Math.max(gStep, Math.ceil(Math.max(0, ...gv) / gStep) * gStep), gBot = Math.min(0, Math.floor(Math.min(0, ...gv) / gStep) * gStep);
+    const gy = (g) => mg.t + (1 - (g - gBot) / (gTop - gBot)) * (Hh - mg.t - mg.b);
+    const svg = el("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": `${label[k]} monthly exports, StatCan against CGC, ${DEST[state.dest][2]}` });
+    svg.style.display = "block";
+    host.appendChild(svg);
+    for (let v = bot; v <= top + 1e-9; v += step) {
+      el("line", { x1: mg.l, x2: W - mg.r, y1: yy(v), y2: yy(v), stroke: Math.abs(v) < 1e-9 ? css("--axis") : css("--grid") }, svg);
+      svgText(svg, { x: mg.l - 6, y: yy(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted") }, v.toLocaleString() + (v + step > top + 1e-9 ? " kt" : ""));
+    }
+    for (let g = gBot; g <= gTop + 1e-9; g += gStep) svgText(svg, { x: W - mg.r + 6, y: gy(g) + 4, "font-size": 11, fill: css("--muted") }, pct0(g));
+    const half = Math.max(1, Math.min(9, bw * 0.38));
+    const pts = [];
+    ix.forEach((i, j) => {
+      const cx = x(j), s = val(k, "sc", i), c = val(k, "cgc", i);
+      for (const [v, col, off] of [[s, "--s1", -half - 0.5], [c, "--s2", 0.5]]) {
+        if (v == null) continue;
+        const y0 = yy(0), y1 = yy(v);
+        el("rect", { x: cx + off, y: Math.min(y0, y1), width: half, height: Math.max(0.5, Math.abs(y0 - y1)), fill: css(col) }, svg);
+      }
+      const g12 = g12s[j];
+      if (g12 != null) pts.push([cx, gy(g12)]);
+      if (M[i].endsWith("-01")) svgText(svg, { x: cx, y: Hh - 8, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, M[i].slice(0, 4));
+      const hit = el("rect", { x: cx - bw / 2, y: mg.t, width: bw, height: Hh - mg.t - mg.b, fill: "transparent", tabindex: 0, "aria-label": `${mlab(M[i])}: StatCan ${kt(s)} kt, CGC ${kt(c)} kt` }, svg);
+      hover(hit, `${label[k]} · ${mlab(M[i])} · ${DEST[state.dest][2]}`, [
+        { value: s == null ? "not yet" : `${kt(s)} kt`, label: "StatCan (customs)", color: css("--s1"), em: true },
+        { value: c == null ? "not yet" : `${kt(c)} kt`, label: "CGC", color: css("--s2"), em: true },
+        { value: s == null || c == null ? "–" : `${ktChg(s - c)} kt`, label: "StatCan − CGC" },
+        { value: fmtPct(g12), label: "gap, 12 months to this month" },
+      ]);
+    });
+    if (pts.length > 1) el("polyline", { points: pts.map((p) => p.join(",")).join(" "), fill: "none", stroke: css("--ink"), "stroke-width": 1.5 }, svg);
+    for (const [px, py] of pts) el("circle", { cx: px, cy: py, r: 2, fill: css("--ink") }, svg);
+    for (const b of document.querySelectorAll("[data-dest]")) b.setAttribute("aria-pressed", b.dataset.dest === state.dest);
   }
 
   // ---------- heatmap: gap by crop and crop year ----------
   function renderHist() {
-    const p = state.per;
-    $("hist-eyebrow").textContent = `${YEARS[0]}–${YEARS[YEARS.length - 1]} · ${PER[p]} · period set in the flash above`;
-    $("hist-sub").textContent = `Gap, as a share of StatCan's count, for every crop and crop year. Click a crop to chart it below.`;
+    const years = [...new Set(M.filter((m) => m <= BOTH).map(cyOf))];
+    const curY = cyOf(BOTH);
+    const dl = DEST[state.dest][2];
+    $("hist-eyebrow").textContent = `${cyLab(years[0])} to ${cyLab(curY)} (August to ${mlab(BOTH)}) · ${dl}`;
+    $("hist-sub").textContent = state.dest === "all"
+      ? "Gap as a share of StatCan's count, each crop year. Click a crop to chart it above; the destination buttons above split the gap."
+      : `The part of the gap ${dl}, as a share of StatCan's count to all destinations, so the US and elsewhere parts add up to the total.`;
     const table = document.createElement("table");
     table.className = "heat";
     const head = table.createTHead().insertRow();
     const corner = document.createElement("th"); corner.scope = "col"; corner.textContent = "Crop"; corner.style.textAlign = "left"; head.appendChild(corner);
-    for (const y of YEARS) { const th = document.createElement("th"); th.scope = "col"; th.textContent = y; if (y === state.year) th.className = "cur"; head.appendChild(th); }
-    for (const t of ["Median", "Latest, kt"]) { const th = document.createElement("th"); th.scope = "col"; th.textContent = t; head.appendChild(th); }
+    for (const y of years) { const th = document.createElement("th"); th.scope = "col"; th.textContent = cyLab(y); if (y === curY) th.className = "cur"; head.appendChild(th); }
+    for (const t of ["Median", "StatCan, last full year, kt"]) { const th = document.createElement("th"); th.scope = "col"; th.textContent = t; head.appendChild(th); }
     const body = table.createTBody();
     for (const c of CROPS) {
-      const tr = body.insertRow();
-      if (c.key === state.crop) tr.className = "current";
+      const k = c.key, tr = body.insertRow();
+      if (k === state.crop) tr.className = "current";
       const th = document.createElement("th"); th.scope = "row"; th.textContent = c.label;
-      const pick = () => { state.crop = c.key; $("crop").value = c.key; renderHist(); renderBars(); };
+      const pick = () => { state.crop = k; $("crop").value = k; renderHist(); renderMonths(); };
       th.addEventListener("click", pick);
       tr.appendChild(th);
-      const vals = [];
-      let lastRec = null;
-      for (const y of YEARS) {
-        const td = tr.insertCell(), r = rec(c.key, y, p), g = gap(r);
-        if (g == null || r.statcan < 1) { td.className = "blank"; td.textContent = "–"; continue; }
-        vals.push(g); lastRec = r;
+      const done = [];
+      let lastFull = null;
+      for (const y of years) {
+        const a = idx[`${y}-08`], b = Math.min(idx[`${y + 1}-07`] ?? Infinity, idx[BOTH]);
+        const td = tr.insertCell();
+        const s = sum(k, "sc", a, b), cg = sum(k, "cgc", a, b);
+        let part = s == null ? null : state.dest === "all" ? s - cg
+          : state.dest === "us" ? sum(k, "sc_us", a, b) - sum(k, "cgc_us", a, b) : other(k, "sc", a, b) - other(k, "cgc", a, b);
+        const g = s > 0 && part != null ? part / s : null;
+        if (g == null) { td.className = "blank"; td.textContent = "–"; continue; }
         heatCell(td, g, 0.5);
         td.textContent = pct0(g);
-        if (y === state.year) td.style.boxShadow = "inset 0 0 0 2px var(--ink)";
+        const full = b === idx[`${y + 1}-07`];
+        if (!full) td.classList.add("partial"); else { done.push(g); lastFull = s; }
+        if (y === curY) td.style.boxShadow = "inset 0 0 0 2px var(--ink)";
         td.tabIndex = 0;
-        hover(td, `${c.label} · ${y} · ${PER[p]}`, [
-          { value: fmtPct(g), label: "gap, % of StatCan", em: true },
-          { value: `${kt(r.statcan)} kt`, label: "StatCan" },
-          { value: `${kt(r.cgc)} kt`, label: "CGC" },
-          { value: `${ktChg(r.statcan - r.cgc)} kt`, label: "StatCan − CGC" },
+        hover(td, `${c.label} · ${cyLab(y)}${full ? "" : `, Aug to ${mlab(M[b])}`}`, [
+          { value: fmtPct(g), label: state.dest === "all" ? "gap, % of StatCan" : `gap ${dl}, % of StatCan total`, em: true },
+          { value: `${kt(s)} kt`, label: "StatCan, all destinations" },
+          { value: `${kt(cg)} kt`, label: "CGC, all destinations" },
+          { value: `${ktChg(part)} kt`, label: `StatCan − CGC, ${dl}` },
         ], pick);
       }
       const st = (t) => { const td = tr.insertCell(); td.className = "stat"; td.textContent = t; };
-      const sorted = [...vals].sort((a, b) => a - b);
-      st(sorted.length ? pct0(sorted.length % 2 ? sorted[sorted.length >> 1] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2) : "–");
-      st(lastRec ? kt(lastRec.statcan) : "–");
+      const srt = [...done].sort((p, q) => p - q);
+      st(srt.length ? pct0(srt.length % 2 ? srt[srt.length >> 1] : (srt[srt.length / 2 - 1] + srt[srt.length / 2]) / 2) : "–");
+      st(lastFull == null ? "–" : kt(lastFull));
     }
     $("hist").replaceChildren(table);
-  }
-
-  // ---------- one crop: StatCan bar against CGC by route ----------
-  function renderBars() {
-    const k = state.crop, p = state.per;
-    const yrs = YEARS.filter((y) => rec(k, y, p));
-    $("bars-h").textContent = `${label[k]}: StatCan against CGC, ${PER[p]}`;
-    $("bars-p").textContent = `Each crop year: StatCan's count (left bar) against CGC's, by route (right bar), thousand tonnes. The figure above each pair is the gap.${sepAug[k] ? " Soybeans and corn run September to August." : ""}`;
-    legend($("leg-bars"), [
-      { label: "StatCan (customs)", color: "--s1", kind: "rect" }, { label: "CGC: west terminals", color: "--s2", kind: "rect" },
-      { label: "CGC: CE grades", color: "--s5", kind: "rect" }, { label: "CGC: direct from elevators", color: "--s4", kind: "rect" },
-    ]);
-    const host = $("ch-bars");
-    host.replaceChildren();
-    const W = host.clientWidth, Hh = host.clientHeight;
-    if (!W || !yrs.length) return;
-    const mg = { l: 56, r: 12, t: 22, b: 26 };
-    const max = Math.max(...yrs.map((y) => Math.max(rec(k, y, p).statcan, rec(k, y, p).cgc)));
-    const step = niceStep(max, 5), top = Math.ceil(max / step) * step || 1;
-    const bw = (W - mg.l - mg.r) / yrs.length;
-    const x = (i) => mg.l + i * bw + bw / 2, yy = (v) => mg.t + (1 - v / top) * (Hh - mg.t - mg.b);
-    const svg = el("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": `${label[k]} exports, StatCan against CGC by crop year, ${PER[p]}` });
-    svg.style.display = "block";
-    host.appendChild(svg);
-    for (let v = 0; v <= top + 1e-9; v += step) {
-      el("line", { x1: mg.l, x2: W - mg.r, y1: yy(v), y2: yy(v), stroke: v === 0 ? css("--axis") : css("--grid") }, svg);
-      svgText(svg, { x: mg.l - 6, y: yy(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted") }, v.toLocaleString() + (v === top ? " kt" : ""));
-    }
-    const half = Math.min(22, bw * 0.34);
-    yrs.forEach((y, i) => {
-      const r = rec(k, y, p), cx = x(i);
-      el("rect", { x: cx - half - 1, y: yy(r.statcan), width: half, height: Math.max(0, yy(0) - yy(r.statcan)), rx: 2, fill: css("--s1") }, svg);
-      let base = 0;
-      for (const [key, color] of [["west", "--s2"], ["east", "--s5"], ["direct", "--s4"]]) {
-        const v = r[key] || 0;
-        if (v <= 0) continue;
-        el("rect", { x: cx + 1, y: yy(base + v), width: half, height: Math.max(0.5, yy(base) - yy(base + v)), fill: css(color) }, svg);
-        base += v;
-      }
-      const g = gap(r);
-      if (bw >= 34) svgText(svg, { x: cx, y: yy(Math.max(r.statcan, r.cgc)) - 6, "text-anchor": "middle", "font-size": 10, fill: css("--ink-2") }, pct0(g));
-      svgText(svg, { x: cx, y: Hh - 8, "text-anchor": "middle", "font-size": 11, fill: y === state.year ? css("--ink") : css("--muted") }, bw < 52 ? "'" + y.slice(2, 4) : y);
-      const hit = el("rect", { x: cx - bw / 2, y: mg.t, width: bw, height: Hh - mg.t - mg.b, fill: "transparent", tabindex: 0, "aria-label": `${y}: StatCan ${kt(r.statcan)} kt, CGC ${kt(r.cgc)} kt, gap ${fmtPct(g)}` }, svg);
-      hover(hit, `${label[k]} · ${y} · ${PER[p]}`, [
-        { value: `${kt(r.statcan)} kt`, label: "StatCan", color: css("--s1"), em: true },
-        { value: `${kt(r.cgc)} kt`, label: "CGC, all routes", em: true },
-        { value: `${kt(r.west)} kt`, label: "west terminals", color: css("--s2") },
-        { value: `${kt(r.east)} kt`, label: "CE grades", color: css("--s5") },
-        { value: `${kt(r.direct)} kt`, label: "direct from elevators", color: css("--s4") },
-        { value: fmtPct(g), label: "gap, % of StatCan" },
-      ]);
-    });
   }
 
   // copy a table as tab-separated text (paste into a spreadsheet)
@@ -664,30 +668,25 @@
   });
 
   // ---------- controls and boot ----------
-  const yearSel = $("year");
-  for (const y of [...YEARS].reverse()) yearSel.add(new Option(y, y));
-  yearSel.value = state.year;
-  // a period StatCan has not published for the chosen year is disabled
-  const syncPer = () => {
-    for (const b of document.querySelectorAll("[data-per]")) b.disabled = !CROPS.some((c) => rec(c.key, state.year, b.dataset.per));
-    if (!CROPS.some((c) => rec(c.key, state.year, state.per))) state.per = ["full", "mar", "dec"].find((p) => CROPS.some((c) => rec(c.key, state.year, p)));
-  };
-  yearSel.addEventListener("change", () => { state.year = yearSel.value; syncPer(); renderFlash(); renderHist(); renderBars(); });
-  for (const b of document.querySelectorAll("[data-per]")) b.addEventListener("click", () => { state.per = b.dataset.per; renderFlash(); renderHist(); renderBars(); });
+  const monthSel = $("month");
+  for (const m of M.filter((m) => m <= BOTH).reverse()) monthSel.add(new Option(mlab(m), m));
+  monthSel.value = state.month;
+  monthSel.addEventListener("change", () => { state.month = monthSel.value; renderFlash(); });
   const cropSel = $("crop");
   for (const c of CROPS) cropSel.add(new Option(c.label, c.key));
   cropSel.value = state.crop;
-  cropSel.addEventListener("change", () => { state.crop = cropSel.value; renderHist(); renderBars(); });
-  syncPer();
+  cropSel.addEventListener("change", () => { state.crop = cropSel.value; renderMonths(); renderHist(); });
+  for (const b of document.querySelectorAll("[data-dest]")) b.addEventListener("click", () => { state.dest = b.dataset.dest; renderMonths(); renderHist(); });
+  $("hs-list").textContent = CROPS.map((c) => `${c.label} ${c.hs.join(", ")}`).join("; ");
 
-  $("asof").textContent = `StatCan exports to the ${LATEST.crop_year} crop year, ${PER[LATEST.period]} · CGC to week ${D.meta.latest_week} of ${D.meta.current_year}, ending ${day(D.meta.week_ending)}`;
+  $("asof").textContent = `StatCan customs exports to ${mlab(D.meta.statcan_last)} · CGC monthly exports to ${mlab(D.meta.cgc_last)} · monthly from ${mlab(M[0])}`;
   $("inputs").textContent = (D.meta.inputs || []).length ? "Inputs: " + D.meta.inputs.join(" · ") : "";
   $("gen").textContent = `Built ${D.meta.generated} by src/exports_data.py.`;
-  const renderAll = () => { renderInsights(); renderFlash(); renderCurrent(); renderHist(); renderBars(); };
+  const renderAll = () => { renderInsights(); renderFlash(); renderMonths(); renderHist(); };
   renderAll();
 
   let rt;
-  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(renderBars, 120); }).observe(document.querySelector(".wrap"));
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(renderMonths, 120); }).observe(document.querySelector(".wrap"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
   new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 })();
