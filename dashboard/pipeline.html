@@ -110,6 +110,7 @@
   .scope { font-size: 12px; color: var(--muted); margin-top: -2px; }
   .findings { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }
   .findings b { color: var(--ink); font-weight: 600; }
+  .lc { text-transform: none; }
   .fc-base { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
   .fc-base th, .fc-base td { padding: 5px 6px; border-bottom: 1px solid var(--grid); text-align: left; }
   .fc-base th { font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
@@ -387,6 +388,29 @@
         <ul class="findings" id="jays-findings"></ul>
       </div>
       <div class="flash-wrap wide"><table class="flash" id="trade-table"></table></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="crush-h" id="crush-section" hidden>
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" id="crush-eyebrow"></div>
+        <h2 id="crush-h">Crush: CGC <span class="lc">vs</span> StatCan</h2>
+        <p class="sub" id="crush-sub"></p>
+      </div>
+      <button type="button" class="btn" data-copy="crush-table">Copy table</button>
+    </div>
+    <div class="two">
+      <div class="panel wide">
+        <div class="panel-head"><h3>Month by month</h3><p id="crush-ch-p"></p></div>
+        <div class="legend" id="leg-crush"></div>
+        <div class="chart" id="ch-crush" style="height:260px"></div>
+      </div>
+      <div class="panel wide">
+        <div class="panel-head"><h3>What the numbers show</h3><p>Computed from the table.</p></div>
+        <ul class="findings" id="crush-findings"></ul>
+      </div>
+      <div class="flash-wrap wide"><table class="flash" id="crush-table"></table></div>
     </div>
   </section>
 
@@ -2233,6 +2257,127 @@
     }
   }
 
+  // ---------- crush: CGC's licensed crushers (weekly, put on months) against StatCan's monthly census ----------
+  function renderCrush() {
+    const C = D.crush_check;
+    $("crush-section").hidden = !C;
+    if (!C) return;
+    const M = C.months, sc = C.sc, cg = C.cgc, n = M.length;
+    const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const mlab = (m) => MON[+m.slice(5) - 1] + " " + m.slice(0, 4);
+    const cyLab = (i) => { const y = +M[i].slice(0, 4); return `${y}-${String((y + 1) % 100).padStart(2, "0")}`; };
+    const gap = (s, c) => s == null || c == null || !s ? null : (s - c) / s;
+    const sum = (arr, a, b) => { if (a < 0) return null; let t = 0; for (let i = a; i <= b; i++) { if (arr[i] == null) return null; t += arr[i]; } return t; };
+    const kt0 = (v) => v == null ? "–" : Math.round(v).toLocaleString();
+    const ktS = (v) => v == null ? "–" : (Math.round(v) < 0 ? "−" : "+") + Math.abs(Math.round(v)).toLocaleString();
+    const pct = (g) => g == null ? "–" : (Math.round(100 * g) < 0 ? "−" : "") + Math.abs(Math.round(100 * g)) + "%";
+    let both = -1;
+    for (let i = n - 1; i >= 0; i--) if (sc[i] != null && cg[i] != null) { both = i; break; }
+    if (both < 0) { $("crush-section").hidden = true; return; }
+    const aug = (i) => i - ((+M[i].slice(5) - 8 + 12) % 12);  // index of August in month i's crop year
+    const cy0 = aug(both);
+    // a period [a, b] against the same months a year earlier
+    const period = (label, a, b, cls) => {
+      const s = sum(sc, a, b), c = sum(cg, a, b), sl = sum(sc, a - 12, b - 12), cl = sum(cg, a - 12, b - 12);
+      return { label, cls, s, c, g: gap(s, c), sy: s != null && sl ? s / sl - 1 : null, cy: c != null && cl ? c / cl - 1 : null };
+    };
+    const months = (a, b) => a === b ? mlab(M[a]) : `${MON[+M[a].slice(5) - 1]}–${mlab(M[b])}`;
+    const latest = period(mlab(M[both]), both, both, "current");
+    const ytd = period(`${cyLab(cy0)}, ${months(cy0, both)}`, cy0, both, "current");
+    const twelve = period(`12 months to ${mlab(M[both])}`, both - 11, both);
+    const years = [];
+    for (let a = aug(n - 1); a >= 0; a -= 12) if (a + 11 <= both) years.push(period(cyLab(a), a, a + 11));
+    const fullGaps = years.map((r) => r.g).filter((g) => g != null);
+    const lo = Math.min(...fullGaps), hi = Math.max(...fullGaps), med = fullGaps.slice().sort((p, q) => p - q)[Math.floor(fullGaps.length / 2)];
+    const first = years.length ? years[years.length - 1].label : null;
+
+    $("crush-eyebrow").textContent = `StatCan ${C.table} · ${mlab(M[0])} to ${mlab(M[both])} · kt a month`;
+    $("crush-sub").textContent = `CGC counts canola crushed by licensed processors in the four western provinces, week by week. StatCan surveys every oilseed crushing plant in Canada each month. CGC's weeks are put on calendar months by day. Gap = (StatCan − CGC) ÷ StatCan.`;
+
+    // chart: the last 36 months with both sources, paired bars, and the 12-month gap on the right axis
+    const last = n - 1, firstI = Math.max(0, both - 35);
+    $("crush-ch-p").textContent = `StatCan (left bar) against CGC (right bar), ${mlab(M[firstI])} to ${mlab(M[last])}. Single months swing with timing; the line is the 12-month gap.`;
+    const SC_TONE = "color-mix(in oklab, var(--process) 40%, var(--surface))";
+    legend($("leg-crush"), [{ label: "StatCan", color: SC_TONE, kind: "rect" }, { label: "CGC", color: "var(--process)", kind: "rect" }, { label: "12-month gap, right axis", color: "var(--ink)" }]);
+    const host = $("ch-crush");
+    host.replaceChildren();
+    const W = host.clientWidth, H = host.clientHeight;
+    if (W) {
+      const mg = { l: 52, r: 44, t: 12, b: 26 };
+      const ix = []; for (let i = firstI; i <= last; i++) ix.push(i);
+      const vals = ix.flatMap((i) => [sc[i], cg[i]]).filter((v) => v != null);
+      const step = niceStep(Math.max(1, ...vals), 5), top = Math.ceil(Math.max(1, ...vals) / step) * step;
+      const bw = (W - mg.l - mg.r) / ix.length;
+      const x = (j) => mg.l + j * bw + bw / 2, yy = (v) => mg.t + (1 - v / top) * (H - mg.t - mg.b);
+      const g12s = ix.map((i) => gap(sum(sc, i - 11, i), sum(cg, i - 11, i)));
+      const gv = g12s.filter((g) => g != null);
+      const gStep = niceStep(Math.max(0.1, ...gv.map(Math.abs)) * (gv.some((g) => g < 0) ? 2 : 1), 4);
+      const gTop = Math.max(gStep, Math.ceil(Math.max(0, ...gv) / gStep) * gStep), gBot = Math.min(0, Math.floor(Math.min(0, ...gv) / gStep) * gStep);
+      const gy = (g) => mg.t + (1 - (g - gBot) / (gTop - gBot)) * (H - mg.t - mg.b);
+      const svg = makeSvg(host, W, H, `Monthly canola crush, StatCan against CGC, ${mlab(M[firstI])} to ${mlab(M[last])}`);
+      for (let v = 0; v <= top + 1e-9; v += step) {
+        el("line", { x1: mg.l, x2: W - mg.r, y1: yy(v), y2: yy(v), stroke: v === 0 ? css("--axis") : css("--grid") }, svg);
+        svgText(svg, { x: mg.l - 8, y: yy(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted") }, v.toLocaleString() + (v + step > top + 1e-9 ? " kt" : ""));
+      }
+      for (let g = gBot; g <= gTop + 1e-9; g += gStep) svgText(svg, { x: W - mg.r + 6, y: gy(g) + 4, "font-size": 11, fill: css("--muted") }, pct(g));
+      const half = Math.max(1, Math.min(9, bw * 0.38)), pts = [];
+      ix.forEach((i, j) => {
+        const cx = x(j), s = sc[i], c = cg[i];
+        for (const [v, col, off] of [[s, SC_TONE, -half - 0.5], [c, "var(--process)", 0.5]]) {
+          if (v == null) continue;
+          const r = el("rect", { x: cx + off, y: yy(v), width: half, height: Math.max(0.5, yy(0) - yy(v)) }, svg);
+          r.style.fill = col;
+        }
+        if (g12s[j] != null) pts.push([cx, gy(g12s[j])]);
+        if (M[i].endsWith("-01")) svgText(svg, { x: cx, y: H - 8, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, M[i].slice(0, 4));
+        const rows = [
+          { value: s == null ? "not yet" : kt0(s) + " kt", label: "StatCan", color: SC_TONE, kind: "rect" },
+          { value: c == null ? "not yet" : kt0(c) + " kt", label: "CGC", color: "var(--process)", kind: "rect" },
+          { value: s == null || c == null ? "–" : ktS(s - c) + " kt", label: "StatCan − CGC" },
+          { value: pct(gap(s, c)), label: "gap, this month" },
+          { value: pct(g12s[j]), label: "gap, 12 months to this month" },
+        ];
+        const hit = el("rect", { x: cx - bw / 2, y: mg.t, width: bw, height: H - mg.t - mg.b, fill: "transparent", tabindex: 0, "aria-label": `${mlab(M[i])}: StatCan ${kt0(s)} kt, CGC ${kt0(c)} kt` }, svg);
+        hit.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, mlab(M[i]), rows));
+        hit.addEventListener("pointerleave", hideTip);
+        hit.addEventListener("focus", () => { const b = hit.getBoundingClientRect(); showTip(b.right, b.top + 20, mlab(M[i]), rows); });
+        hit.addEventListener("blur", hideTip);
+      });
+      if (pts.length > 1) el("polyline", { points: pts.map((p) => p.join(",")).join(" "), fill: "none", stroke: css("--ink"), "stroke-width": 1.5, "pointer-events": "none" }, svg);
+      for (const [px, py] of pts) el("circle", { cx: px, cy: py, r: 2, fill: css("--ink"), "pointer-events": "none" }, svg);
+    }
+
+    // table: latest month, crop year to date, 12 months, then every full crop year
+    const row = (r) => ({ label: r.label, cls: r.cls, cells: [kt0(r.s), kt0(r.c), ktS(r.s == null || r.c == null ? null : r.s - r.c), pct(r.g), fmtPct(r.sy), fmtPct(r.cy)] });
+    buildTable($("crush-table"), ["kt", "StatCan", "CGC", "StatCan − CGC", "Gap", "StatCan y/y", "CGC y/y"],
+      [[null, [row(latest), cy0 < both ? row(ytd) : null, row(twelve)]], ["Crop years", years.map(row)]], [5]);
+
+    // findings, all computed from the series above
+    const ul = $("crush-findings");
+    ul.replaceChildren();
+    const li = (lead, text) => { const l = document.createElement("li"); const b = document.createElement("b"); b.textContent = lead + " "; l.append(b, text); ul.appendChild(l); };
+    const cur = cy0 < both ? ytd : latest;
+    if (fullGaps.length) {
+      const where = cur.g > hi ? `wider than any full crop year since ${first}` : cur.g < lo ? `narrower than any full crop year since ${first}` : `inside the range of full crop years`;
+      li("The gap.", `${cur.label}: StatCan ${kt0(cur.s)} kt, CGC ${kt0(cur.c)} kt, a gap of ${pct(cur.g)}, ${where} (${pct(lo)} to ${pct(hi)} since ${first}, median ${pct(med)}).`);
+    }
+    if (cur.sy != null && cur.cy != null) {
+      const pts2 = Math.round(100 * (cur.sy - cur.cy));
+      li("Growth.", `On the same months a year earlier, StatCan's crush is ${fmtPct(cur.sy)} and CGC's ${fmtPct(cur.cy)}. ` +
+        (pts2 === 0 ? "The two show the same growth." : `CGC's weekly numbers show ${Math.abs(pts2)} points ${pts2 > 0 ? "less" : "more"} growth than StatCan's count of all crushers.`));
+    }
+    li(`${mlab(M[both])}.`, `StatCan ${kt0(sc[both])} kt, CGC ${kt0(cg[both])} kt, gap ${pct(gap(sc[both], cg[both]))}; ${pct(twelve.g)} over the 12 months to ${mlab(M[both])}.`);
+    const ahead = [];
+    for (let i = both + 1; i < n; i++) if (cg[i] != null) ahead.push(`${mlab(M[i])}: ${kt0(cg[i])} kt (${fmtPct(cg[i - 12] ? cg[i] / cg[i - 12] - 1 : null)} y/y)`);
+    const P = C.cgc_partial;
+    if (P) {
+      const i = M.indexOf(P.month), ly = i >= 12 ? cg[i - 12] : (() => { const k = M.indexOf(`${+P.month.slice(0, 4) - 1}${P.month.slice(4)}`); return k >= 0 ? cg[k] : null; })();
+      const perDay = ly ? (P.kt / P.days) / (ly / P.of) - 1 : null;
+      ahead.push(`${MON[+P.month.slice(5) - 1]} 1–${P.days}: ${kt0(P.kt)} kt (${P.days} of ${P.of} days${perDay == null ? "" : `, ${fmtPct(perDay)} a day on ${mlab(`${+P.month.slice(0, 4) - 1}${P.month.slice(4)}`)}`})`);
+    }
+    if (ahead.length) li("Not yet in StatCan.", `CGC has ${ahead.join("; ")}.`);
+  }
+
   let FORECAST = null;
   if (META.forecast) fetch("forecast.json").then((r) => r.ok ? r.json() : null).then((F) => { if (F) { FORECAST = F; renderForecast(F); } }).catch(() => {});
 
@@ -2277,6 +2422,7 @@
       others.forEach(([t, u], i) => src.append(link(t, u), i < others.length - 1 ? ", " : "."));
     }
     for (const n of META.notes || []) li(n);
+    if (D.crush_check) li("Crush against StatCan: ", link("StatCan 32-10-0352, Crushing statistics of major oilseeds", "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210035201"), ", a monthly census of every plant in Canada that crushes oilseeds for oil and meal. CGC's weekly crush covers licensed processors in the four western provinces, so StatCan runs above it; the level of the gap is that difference in coverage, and changes in the gap are the signal. Each CGC week is spread evenly over its days and summed by calendar month; a month is shown once CGC's reports cover its last day.");
     if (hasEastern()) li(`Western Canadian ${NAME.toLowerCase()} only: exports, terminal receipts and terminal stocks leave out grain graded Canada Eastern (CE grades, grown in Ontario and Quebec and handled at eastern terminals). To match CGC: its Terminal Exports total is the flash's From port terminals plus Eastern Canadian; Direct from primary elevators comes from CGC's Primary Shipment Distribution table (export destinations and containers).`);
     li("Definitions and formulas for every number on this page (deliveries, weekly values, share delivered, projection, net build, weeks of cover, port terminals, grades, stocks, Things to watch): ", link("Methods", "../methods/"), ".");
     const gen = document.createElement("li");
@@ -2293,10 +2439,11 @@
   renderElev();
   renderPorts();
   renderTrade();
+  renderCrush();
   renderWatch();
   renderHistory();
 
-  const rerender = () => { renderYear(); renderFarm(); renderProvWeek(); renderElev(); renderPorts(); renderTrade(); renderHistory(); if (FORECAST) renderForecast(FORECAST); };
+  const rerender = () => { renderYear(); renderFarm(); renderProvWeek(); renderElev(); renderPorts(); renderTrade(); renderCrush(); renderHistory(); if (FORECAST) renderForecast(FORECAST); };
   let rt;
   new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(rerender, 120); }).observe(document.querySelector(".wrap"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender);

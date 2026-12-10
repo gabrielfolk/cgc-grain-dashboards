@@ -33,6 +33,9 @@ week-end levels.
                     Kept out of every other terminal series so they cover Western Canadian
                     grain only; shown under the all-Canada total so it reconciles with CGC's.
     stocks_<site>   commercial stocks at country elevators, processors and port terminals
+
+Canola also gets a monthly crush check against StatCan (crush_check): CGC's weekly crush put on calendar
+months, against StatCan 32-10-0352, a monthly census of every oilseed crushing plant in Canada.
 """
 
 from __future__ import annotations
@@ -109,6 +112,7 @@ GRAINS = {
         "lede": "Western Canadian canola supply and disappearance from CGC weekly data: producer deliveries, crush, exports by port, terminal receipts and commercial stocks, with a backtested crush and export forecast.",
         "process": {"label": "Crush", "verb": "Crushed", "site": "Crushers"},
         "feed": False, "hero": "process", "forecast": True,  # dashboard/canola/forecast.json, from src/canola_forecast.py
+        "statcan_crush": "Canola (rapeseed)",  # monthly crush against StatCan 32-10-0352 (see crush_check)
         "notes": ["Crush is canola processed by licensed crushers (CGC “Milled/Mfg Grain”)."],
     },
     "wheat": {
@@ -457,6 +461,55 @@ from commercial_stocks where grain = '{grain}'
 """
 
 
+def crush_check(con, grain: str, statcan_commodity: str | None) -> dict | None:
+    """Monthly crush, kt: CGC's licensed processors (western provinces) against StatCan 32-10-0352 "Seed crushed"
+    (a census of every oilseed crushing plant in Canada).
+
+    CGC's crush is weekly, so each reported week's crush (the change in CGC's crop-year total, revisions included)
+    is spread evenly over the days since the previous report: from Aug 1 for the first week of a crop year, so a
+    skipped holiday week is covered too. Crop years run Aug 1 to Jul 31 and the last week ends Jul 31, so crop years
+    add up exactly; only weeks that straddle a month end are split by days. CGC months are given only once a
+    report covers the month's last day; the month in progress is returned separately as `cgc_partial`."""
+    if not statcan_commodity:
+        return None
+    w = con.execute(f"""
+        select crop_year, grain_week, week_ending, sum(ktonnes) as cum from gsw
+        where grain = '{grain}' and worksheet = 'Process' and metric = 'Milled/Mfg Grain' and period = 'Crop Year'
+        group by all order by week_ending""").df()
+    days = []
+    for _, g in w.groupby("crop_year"):
+        start = pd.Timestamp(int(g["crop_year"].iloc[0][:4]), 8, 1)
+        prev_cum = 0.0
+        for _, r in g.iterrows():
+            span = pd.date_range(start, r["week_ending"])
+            days.append(pd.Series((r["cum"] - prev_cum) / len(span), index=span))
+            start, prev_cum = r["week_ending"] + pd.Timedelta(days=1), r["cum"]
+    daily = pd.concat(days)
+    covered = daily.index.max()
+    cgc = daily.groupby(daily.index.to_period("M")).sum()
+
+    sc = external.statcan("32100352")
+    sc = sc[(sc["Process"] == "Seed crushed") & (sc["Commodity"] == statcan_commodity) & (sc["GEO"] == "Canada")]
+    sc = pd.Series(sc["VALUE"].to_numpy() / 1000, index=pd.PeriodIndex(sc["REF_DATE"], freq="M")).dropna()
+
+    first = cgc.index.min()
+    last_cgc = cgc.index.max() if covered == cgc.index.max().end_time.normalize() else cgc.index.max() - 1
+    months = pd.period_range(first, max(last_cgc, sc.index.max()), freq="M")
+    val = lambda s, m, last: round(float(s[m]), 1) if m <= last and m in s.index else None
+    out = {
+        "table": "32-10-0352",
+        "months": [str(m) for m in months],
+        "sc": [val(sc, m, sc.index.max()) for m in months],
+        "cgc": [val(cgc, m, last_cgc) for m in months],
+        "cgc_partial": None,
+    }
+    if last_cgc < cgc.index.max():
+        m = cgc.index.max()
+        out["cgc_partial"] = {"month": str(m), "kt": round(float(cgc[m]), 1), "through": covered.date().isoformat(),
+                              "days": covered.day, "of": m.days_in_month}
+    return out
+
+
 def to_series(rows, cumulative: bool, add: bool = False) -> dict:
     """{name: {crop_year: [52 values]}} from (name, crop_year, week, kt) rows; `add` sums rows that share a slot."""
     out: dict = {}
@@ -507,7 +560,8 @@ def build(con, slug: str, tbay_close: int | None = None) -> None:
             "unit": "kt" if slug in SPECIAL_CROPS else "Mt",
             "inputs": [inputs.cgc(latest_week, week_ending.date().isoformat()), inputs.production()]
                       + ([inputs.canola_estimate(int(years[-1][:4]))] if cfg.get("forecast") else [])
-                      + (inputs.trade(cfg["trade"]) if cfg.get("trade") else []),
+                      + (inputs.trade(cfg["trade"]) if cfg.get("trade") else [])
+                      + ([inputs.statcan("StatCan oilseed crushing", "32100352")] if cfg.get("statcan_crush") else []),
         },
         "years": years,
         "flows": flows,
@@ -517,6 +571,7 @@ def build(con, slug: str, tbay_close: int | None = None) -> None:
         "production": western_production([cfg["grain"]], int(years[0][:4])).get(cfg["grain"], {}),
         "grades": export_grades(con, cfg["grain"], years),
         "trade": trade_data(cfg),
+        "crush_check": crush_check(con, cfg["grain"], cfg.get("statcan_crush")),
     }
     out = ROOT / "dashboard" / slug
     out.mkdir(parents=True, exist_ok=True)
