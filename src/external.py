@@ -213,7 +213,7 @@ def production_known(harvest_year: int, as_of: pd.Timestamp) -> tuple[float, str
     """
     d = load()
     if as_of >= pd.Timestamp(harvest_year, *DECEMBER_RELEASE) and harvest_year in d["crop"].index:
-        return float(d["crop"].loc[harvest_year, "production_t"]), "november survey"
+        return float(d["crop"].loc[harvest_year, "production_t"]), "November survey"
     v = d["vintages"]
     v = v[(v["harvest_year"] == harvest_year) & (v["released"] <= as_of)]
     if len(v):
@@ -222,6 +222,23 @@ def production_known(harvest_year: int, as_of: pd.Timestamp) -> tuple[float, str
     crop = d["crop"]
     prior_yield = crop.loc[harvest_year - 5:harvest_year - 1, "yield_kg_ha"].mean()
     return float(crop.loc[harvest_year, "seeded_ha"] * prior_yield / 1000), "area x trend yield"
+
+
+def estimate_released(harvest_year: int, release: str) -> str | None:
+    """Release date (YYYY-MM-DD) of a named canola estimate, e.g. "August model-based" or "November survey":
+    the in-season vintages file, else the production estimates archive (which src/production_data.py adds each
+    new release to, so the weekly refresh runs it first). None for "area x trend yield" or an unknown release."""
+    v = load()["vintages"]
+    v = v[(v["harvest_year"] == harvest_year) & (v["release"] == release)]
+    if len(v):
+        return v["released"].max().date().isoformat()
+    path = ROOT / "reference" / "statcan_production_estimates.csv"
+    if not path.exists():
+        return None
+    a = pd.read_csv(path)
+    a = a[(a["harvest_year"] == harvest_year) & (a["release"] == release) & (a["geo"] == "Canada")
+          & (a["crop"] == "Canola (rapeseed)")]
+    return str(a["released"].max()) if len(a) else None
 
 
 def prices_as_of(as_of: pd.Timestamp) -> dict:

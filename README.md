@@ -134,9 +134,11 @@ Before pushing, preview the site and check it (see [Checking a build](#checking-
   current harvest whenever StatCan has updated it and the numbers changed, and the weekly refresh commits
   `reference/statcan_production_estimates.csv`. If StatCan's full-table zip is older than the release (it lags by
   some hours), `external.py` fills in the latest periods from the per-series API and says so in the refresh summary.
-- **StatCan in-season canola estimates** (late August, mid-September, early December): also add a row to
+- **StatCan in-season canola estimates** (late August, mid-September): also add a row to
   `reference/statcan_canola_vintages.csv` (harvest year, release date, Mt, survey, link to The Daily). The canola
-  forecast's backtest uses these as they were published.
+  forecast's backtest uses these as they were published. The refresh summary says when one is due. The early-December
+  November survey needs no row: from then on the forecast reads the table, and its release date comes from
+  `reference/statcan_production_estimates.csv`.
 - **Each January,** when Saskatchewan Agriculture publishes the new Crop Planning Guide: add its format id to
   `FORMAT_IDS` in `src/crop_guide.py` (Publications Centre archive, product 122661), then run
   `.venv/bin/python src/crop_guide.py`, `src/margins_data.py` and `src/build_site.py`. The parser checks every budget

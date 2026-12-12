@@ -3,8 +3,8 @@
 Steps, in order (any failure stops the refresh, and nothing is published):
     external.py --refresh    StatCan tables, AAFC and USDA files, CBOT and USD/CAD (Yahoo)
     ingest.py                CGC Grain Statistics Weekly, with its checks on the current crop year
-    dashboard_data.py, grain_data.py, canola_forecast.py, feed_data.py, margins_data.py, production_data.py, exports_data.py,
-    methods_data.py         (production_data.py also records each new StatCan production release)
+    production_data.py, dashboard_data.py, grain_data.py, canola_forecast.py, feed_data.py, margins_data.py, exports_data.py,
+    methods_data.py         (production_data.py first: it records each new StatCan production release)
     build_site.py            docs/
     check_site.py            headless Chrome render check of every page in docs/
 
@@ -39,7 +39,8 @@ ROOT = Path(__file__).resolve().parent.parent
 EXTERNAL = ROOT / "data" / "raw" / "external"
 SUMMARY = ROOT / "data" / "refresh_summary.md"
 PUBLISHED = ROOT / "data" / "published_sources.json"  # source hashes as of the last successful build
-BUILD = ["dashboard_data.py", "grain_data.py", "canola_forecast.py", "feed_data.py", "margins_data.py", "production_data.py", "exports_data.py", "methods_data.py", "build_site.py"]
+# production_data.py first: it archives a new StatCan production release, which the canola page and forecast name
+BUILD = ["production_data.py", "dashboard_data.py", "grain_data.py", "canola_forecast.py", "feed_data.py", "margins_data.py", "exports_data.py", "methods_data.py", "build_site.py"]
 
 # Human names for the cached source files, for the summary.
 SOURCE_NAMES = {
@@ -136,9 +137,11 @@ def main() -> int:
         return 0
 
     try:
+        recorded = []  # production_data.py: "Recorded the <release> estimates (<date>) for the <year> harvest"
         for script in BUILD:
             out = run(script)
             warnings += [line for line in out.splitlines() if line.startswith("WARNING")]
+            recorded += [line for line in out.splitlines() if line.startswith("Recorded the ")]
         run("check_site.py")
     except RuntimeError as e:
         SUMMARY.write_text(f"Refresh failed while building CGC week {week}\n\n```\n{e}\n```\n")
@@ -152,9 +155,10 @@ def main() -> int:
     lines.append(f"- CGC: {year} week {week}, ending {ending}"
                  + ("" if new_week else " (no new week)"))
     lines.append("- Sources changed: " + (", ".join(changed) if changed else "none"))
-    if any(k.isdigit() for k in changed_keys):
-        lines.append("- A StatCan table changed. If it is a canola production estimate, add it to "
-                     "reference/statcan_canola_vintages.csv (see README, Other updates).")
+    lines += [f"- New StatCan production estimate: {r.removeprefix('Recorded the ')}" for r in recorded]
+    if any("November survey" not in r for r in recorded):
+        # in-season estimates feed the canola forecast's backtest; the November survey is read from the table
+        lines.append("- Add the new canola estimate to reference/statcan_canola_vintages.csv (see README, Other updates).")
     lines += [f"- {w}" for w in warnings]
     lines.append("- Render check: all pages passed")
     SUMMARY.write_text("\n".join(lines) + "\n")

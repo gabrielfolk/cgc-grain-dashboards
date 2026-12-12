@@ -353,10 +353,8 @@ def main() -> None:
               "test_years": [y for y in panel["years"] if y in panel["final"]["crush"]][-TEST_YEARS:],
               "weekly": {}, "full_year": {}}
     prod, source = external.production_known(int(cur[:4]), panel["date"][cur][t_now - 1])
-    vint = external.load()["vintages"]
-    rel = vint[(vint["harvest_year"] == int(cur[:4])) & (vint["release"] == source)]
     report["supply"] = {"production_t": prod, "source": source,
-                        "released": rel["released"].max().date().isoformat() if len(rel) else None,
+                        "released": external.estimate_released(int(cur[:4]), source),
                         "last_year_t": float(external.load()["crop"].loc[int(cur[:4]) - 1, "production_t"])}
 
     wk_methods = ["last_year", "recent_4wk", "seasonal_4wk", *[f"ridge[{n}]" for n in FEATURE_SETS]]

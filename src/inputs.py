@@ -64,10 +64,9 @@ def production(label: str = "StatCan production") -> str:
 def canola_estimate(harvest_year: int) -> str:
     """The canola production estimate the forecast uses today, by name and release date."""
     t, name = external.production_known(harvest_year, pd.Timestamp(dt.date.today()))
-    v = external.load()["vintages"]
-    v = v[(v["harvest_year"] == harvest_year) & (v["release"] == name)]
-    when = f", released {day(v['released'].max())}" if len(v) else ""
-    return f"Forecast supply: StatCan {name} canola estimate, {t / 1e6:.2f} Mt{when}"
+    released = external.estimate_released(harvest_year, name)
+    label = f"StatCan {name} canola estimate" if released else f"canola estimate, {name}"
+    return f"Forecast supply: {label}, {t / 1e6:.2f} Mt" + (f", released {day(released)}" if released else "")
 
 
 def aafc_slaughter() -> str:
