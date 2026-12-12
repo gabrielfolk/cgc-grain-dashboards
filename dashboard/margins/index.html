@@ -171,6 +171,8 @@
   .flash td.neg { color: var(--ink-2); }
   .flash .sep { border-left: 1px solid var(--grid); }
   .flash-note { font-size: 12px; color: var(--muted); max-width: 120ch; }
+  .calc-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .calc-head h3 { font-size: 15px; color: var(--ink); }
 
   /* insight cards */
   .insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
@@ -265,6 +267,12 @@
     </div>
     <div class="flash-wrap"><table class="flash" id="mrg-table"></table></div>
     <p class="flash-note" id="mrg-note"></p>
+    <div class="calc-head">
+      <div class="panel-head"><h3 id="calc-h">How the margin is calculated</h3><p id="calc-p"></p></div>
+      <button type="button" class="btn" data-copy="calc-table">Copy table</button>
+    </div>
+    <div class="flash-wrap"><table class="flash" id="calc-table"></table></div>
+    <p class="flash-note" id="calc-note"></p>
     <div class="two">
       <div class="panel">
         <div class="panel-head"><h3 id="path-h">Seeding to harvest</h3><p id="path-p"></p></div>
@@ -574,6 +582,84 @@
     $("mrg-note").textContent = `Revenue = ${monthName(m)} Saskatchewan farm price × trend yield (average Saskatchewan yield of the five previous harvests). Costs: that year's Crop Planning Guide budget (${MG.meta.zone} zone). Break-even = variable costs ÷ trend yield. y/y and vs 5-yr compare the same month, each year with its own costs. ${ctx} Click a column to sort, or a crop to open its page.`;
   }
 
+  // the arithmetic behind each crop's margin, for the chosen harvest and price month
+  function renderCalcTable() {
+    const { year: y, month: m } = mState;
+    const T_PER_LB = 1 / 2204.62;
+    const yrs = [1, 2, 3, 4, 5].map((i) => yrShift(y, -i)).reverse();
+    // per acre in the crop's trade unit: bushels, or pounds for lentils (no bushel weight)
+    const perAc = (c, tAc) => c.lb_bu ? tAc / (c.lb_bu * T_PER_LB) : tAc / T_PER_LB;
+    const unit = (c) => c.lb_bu ? "bu" : "lb";
+    const yTxt = (c, tAc) => tAc == null ? "–" : c.lb_bu ? perAc(c, tAc).toFixed(1) : Math.round(perAc(c, tAc)).toLocaleString();
+    const perUnitPrice = (c, pT) => c.lb_bu ? (pT * c.lb_bu * T_PER_LB).toFixed(2) : (pT * T_PER_LB).toFixed(3);
+    const d2 = (v) => v == null || !isFinite(v) ? "–" : (v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+    const usd = (v) => v == null || !isFinite(v) ? "–" : (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(2);
+    const rows = MG.crops.map((c) => {
+      const r = mRec(c.key, y), p = mPt(c.key, y, m);
+      return r && p ? { c, r, p } : null;
+    }).filter(Boolean);
+    $("calc-p").textContent = `${mLabel(m, y)} prices, ${y} budgets. Margin = price × trend yield − costs. Every figure per acre unless marked.`;
+    const cols = [
+      ["Trend yield", "Per acre"], ["Trend yield", "t/ac"], ["Trend yield", `${yrs[0]}–${yrs[4]}`],
+      ["Price", "$/t"], ["Price", "$/bu, $/lb"],
+      ["$/ac", "Revenue"], ["$/ac", "Var. costs"], ["$/ac", "Var. margin"], ["$/ac", "Total costs"], ["$/ac", "Total margin"],
+      ["Break-even, $/t", "Variable"], ["Break-even, $/t", "Total"],
+      ["Guide budget", "Yield"], ["Guide budget", "Price"],
+    ];
+    const t = $("calc-table");
+    t.replaceChildren();
+    const thead = t.createTHead(), gr = thead.insertRow();
+    gr.className = "grp";
+    gr.appendChild(document.createElement("th"));
+    const groups = [];
+    for (const [g] of cols) { if (!groups.length || groups[groups.length - 1][0] !== g) groups.push([g, 0]); groups[groups.length - 1][1]++; }
+    for (const [name, span] of groups) { const th = document.createElement("th"); th.colSpan = span; th.textContent = name; th.className = "sep"; gr.appendChild(th); }
+    const hr = thead.insertRow();
+    const h0 = document.createElement("th"); h0.textContent = "Crop"; h0.scope = "col"; hr.appendChild(h0);
+    cols.forEach(([g, label], i) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = label; if (i === 0 || cols[i - 1][0] !== g) th.className = "sep"; hr.appendChild(th); });
+    const body = t.createTBody();
+    if (!rows.length) {
+      const td = body.insertRow().insertCell();
+      td.colSpan = cols.length + 1;
+      td.style.cssText = "text-align:left;white-space:normal;color:var(--muted)";
+      td.textContent = `No ${mLabel(m, y)} farm prices yet; the latest is ${latestLbl.mon} ${latestLbl.year}.`;
+    }
+    for (const { c, r, p } of rows) {
+      const five = yrs.map((yr) => r.yields?.[yr]);
+      const lb = r.guide_yield_unit === "lb/ac";
+      const gy = r.guide_yield == null ? "–" : `${lb ? Math.round(r.guide_yield).toLocaleString() : r.guide_yield.toFixed(1)} ${lb ? "lb" : "bu"}`;
+      const cells = [
+        `${yTxt(c, r.yield_t_ac)} ${unit(c)}`, r.yield_t_ac.toFixed(3), five.map((v) => yTxt(c, v)).join(" · "),
+        d2(p.price), `${perUnitPrice(c, p.price)}/${unit(c)}`,
+        money(p.revenue), money(r.var_cost), money(p.rovc), money(r.total_cost), money(p.rotc),
+        money(r.be_var), money(r.be_total),
+        gy, r.guide_price == null ? "–" : `${perUnitPrice(c, r.guide_price)}/${unit(c)}`,
+      ];
+      const tr = body.insertRow();
+      tr.tabIndex = 0;
+      tr.addEventListener("click", () => openCrop(c.grain));
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") openCrop(c.grain); });
+      tr.insertCell().textContent = c.label;
+      cells.forEach((v, i) => {
+        const td = tr.insertCell();
+        td.textContent = v;
+        if (v.startsWith("−")) td.className = "neg";
+        if (i === 0 || cols[i - 1][0] !== cols[i][0]) td.classList.add("sep");
+      });
+    }
+    // a worked example, from the first crop with a price
+    const ex = rows[0];
+    $("calc-note").textContent = ex
+      ? `Example, ${ex.c.label.toLowerCase()}: trend yield = average Saskatchewan yield of ${yrs[0]}–${yrs[4]} = ${ex.r.yield_t_ac.toFixed(3)} t/ac (${yTxt(ex.c, ex.r.yield_t_ac)} ${unit(ex.c)}/ac). ` +
+        `Revenue = ${usd(ex.p.price)}/t × ${ex.r.yield_t_ac.toFixed(3)} t/ac = ${usd(ex.p.revenue)}/ac. ` +
+        `Margin over variable costs = ${usd(ex.p.revenue)} − ${usd(ex.r.var_cost)} = ${usd(ex.p.rovc)}/ac; over total costs = ${usd(ex.p.revenue)} − ${usd(ex.r.total_cost)} = ${usd(ex.p.rotc)}/ac. ` +
+        `Break-even = costs ÷ trend yield: ${usd(ex.r.var_cost)} ÷ ${ex.r.yield_t_ac.toFixed(3)} = ${usd(ex.r.be_var)}/t over variable costs. ` +
+        `Variable costs are the guide's seed, fertilizer, chemicals, fuel, repairs, custom work, crop insurance and operating interest; total costs add its fixed costs. ` +
+        `Yields are StatCan's Saskatchewan averages (32-10-0359); prices are StatCan's Saskatchewan farm prices (32-10-0077), the same month in every year. ` +
+        `The guide's own yield and price are for reference only and are not used: since 2020 its yields are 80th-percentile targets, above the provincial average.`
+      : "";
+  }
+
   // April margin vs the later month, per crop, for the chosen harvest
   function renderMarginPath() {
     const y = mState.year;
@@ -778,6 +864,7 @@
     if (latestBtn.hidden && mState.month === "latest") mState.month = "apr";
     for (const b of document.querySelectorAll("[data-month]")) b.setAttribute("aria-pressed", b.dataset.month === mState.month);
     renderMarginTable();
+    renderCalcTable();
     renderMarginPath();
     renderAcres();
     renderMarginHeat();

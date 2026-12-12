@@ -106,6 +106,8 @@ def build(now_harvest: int | None = None) -> dict:
             basis[(key, year)] = (ty, g["var_cost"], g["total_cost"])
             rec = {
                 "yield_t_ac": round(float(ty), 4),
+                "yields": {str(int(y)): round(float(v), 4) for y, v in prior.items()},  # the five harvests averaged
+                "guide_yield": r2(g["yield"]), "guide_yield_unit": g["yield_unit"],
                 "var_cost": r2(g["var_cost"]), "total_cost": r2(g["total_cost"]),
                 "be_var": r2(g["var_cost"] / ty), "be_total": r2(g["total_cost"] / ty),
                 "guide_price": r2(_guide_price_per_t(g["price"], lb_bu)),
@@ -147,7 +149,7 @@ def build(now_harvest: int | None = None) -> dict:
             "latest_price_month": latest_month.strftime("%Y-%m"),
             "latest_year": str(latest_month.year),
         },
-        "crops": [{"key": k, "label": c[0], "grain": c[4]} for k, c in CROPS.items()],
+        "crops": [{"key": k, "label": c[0], "grain": c[4], "lb_bu": c[5]} for k, c in CROPS.items()],
         "years": [str(y) for y in years],
         "rows": rows,
         "now": now,
