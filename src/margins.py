@@ -22,7 +22,9 @@ Sources:
 Monthly margins ("monthly"): every month's farm price against the most recent guide, the one
 for that calendar year if it is out, otherwise the latest earlier one, with that budget's yield
 (costs and yield always belong to the same harvest). A new guide takes over from January of its
-year; until it is added the previous budget stays.
+year; until it is added the previous budget stays. Yield is what was known that month: the trend
+yield until StatCan's first estimate of the harvest (late August every year since 2015, so from
+September), then StatCan's latest yield.
 
 Years start in 2017: that guide moved to a higher-input system, so earlier budgets are not
 comparable. Soybeans are left out (StatCan's Saskatchewan soybean price has too many gaps).
@@ -47,6 +49,7 @@ ZONE = "Dark Brown"
 ACRES_PER_HA = 2.471054
 LB_PER_T = 2204.62
 MONTHS = {"apr": 4, "aug": 8}
+FIRST_ESTIMATE_MONTH = 9   # first month priced on StatCan's yield (its first estimate comes out in late August)
 
 # key: (label, guide crop, StatCan price series, StatCan yield/area crop, CGC grain, lb per bushel)
 CROPS = {
@@ -102,6 +105,7 @@ def build(now_harvest: int | None = None) -> dict:
     r2 = lambda v: None if v is None or not np.isfinite(v) else round(float(v), 2)
     rows: dict = {}
     basis: dict = {}   # (crop, year) -> (yield used t/ac, variable cost, total cost), unrounded
+    known: dict = {}   # (crop, year) -> (trend yield, StatCan yield or NaN), t/ac
     for key, (label, gcrop, *_rest, lb_bu) in CROPS.items():
         for year in years:
             if (gcrop, year) not in guide.index:
@@ -114,6 +118,7 @@ def build(now_harvest: int | None = None) -> dict:
             if not np.isfinite(ty):
                 continue
             basis[(key, year)] = (ty, g["var_cost"], g["total_cost"])
+            known[(key, year)] = (trend, actual)
             rec = {
                 "yield_t_ac": round(float(ty), 4),
                 "yield_source": "statcan" if np.isfinite(actual) else "trend",
@@ -159,9 +164,13 @@ def build(now_harvest: int | None = None) -> dict:
             gy = max((y for y in budget_years if y <= when.year and (key, y) in basis), default=None)
             if gy is None:
                 continue
-            ty, var, _tot = basis[(key, gy)]
-            pts.append([when.strftime("%Y-%m"), r2(price), r2(price * ty - var), gy])
-        monthly[key] = pts   # [month, price $/t, margin over variable costs $/ac, budget year]
+            _ty, var, _tot = basis[(key, gy)]
+            trend, actual = known[(key, gy)]
+            # StatCan's first yield estimate is out by the end of August of the harvest year
+            use_actual = np.isfinite(actual) and when >= pd.Timestamp(gy, FIRST_ESTIMATE_MONTH, 1)
+            ty = actual if use_actual or not np.isfinite(trend) else trend
+            pts.append([when.strftime("%Y-%m"), r2(price), r2(price * ty - var), gy, "statcan" if ty is actual else "trend"])
+        monthly[key] = pts   # [month, price $/t, margin over variable costs $/ac, budget year, yield source]
 
     now = {}
     if now_harvest:
