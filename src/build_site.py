@@ -77,8 +77,8 @@ HEAD = """<!doctype html>
      questions and stay in sentence case; generated card headlines are sentences too */
   h1, .panel-head h3, .notes > h3 { text-transform: capitalize; }
 
-  /* sections spaced apart, each opened by a thin rule (hidden sections take no space) */
-  .wrap > section, .wrap > footer { padding-top: 72px; border-top: 1px solid var(--border); }
+  /* sections spaced well apart (hidden sections take no space) */
+  .wrap > section, .wrap > footer { padding-top: 72px; }
   .wrap > section { margin-top: 24px; }
   .wrap > section > .section-head:first-child { margin-top: 0; }
   @media (max-width: 640px) { .wrap > section, .wrap > footer { padding-top: 48px; } .wrap > section { margin-top: 8px; } }
