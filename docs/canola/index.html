@@ -412,7 +412,7 @@
         <p class="sub">Grain coming into licensed country elevators from farms against grain going out by rail and truck. When shipments lag deliveries, elevators fill up, which usually means rail or port congestion and weaker basis.</p>
       </div>
     </div>
-    <div class="summary" id="elev-tiles" style="--rest:2"></div>
+    <div class="summary" id="elev-tiles" style="--rest:1"></div>
     <div class="two">
       <div class="panel">
         <div class="panel-head"><h3>Net build in country elevators</h3><p>Deliveries into country elevators minus shipments out, <span data-u="tot"></span> since Aug 1. Rising = elevators filling.</p></div>
@@ -1647,11 +1647,7 @@
   function renderElev() {
     $("elev-eyebrow").textContent = `${NAME} · ${short(cur)} · week ${W_NOW}`;
     const { tile, big, note } = tileKit($("elev-tiles"));
-    const { rNow, r5, bNow, b5, cNow, c5 } = elevStats();
-    const t1 = tile("Shipped out per tonne delivered in");
-    big(t1, rNow == null ? "–" : (100 * rNow).toFixed(0) + "%");
-    note(t1, `${fmtKt(at(series.pship(cur), W_NOW))} shipped against ${fmtKt(at(series.pdel(cur), W_NOW))} delivered since Aug 1. The 5-yr average at week ${W_NOW} is ${r5 == null ? "–" : (100 * r5).toFixed(0) + "%"}.`);
-
+    const { bNow, b5, cNow, c5 } = elevStats();
     const t2 = tile(`Net build since Aug 1`);
     big(t2, signedKt(bNow));
     if (bNow != null) formula(t2, `= ${fx(at(series.pdel(cur), W_NOW))} delivered in − ${fx(at(series.pship(cur), W_NOW))} shipped out`, "net-build");

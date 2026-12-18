@@ -273,6 +273,17 @@
     <p class="asof inputs" id="inputs"></p>
   </header>
 
+  <section aria-labelledby="xwatch-h" id="xwatch-section" hidden>
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" id="xwatch-eyebrow"></div>
+        <h2 id="xwatch-h">Things to watch: handling, exports and stocks</h2>
+        <p class="sub">Crops furthest from their 5-year norm this week, from each crop page's data. Pick a crop to open it.</p>
+      </div>
+    </div>
+    <div class="insights" id="xwatch"></div>
+  </section>
+
   <section aria-labelledby="mflash-h">
     <div class="section-head">
       <div>
@@ -329,17 +340,6 @@
     <div class="table-wrap" style="padding:10px" id="heat"></div>
   </section>
 
-  <section aria-labelledby="xwatch-h" id="xwatch-section" hidden>
-    <div class="section-head">
-      <div>
-        <div class="eyebrow" id="xwatch-eyebrow"></div>
-        <h2 id="xwatch-h">Things to watch: handling, exports and stocks</h2>
-        <p class="sub">Crops furthest from their 5-year norm this week, from each crop page's data. Pick a crop to open it.</p>
-      </div>
-    </div>
-    <div class="insights" id="xwatch"></div>
-  </section>
-
   <section aria-labelledby="pace-h">
     <details class="fold" id="pace-fold">
     <summary><h2 id="pace-h" style="font-size:16px">Pace across crops</h2><span class="fold-hint">Each crop's deliveries against its own 5-year pattern, 15 small charts or a table with the full-year pace projection and last year's ending stocks. Each crop's page has the full detail.</span></summary>
@@ -356,13 +356,9 @@
   </section>
 
   <section aria-labelledby="all-h" id="all">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow" id="all-eyebrow"></div>
-        <h2 id="all-h">All crops combined</h2>
-        <p class="sub">Total producer deliveries, country elevator shipments and commercial stocks of the 15 crops. Each crop's own delivery pace, stocks, uses and history are on its page.</p>
-      </div>
-    </div>
+    <details class="fold" id="all-fold">
+    <summary><h2 id="all-h" style="font-size:16px">All crops combined</h2><span class="fold-hint">Total producer deliveries, country elevator shipments and commercial stocks of the 15 crops: tiles, 6 charts for this crop year and the past-years charts. Each crop's own pace, stocks, uses and history are on its page.</span></summary>
+    <div class="eyebrow" id="all-eyebrow"></div>
     <div class="summary" id="summary" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
     <div class="section-head">
       <h3 id="year-h">This crop year</h3>
@@ -434,6 +430,7 @@
       </div>
       <div class="table-wrap wide" id="hist-table" hidden></div>
     </div>
+    </details>
     </details>
   </section>
 
@@ -908,6 +905,7 @@
   // ---------- links to crop pages ----------
   function openCrop(g) {
     if (pageOf(g)) { location.href = pageOf(g); return; }
+    $("all-fold").open = true;
     $("all").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
   function setView(v) {
@@ -1743,6 +1741,7 @@
   let rt;
   new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(rerender, 120); }).observe(document.querySelector(".wrap"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender);
+  $("all-fold").addEventListener("toggle", () => { if ($("all-fold").open) { renderGrain(); renderProvWeek(); } });
   $("hist-fold").addEventListener("toggle", () => { if ($("hist-fold").open) renderGrain(); });
   $("pace-fold").addEventListener("toggle", () => { if ($("pace-fold").open && state.view === "cards") renderCards(); });
   new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
