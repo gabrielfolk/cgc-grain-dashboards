@@ -1,19 +1,22 @@
 """Producer margins by crop: what an acre earned at April (seeding) and August (harvest) prices.
 
 For each crop and harvest year:
-    revenue  = Saskatchewan farm price that month ($/t)  x  trend yield (t/ac)
+    revenue  = Saskatchewan farm price that month ($/t)  x  yield (t/ac)
     margin over variable costs = revenue - the Crop Planning Guide's variable expenses ($/ac)
     margin over total costs    = revenue - the guide's total expenses ($/ac)
-    break-even price           = costs / trend yield ($/t)
+    break-even price           = costs / yield ($/t)
 
 Sources:
     Costs   Saskatchewan Crop Planning Guide, Dark Brown soil zone, stubble-seeded
             (reference/sk_crop_planning_guide.csv, built by src/crop_guide.py). Published each
             January, so April and August use the same year's budget.
     Price   StatCan 32-10-0077, monthly farm product prices, Saskatchewan ($/t).
-    Yield   StatCan 32-10-0359, Saskatchewan average yield, mean of the five previous harvests:
-            what a grower could expect at seeding. April and August use the same yield, so the
-            change between them is price alone.
+    Yield   StatCan 32-10-0359, Saskatchewan average yield for that harvest: its latest estimate
+            (in-season model estimates, then the December survey). Before StatCan's first estimate
+            of a harvest, the trend yield: the mean of the five previous harvests. April and August
+            use the same yield, so the change between them is price alone. The April margin is
+            also kept at trend yield ("rovc_trend") for the acres check: at seeding a grower only
+            knew the trend.
     Area    StatCan 32-10-0359, Saskatchewan seeded area.
 
 Years start in 2017: that guide moved to a higher-input system, so earlier budgets are not
@@ -81,7 +84,7 @@ def _guide_price_per_t(price: float, lb_per_bu: int | None) -> float:
 
 def build(now_harvest: int | None = None) -> dict:
     """Margins by crop and harvest year. With `now_harvest`, also a "now" snapshot per crop:
-    that harvest's budget and trend yield at the latest published price, against the harvest
+    that harvest's budget and yield at the latest published price, against the harvest
     before at the same month a year earlier (for pairing with the current crop year's deliveries)."""
     guide = pd.read_csv(GUIDE)
     guide = guide[guide["zone"] == ZONE].set_index(["crop", "year"])
@@ -93,20 +96,24 @@ def build(now_harvest: int | None = None) -> dict:
 
     r2 = lambda v: None if v is None or not np.isfinite(v) else round(float(v), 2)
     rows: dict = {}
-    basis: dict = {}   # (crop, year) -> (trend yield t/ac, variable cost, total cost), unrounded
+    basis: dict = {}   # (crop, year) -> (yield used t/ac, variable cost, total cost), unrounded
     for key, (label, gcrop, *_rest, lb_bu) in CROPS.items():
         for year in years:
             if (gcrop, year) not in guide.index:
                 continue
             g = guide.loc[(gcrop, year)]
             prior = yields[key].loc[year - 5:year - 1].dropna()
-            if len(prior) < 5:
+            trend = prior.mean() if len(prior) == 5 else np.nan    # trend yield, t/ac
+            actual = yields[key].get(year, np.nan)                 # StatCan's latest estimate for this harvest
+            ty = actual if np.isfinite(actual) else trend          # yield used, t/ac
+            if not np.isfinite(ty):
                 continue
-            ty = prior.mean()                             # trend yield, t/ac
             basis[(key, year)] = (ty, g["var_cost"], g["total_cost"])
             rec = {
                 "yield_t_ac": round(float(ty), 4),
-                "yields": {str(int(y)): round(float(v), 4) for y, v in prior.items()},  # the five harvests averaged
+                "yield_source": "statcan" if np.isfinite(actual) else "trend",
+                "trend_t_ac": round(float(trend), 4) if np.isfinite(trend) else None,
+                "yields": {str(int(y)): round(float(v), 4) for y, v in prior.items()},  # the five harvests in the trend
                 "guide_yield": r2(g["yield"]), "guide_yield_unit": g["yield_unit"],
                 "var_cost": r2(g["var_cost"]), "total_cost": r2(g["total_cost"]),
                 "be_var": r2(g["var_cost"] / ty), "be_total": r2(g["total_cost"] / ty),
@@ -123,6 +130,8 @@ def build(now_harvest: int | None = None) -> dict:
                 rev = price * ty
                 rec[m] = {"price": r2(price), "revenue": r2(rev),
                           "rovc": r2(rev - g["var_cost"]), "rotc": r2(rev - g["total_cost"])}
+                if m == "apr":
+                    rec[m]["rovc_trend"] = r2(price * trend - g["var_cost"])   # what seeding-time growers could expect
             rows.setdefault(key, {})[str(year)] = rec
 
     def snap(key: str, year: int, when: pd.Timestamp) -> dict | None:

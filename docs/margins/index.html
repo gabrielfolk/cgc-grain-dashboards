@@ -417,7 +417,7 @@
     <h3 style="color:var(--ink)">About the data</h3>
     <ul>
       <li>Deliveries: Canadian Grain Commission, <a href="https://www.grainscanada.gc.ca/en/grain-research/statistics/grain-statistics-weekly/" target="_blank" rel="noopener">Grain Statistics Weekly</a>, crop years 2013-14 onward. All 15 crops, with exports and stocks: <a href="../">Overview</a>. Producer deliveries, weekly values, the 5-year comparisons and crop sizes are defined on <a href="../methods/">Methods</a>.</li>
-      <li>Margins: revenue is the Saskatchewan monthly farm price (StatCan table 32-10-0077, published about eight weeks after the month) times a trend yield, the average Saskatchewan yield of the five previous harvests (table 32-10-0359). Variable costs are the <a href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner" target="_blank" rel="noopener">Saskatchewan Crop Planning Guide</a> budgets for the Dark Brown soil zone (stubble seeded), published each January: seed, fertilizer, chemicals, fuel, repairs, custom work, insurance and operating interest. The series starts in 2017, when the guide moved to a higher-input system; earlier budgets are not comparable. These are budget margins for a typical grower, not farm survey results.</li>
+      <li>Margins: revenue is the Saskatchewan monthly farm price (StatCan table 32-10-0077, published about eight weeks after the month) times the harvest's Saskatchewan average yield, StatCan's latest estimate (table 32-10-0359), or before StatCan's first estimate a trend yield, the average of the five previous harvests. Variable costs are the <a href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner" target="_blank" rel="noopener">Saskatchewan Crop Planning Guide</a> budgets for the Dark Brown soil zone (stubble seeded), published each January: seed, fertilizer, chemicals, fuel, repairs, custom work, insurance and operating interest. The series starts in 2017, when the guide moved to a higher-input system; earlier budgets are not comparable. These are budget margins for a typical grower, not farm survey results.</li>
       <li>Margins cover Saskatchewan; deliveries cover Western Canada. Peas use the yellow pea budget and lentils the red lentil budget, against StatCan's all-class prices. Malt and feed barley have separate prices and budgets but share one delivery series. Soybeans are left out (StatCan's Saskatchewan soybean price has too many gaps), as are crops without a budget.</li>
             <li id="gen"></li>
     </ul>
@@ -575,7 +575,7 @@
   const n1 = (v) => v == null || !isFinite(v) ? "–" : (Math.abs(v) >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1));
   // ---------- producer margins ----------
   // D.margins (src/margins.py): per crop and harvest year, Crop Planning Guide costs ($/ac),
-  // trend yield (t/ac), break-evens ($/t) and, per price month, price ($/t) and margins ($/ac)
+  // yield used and trend yield (t/ac), break-evens ($/t) and, per price month, price ($/t) and margins ($/ac)
   const MG = D.margins;
   const T_AC_PER_HA = 2.471054;
   const mState = { year: String(MG.meta.last_year), month: "apr", col: "rovc", dir: -1 };
@@ -687,7 +687,7 @@
     const ctx = m === "apr"
       ? "SK seeded area is StatCan's estimate for that harvest (the current year is the latest in-season estimate)."
       : `Deliveries: share of StatCan's western production delivered ${`${y}-${+y + 1}` === cur ? `by week ${W_NOW}` : "over the crop year"}, against the usual share in the five crop years before. Barley rows share one delivery figure.`;
-    $("mrg-note").textContent = `Revenue = ${monthName(m)} Saskatchewan farm price × trend yield (average Saskatchewan yield of the five previous harvests). Costs: that year's Crop Planning Guide budget (${MG.meta.zone} zone). Break-even = variable costs ÷ trend yield. y/y and vs 5-yr compare the same month, each year with its own costs. ${ctx} Click a column to sort, or a crop to open its page.`;
+    $("mrg-note").textContent = `Revenue = ${monthName(m)} Saskatchewan farm price × that harvest's Saskatchewan yield (StatCan's latest estimate; trend yield, the five previous harvests' average, until StatCan publishes one). Costs: that year's Crop Planning Guide budget (${MG.meta.zone} zone). Break-even = variable costs ÷ yield. y/y and vs 5-yr compare the same month, each year with its own costs. ${ctx} Click a column to sort, or a crop to open its page.`;
   }
 
   // the arithmetic behind each crop's margin, for the chosen harvest and price month
@@ -706,9 +706,10 @@
       const r = mRec(c.key, y), p = mPt(c.key, y, m);
       return r && p ? { c, r, p } : null;
     }).filter(Boolean);
-    $("calc-p").textContent = `${mLabel(m, y)} prices, ${y} budgets. Margin = price × trend yield − costs. Every figure per acre unless marked.`;
+    $("calc-p").textContent = `${mLabel(m, y)} prices, ${y} budgets. Margin = price × yield − costs. Yield is StatCan's estimate for the harvest, or trend yield before StatCan's first one. Every figure per acre unless marked.`;
     const cols = [
-      ["Trend yield", "Per acre"], ["Trend yield", "t/ac"], ["Trend yield", `${yrs[0]}–${yrs[4]}`],
+      ["Yield used", "Per acre"], ["Yield used", "t/ac"], ["Yield used", "Source"],
+      ["Trend yield", "Per acre"], ["Trend yield", `${yrs[0]}–${yrs[4]}`],
       ["Price", "$/t"], ["Price", "$/bu, $/lb"],
       ["$/ac", "Revenue"], ["$/ac", "Var. costs"], ["$/ac", "Var. margin"], ["$/ac", "Total costs"], ["$/ac", "Total margin"],
       ["Break-even, $/t", "Variable"], ["Break-even, $/t", "Total"],
@@ -737,7 +738,8 @@
       const lb = r.guide_yield_unit === "lb/ac";
       const gy = r.guide_yield == null ? "–" : `${lb ? Math.round(r.guide_yield).toLocaleString() : r.guide_yield.toFixed(1)} ${lb ? "lb" : "bu"}`;
       const cells = [
-        `${yTxt(c, r.yield_t_ac)} ${unit(c)}`, r.yield_t_ac.toFixed(3), five.map((v) => yTxt(c, v)).join(" · "),
+        `${yTxt(c, r.yield_t_ac)} ${unit(c)}`, r.yield_t_ac.toFixed(3), r.yield_source === "trend" ? "Trend" : `StatCan ${y}`,
+        r.trend_t_ac == null ? "–" : `${yTxt(c, r.trend_t_ac)} ${unit(c)}`, five.map((v) => yTxt(c, v)).join(" · "),
         d2(p.price), `${perUnitPrice(c, p.price)}/${unit(c)}`,
         money(p.revenue), money(r.var_cost), money(p.rovc), money(r.total_cost), money(p.rotc),
         money(r.be_var), money(r.be_total),
@@ -758,10 +760,10 @@
     // a worked example, from the first crop with a price
     const ex = rows[0];
     $("calc-note").textContent = ex
-      ? `Example, ${ex.c.label.toLowerCase()}: trend yield = average Saskatchewan yield of ${yrs[0]}–${yrs[4]} = ${ex.r.yield_t_ac.toFixed(3)} t/ac (${yTxt(ex.c, ex.r.yield_t_ac)} ${unit(ex.c)}/ac). ` +
+      ? `Example, ${ex.c.label.toLowerCase()}: yield = ${ex.r.yield_source === "trend" ? `trend yield, the average Saskatchewan yield of ${yrs[0]}–${yrs[4]}, as StatCan has no ${y} estimate yet` : `StatCan's latest Saskatchewan estimate for the ${y} harvest`} = ${ex.r.yield_t_ac.toFixed(3)} t/ac (${yTxt(ex.c, ex.r.yield_t_ac)} ${unit(ex.c)}/ac). ` +
         `Revenue = ${usd(ex.p.price)}/t × ${ex.r.yield_t_ac.toFixed(3)} t/ac = ${usd(ex.p.revenue)}/ac. ` +
         `Margin over variable costs = ${usd(ex.p.revenue)} − ${usd(ex.r.var_cost)} = ${usd(ex.p.rovc)}/ac; over total costs = ${usd(ex.p.revenue)} − ${usd(ex.r.total_cost)} = ${usd(ex.p.rotc)}/ac. ` +
-        `Break-even = costs ÷ trend yield: ${usd(ex.r.var_cost)} ÷ ${ex.r.yield_t_ac.toFixed(3)} = ${usd(ex.r.be_var)}/t over variable costs. ` +
+        `Break-even = costs ÷ yield: ${usd(ex.r.var_cost)} ÷ ${ex.r.yield_t_ac.toFixed(3)} = ${usd(ex.r.be_var)}/t over variable costs. ` +
         `Variable costs are the guide's seed, fertilizer, chemicals, fuel, repairs, custom work, crop insurance and operating interest; total costs add its fixed costs. ` +
         `Yields are StatCan's Saskatchewan averages (32-10-0359); prices are StatCan's Saskatchewan farm prices (32-10-0077), the same month in every year. ` +
         `The guide's own yield and price are for reference only and are not used: since 2020 its yields are 80th-percentile targets, above the provincial average.`
@@ -829,7 +831,9 @@
     for (const y of MG.years.slice(1)) {
       const py = yrShift(y, -1);
       const rows = Object.values(groups).map((cs) => {
-        const now = cs.map((c) => mPt(c.key, y, "apr")?.rovc), prev = cs.map((c) => mPt(c.key, py, "apr")?.rovc);
+        // trend-yield margins: at seeding a grower knew the trend, not the coming harvest's yield
+        const aprT = (c, yr) => { const p = mPt(c.key, yr, "apr"); return p ? p.rovc_trend ?? null : null; };
+        const now = cs.map((c) => aprT(c, y)), prev = cs.map((c) => aprT(c, py));
         const r = mRec(cs[0].key, y);
         if (now.concat(prev).some((v) => v == null) || !r?.area_ha || !r?.area_prev_ha) return null;
         return { label: cs.length > 1 ? "Barley" : cs[0].label, grain: cs[0].grain, y, d: mean(now) - mean(prev), area: r.area_ha / r.area_prev_ha - 1, now: mean(now) };
@@ -849,7 +853,7 @@
     const pts = acrePoints(), y = mState.year;
     const r = pearson(pts.map((p) => p.rel), pts.map((p) => p.area));
     const yrs = [...new Set(pts.map((p) => p.y))];
-    $("acres-p").textContent = `Each dot is a crop in one year, ${yrs[0]}–${yrs[yrs.length - 1]}. Across: change in April margin over variable costs from the year before, relative to the average change across these crops. Up: change in Saskatchewan seeded area. Margin change vs area change: r = ${r.toFixed(2)} (n = ${pts.length}).`;
+    $("acres-p").textContent = `Each dot is a crop in one year, ${yrs[0]}–${yrs[yrs.length - 1]}. Across: change in April margin over variable costs from the year before, at trend yield (what growers could expect at seeding), relative to the average change across these crops. Up: change in Saskatchewan seeded area. Margin change vs area change: r = ${r.toFixed(2)} (n = ${pts.length}).`;
     legend($("leg-acres"), [{ label: y, color: "--s1", kind: "rect" }, { label: "Other years", color: "--other", kind: "rect" }]);
     const host = $("ch-acres");
     host.replaceChildren();
@@ -991,7 +995,7 @@
 
 
   // ---------- weekly flash: margins and deliveries ----------
-  // margin: the current crop year's budget and trend yield at the latest published price;
+  // margin: the current crop year's budget and yield at the latest published price;
   // y/y: the previous harvest at the same month a year earlier
   const NOW = MG.now;
   const nowMonth = (() => { const k = Object.keys(NOW)[0]; if (!k) return null; const [y, m] = NOW[k].month.split("-"); return `${MONTHS[+m - 1]} ${y}`; })();
@@ -1062,7 +1066,7 @@
         if (i === 0 || FLASH_COLS[i - 1][0] !== grp) td.classList.add("sep");
       });
     }
-    $("flash-note").textContent = `Margin = latest published Saskatchewan farm price (${nowMonth}) × trend yield, less the ${harvest} Crop Planning Guide variable costs (${MG.meta.zone} zone), $/ac; y/y compares the ${+harvest - 1} crop at the same month a year earlier. The latest price can be old-crop until August is out. vs break-even = price ÷ the price that just covers variable costs. Deliveries: Wk = week ${W_NOW}; y/y vs ${short(lastYr)} and vs 5-yr (${short(ref[0])} to ${short(lastYr)}) compare crop year to date at the same week. Sized to crop = share of StatCan's ${harvest} western production delivered, against the usual share by this week. Click a column to sort, or a crop to open its page.`;
+    $("flash-note").textContent = `Margin = latest published Saskatchewan farm price (${nowMonth}) × the ${harvest} Saskatchewan yield (StatCan's latest estimate, else trend yield), less the ${harvest} Crop Planning Guide variable costs (${MG.meta.zone} zone), $/ac; y/y compares the ${+harvest - 1} crop at the same month a year earlier. The latest price can be old-crop until August is out. vs break-even = price ÷ the price that just covers variable costs. Deliveries: Wk = week ${W_NOW}; y/y vs ${short(lastYr)} and vs 5-yr (${short(ref[0])} to ${short(lastYr)}) compare crop year to date at the same week. Sized to crop = share of StatCan's ${harvest} western production delivered, against the usual share by this week. Click a column to sort, or a crop to open its page.`;
   }
 
   // ---------- incentive vs deliveries ----------
