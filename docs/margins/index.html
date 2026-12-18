@@ -1190,14 +1190,14 @@
     const groups = [["", 1], [`Margin over variable costs in ${MONTHS[+m.slice(5) - 1]}, $/ac`, 1 + past.length], ["Change, $/ac", 3], ["Rank of 9", 2], [`SK seeded area, ${sy}`, 2]];
     for (const [name, span] of groups) { const th = document.createElement("th"); th.colSpan = span; th.textContent = name; if (name) th.className = "sep"; g.appendChild(th); }
     const nm = 1 + past.length;
-    const cols = ["Crop", m.slice(0, 4), ...past.map((x) => x.slice(0, 4)), "y/y", "vs 5-yr", "vs other crops", lbl(m).slice(0, 3) + " " + m.slice(2, 4), lbl(prev).slice(0, 3) + " " + prev.slice(2, 4), "M ac", "y/y"];
+    const cols = ["Crop", ...past.map((x) => x.slice(0, 4)).reverse(), m.slice(0, 4), "y/y", "vs 5-yr", "vs other crops", lbl(m).slice(0, 3) + " " + m.slice(2, 4), lbl(prev).slice(0, 3) + " " + prev.slice(2, 4), "M ac", "y/y"];
     const sepAt = new Set([1, 1 + nm, 4 + nm, 6 + nm]);
     cols.forEach((n, i) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = n; if (sepAt.has(i)) th.className = "sep"; h.appendChild(th); });
     const body = t.createTBody();
     for (const { c, now, was, hist } of rows) {
       const p = relOf.get(c.key), a = areaOf(c.key, sy), a0 = areaOf(c.key, sy - 1);
       const avg5 = hist.length === 5 && hist.every((v) => v != null) ? mean(hist) : null;
-      const cells = [c.label, money(now.rovc), ...hist.map(money), moneyChg(now.rovc - was.rovc), avg5 == null ? "–" : moneyChg(now.rovc - avg5), moneyChg(p?.rel),
+      const cells = [c.label, ...hist.map(money).reverse(), money(now.rovc), moneyChg(now.rovc - was.rovc), avg5 == null ? "–" : moneyChg(now.rovc - avg5), moneyChg(p?.rel),
         String(rNow.get(c.key)), String(rWas.get(c.key)),
         a == null ? "–" : (a * T_AC_PER_HA / 1e6).toFixed(2), a && a0 ? fmtPct(a / a0 - 1) : "–"];
       const tr = body.insertRow();
