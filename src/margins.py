@@ -19,6 +19,11 @@ Sources:
             knew the trend.
     Area    StatCan 32-10-0359, Saskatchewan seeded area.
 
+Monthly margins ("monthly"): every month's farm price against the most recent guide, the one
+for that calendar year if it is out, otherwise the latest earlier one, with that budget's yield
+(costs and yield always belong to the same harvest). A new guide takes over from January of its
+year; until it is added the previous budget stays.
+
 Years start in 2017: that guide moved to a higher-input system, so earlier budgets are not
 comparable. Soybeans are left out (StatCan's Saskatchewan soybean price has too many gaps).
 
@@ -143,6 +148,21 @@ def build(now_harvest: int | None = None) -> dict:
                 "rovc": r2(price * ty - var), "rotc": r2(price * ty - tot),
                 "be_var": r2(var / ty), "be_total": r2(tot / ty)}
 
+    # monthly margin over variable costs at each month's price, on the most recent budget
+    budget_years = sorted({y for (_, y) in basis})
+    monthly: dict = {}
+    for key in CROPS:
+        pts = []
+        for when, price in prices[key].loc[pd.Timestamp(FIRST_YEAR, 1, 1):].items():
+            if not np.isfinite(price):
+                continue
+            gy = max((y for y in budget_years if y <= when.year and (key, y) in basis), default=None)
+            if gy is None:
+                continue
+            ty, var, _tot = basis[(key, gy)]
+            pts.append([when.strftime("%Y-%m"), r2(price), r2(price * ty - var), gy])
+        monthly[key] = pts   # [month, price $/t, margin over variable costs $/ac, budget year]
+
     now = {}
     if now_harvest:
         for key in CROPS:
@@ -161,6 +181,7 @@ def build(now_harvest: int | None = None) -> dict:
         "crops": [{"key": k, "label": c[0], "grain": c[4], "lb_bu": c[5]} for k, c in CROPS.items()],
         "years": [str(y) for y in years],
         "rows": rows,
+        "monthly": monthly,
         "now": now,
     }
 

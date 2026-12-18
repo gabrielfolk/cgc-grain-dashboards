@@ -382,6 +382,14 @@
     <div class="flash-wrap"><table class="flash" id="calc-table"></table></div>
     <p class="flash-note" id="calc-note"></p>
     <div class="two">
+      <div class="panel wide">
+        <div class="section-head" style="margin:0">
+          <div class="panel-head"><h3 id="monthly-h">Margin month by month</h3><p id="monthly-p"></p></div>
+          <label class="sel"><span class="muted">Crop</span> <select id="monthly-crop" class="btn"></select></label>
+        </div>
+        <div class="legend" id="leg-monthly"></div>
+        <div class="chart" id="ch-monthly" style="height:300px"></div>
+      </div>
       <div class="panel">
         <div class="panel-head"><h3 id="path-h">Seeding to harvest</h3><p id="path-p"></p></div>
         <div class="legend" id="leg-path"></div>
@@ -961,6 +969,96 @@
     $("mheat").replaceChildren(table);
   }
 
+  // margin over variable costs at every month's farm price, on the most recent Crop Planning Guide
+  // budget (and that budget's yield) until the next one is out
+  const moState = { crop: MG.crops[0].key };
+  function renderMonthly() {
+    const sel = $("monthly-crop");
+    if (!sel.options.length) {
+      for (const c of MG.crops) sel.add(new Option(c.label, c.key));
+      sel.addEventListener("change", () => { moState.crop = sel.value; renderMonthly(); });
+    }
+    sel.value = moState.crop;
+    const crop = MG.crops.find((c) => c.key === moState.crop);
+    const series = MG.crops.map((c) => ({ c, pts: (MG.monthly?.[c.key] || []).map(([m, price, rovc, gy]) => ({ m, price, rovc, gy })) }));
+    const mine = series.find((s) => s.c.key === crop.key).pts;
+    const months = [...new Set(series.flatMap((s) => s.pts.map((p) => p.m)))].sort();
+    const host = $("ch-monthly");
+    host.replaceChildren();
+    if (!mine.length) return;
+    const last = mine[mine.length - 1], lastBudget = last.gy;
+    const mLbl = (m) => `${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
+    $("monthly-h").textContent = `Margin month by month: ${crop.label.toLowerCase()}`;
+    $("monthly-p").textContent = `Margin over variable costs, $/ac, at each month's Saskatchewan farm price, ${mLbl(months[0])} to ${mLbl(last.m)}. ` +
+      `Costs and yield come from the most recent Crop Planning Guide budget, which changes each January; the ${lastBudget} budget stays in use until the next guide is out. Other crops in grey.`;
+    legend($("leg-monthly"), [{ label: crop.label, color: "--s1" }, { label: "Other crops", color: "--other" }]);
+    const W = host.clientWidth, H = host.clientHeight;
+    if (!W) return;
+    const mg = { l: 52, r: 64, t: 12, b: 26 };
+    const idx = new Map(months.map((m, i) => [m, i]));
+    const vals = series.flatMap((s) => s.pts.map((p) => p.rovc)).filter((v) => v != null);
+    const step = niceStep(Math.max(...vals, 0) - Math.min(...vals, 0), 5);
+    const lo = Math.floor(Math.min(0, ...vals) / step) * step, hi = Math.ceil(Math.max(0, ...vals) / step) * step;
+    const x = (m) => mg.l + (idx.get(m) / Math.max(1, months.length - 1)) * (W - mg.l - mg.r);
+    const y = (v) => mg.t + ((hi - v) / (hi - lo)) * (H - mg.t - mg.b);
+    const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${crop.label} margin over variable costs by month, ${mLbl(months[0])} to ${mLbl(last.m)}` });
+    svg.style.display = "block";
+    host.appendChild(svg);
+    for (let v = lo; v <= hi + 1e-9; v += step) {
+      el("line", { x1: mg.l, x2: W - mg.r, y1: y(v), y2: y(v), stroke: Math.abs(v) < 1e-9 ? css("--axis") : css("--grid") }, svg);
+      svgText(svg, { x: mg.l - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted") }, (v < 0 ? "−$" : "$") + Math.abs(v));
+    }
+    // a tick each January (a new budget year); label every year, or every other one when narrow
+    const jans = months.filter((m) => m.endsWith("-01"));
+    const every = (W - mg.l - mg.r) / jans.length < 44 ? 2 : 1;
+    jans.forEach((m, i) => {
+      el("line", { x1: x(m), x2: x(m), y1: H - mg.b, y2: H - mg.b + 4, stroke: css("--axis") }, svg);
+      if (i % every === 0) svgText(svg, { x: x(m), y: H - 8, "text-anchor": "start", "font-size": 11, fill: css("--muted") }, m.slice(0, 4));
+    });
+    const path = (pts) => pts.filter((p) => p.rovc != null).map((p, i) => `${i ? "L" : "M"}${x(p.m).toFixed(1)},${y(p.rovc).toFixed(1)}`).join("");
+    for (const s of series) if (s.c.key !== crop.key && s.pts.length) el("path", { d: path(s.pts), fill: "none", stroke: css("--other"), "stroke-width": 1, "stroke-linejoin": "round" }, svg);
+    el("path", { d: path(mine), fill: "none", stroke: css("--s1"), "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    el("circle", { cx: x(last.m), cy: y(last.rovc), r: 4, fill: css("--s1"), stroke: css("--surface"), "stroke-width": 2 }, svg);
+    svgText(svg, { x: x(last.m) + 8, y: y(last.rovc) + 4, "font-size": 12, fill: css("--ink") }, (last.rovc < 0 ? "−$" : "$") + money(Math.abs(last.rovc)));
+    // hover: nearest month, with the price and the budget behind it
+    const guide = el("line", { y1: mg.t, y2: H - mg.b, stroke: css("--axis"), "stroke-dasharray": "3 3", visibility: "hidden" }, svg);
+    const dot = el("circle", { r: 4, fill: css("--s1"), stroke: css("--surface"), "stroke-width": 2, visibility: "hidden" }, svg);
+    const byM = new Map(mine.map((p) => [p.m, p]));
+    const show = (m, cx, cy) => {
+      const p = byM.get(m);
+      if (!p) return;
+      const r = mRec(crop.key, String(p.gy));
+      const ranked = series.map((s) => s.pts.find((q) => q.m === m)?.rovc).filter((v) => v != null).sort((a, b) => b - a);
+      guide.setAttribute("x1", x(m)); guide.setAttribute("x2", x(m)); guide.setAttribute("visibility", "visible");
+      dot.setAttribute("cx", x(m)); dot.setAttribute("cy", y(p.rovc)); dot.setAttribute("visibility", "visible");
+      showTip(cx, cy, `${crop.label} · ${mLbl(m)}`, [
+        { value: (p.rovc < 0 ? "−$" : "$") + money(Math.abs(p.rovc)), label: "margin over variable costs, $/ac", color: css("--s1"), kind: "rect", em: true },
+        { value: "$" + money(p.price), label: "farm price, $/t" },
+        { value: "$" + money(r?.var_cost), label: `${p.gy} budget variable costs, $/ac` },
+        { value: r ? r.yield_t_ac.toFixed(3) : "–", label: `${p.gy} yield, t/ac (${r?.yield_source === "trend" ? "trend" : "StatCan"})` },
+        { value: `${ranked.indexOf(p.rovc) + 1} of ${ranked.length}`, label: "rank among crops this month" },
+      ]);
+    };
+    const hide = () => { hideTip(); guide.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); };
+    const nearest = (px) => months[Math.max(0, Math.min(months.length - 1, Math.round((px - mg.l) / (W - mg.l - mg.r) * (months.length - 1))))];
+    let focusM = last.m;
+    const hit = el("rect", { x: mg.l, y: mg.t, width: W - mg.l - mg.r, height: H - mg.t - mg.b, fill: "transparent", tabindex: 0,
+      "aria-label": `${crop.label} monthly margin. Latest ${mLbl(last.m)}: $${money(last.rovc)} per acre. Left and right arrows step through months.` }, svg);
+    hit.addEventListener("pointermove", (e) => { const b = svg.getBoundingClientRect(); show(nearest(e.clientX - b.left), e.clientX, e.clientY); });
+    hit.addEventListener("pointerleave", hide);
+    const showFocus = () => { const b = svg.getBoundingClientRect(); show(focusM, b.left + x(focusM), b.top + y(byM.get(focusM)?.rovc ?? 0)); };
+    hit.addEventListener("focus", showFocus);
+    hit.addEventListener("blur", hide);
+    hit.addEventListener("keydown", (e) => {
+      const i = mine.findIndex((p) => p.m === focusM);
+      if (e.key === "ArrowLeft" && i > 0) focusM = mine[i - 1].m;
+      else if (e.key === "ArrowRight" && i < mine.length - 1) focusM = mine[i + 1].m;
+      else return;
+      e.preventDefault();
+      showFocus();
+    });
+  }
+
   function renderMargins() {
     const sel = $("mrg-year");
     if (!sel.options.length) {
@@ -977,6 +1075,7 @@
     for (const b of document.querySelectorAll("[data-month]")) b.setAttribute("aria-pressed", b.dataset.month === mState.month);
     renderMarginTable();
     renderCalcTable();
+    renderMonthly();
     renderMarginPath();
     renderAcres();
     renderMarginHeat();
