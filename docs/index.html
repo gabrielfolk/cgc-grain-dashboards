@@ -12,7 +12,7 @@
 
   /* titles in title case: page, section and chart titles, the reading guide and the notes heading
      (generated card headlines such as Things To Watch cards are sentences and stay as written) */
-  h1, h2, .panel-head h3, .notes > h3, .explain summary { text-transform: capitalize; }
+  h1, h2, .panel-head h3, .notes > h3 { text-transform: capitalize; }
 
   /* site navigation: sticks to the top, full width, uses each page's own theme tokens */
   .site-nav {
@@ -343,9 +343,6 @@
   #tip .tip-row.em span:last-child { color: var(--ink); font-weight: 500; }
 
   svg text { font-family: var(--sans); }
-  .explain { font-size: 13px; color: var(--ink-2); max-width: 90ch; }
-  .explain summary { cursor: pointer; color: var(--ink); font-weight: 500; width: max-content; }
-  .explain ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
   .notes { display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
   .notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
   @media (prefers-reduced-motion: no-preference) { .card, .btn { transition: border-color 0.12s, background 0.12s, color 0.12s; } }
@@ -382,17 +379,6 @@
     <p class="sub" id="lede">Producer deliveries, exports, licensed processing and commercial stocks for 15 Western Canadian crops, with selling pace measured against StatCan crop estimates.</p>
     <p class="asof" id="asof"></p>
     <p class="asof inputs" id="inputs"></p>
-    <details class="explain">
-      <summary>How to read these numbers</summary>
-      <ul>
-        <li>Deliveries = what farmers sell into the licensed system (elevators, processors, producer cars). On-farm feed and farm-to-feedlot sales aren't counted, so oats, barley and corn run well below production.</li>
-        <li>Western Canadian grain only (Canada Eastern grades excluded), so exports won't match CGC's all-Canada totals. Soybean and corn exports at eastern ports include non-western grain.</li>
-        <li>Sized to crop = deliveries ÷ StatCan's latest western production. It moves when StatCan revises the crop.</li>
-        <li>Weekly = change in CGC's crop-year totals, revisions included. Weeks 21–22 are one holiday report.</li>
-        <li>Projection = deliveries so far ÷ the share usually in by this week. Not a forecast; canola's page has one.</li>
-        <li>Every definition and formula: <a href="methods/">Methods</a>.</li>
-      </ul>
-    </details>
   </header>
 
   <section aria-labelledby="mflash-h">
@@ -1124,7 +1110,7 @@
     big(pj, fmtKt(p.projected));
     line(pj, [chip(pct(p.projected, p.lastFull)), ` vs ${short(lastYr)} (${fmtKt(p.lastFull)})`]);
     if (p.projected != null) formula(pj, `= ${fx(p.now)} delivered ÷ ${(100 * p.share).toFixed(1)}% usually in by week ${W_NOW}`, "projection");
-    note(pj, p.share != null ? `${Math.round(p.share * 100)}% of a normal year's deliveries are usually in by week ${W_NOW}` : "Not enough history");
+    note(pj, p.share != null ? `${Math.round(p.share * 100)}% of a normal year's deliveries are usually in by week ${W_NOW}. Not a forecast; canola's page has one.` : "Not enough history");
 
   }
 
@@ -1519,7 +1505,7 @@
   }
 
   function renderSized(rows) {
-    $("sized-p").textContent = `Percent of each ${harvest} crop delivered by week ${W_NOW}, against the same week in ${short(ref[0])} to ${short(lastYr)}. The number on the right compares this year with the usual share. Production is StatCan's latest estimate for Western Canada.`;
+    $("sized-p").textContent = `Percent of each ${harvest} crop delivered by week ${W_NOW}, against the same week in ${short(ref[0])} to ${short(lastYr)}. The number on the right compares this year with the usual share. Production is StatCan's latest estimate for Western Canada, so the share moves when StatCan revises the crop.`;
     legend($("leg-sized"), [{ label: short(cur), color: "--s1" }, { label: "5-yr average", color: "--avg" }, { label: "5-yr range", kind: "band" }]);
     const host = $("ch-sized");
     host.replaceChildren();
@@ -1565,7 +1551,7 @@
   }
 
   function renderMarket(rows) {
-    $("market-p").textContent = `Full-year deliveries as a percent of production, averaged over ${short(ref[0])} to ${short(lastYr)}. Crops under 100% are partly fed on farms, used as seed or sold outside licensed channels.`;
+    $("market-p").textContent = `Full-year deliveries as a percent of production, averaged over ${short(ref[0])} to ${short(lastYr)}. Crops under 100% are partly fed on farms, used as seed or sold outside licensed channels (farm-to-feedlot sales aren't counted), which is why oats, barley and corn run well below production.`;
     const host = $("ch-market");
     host.replaceChildren();
     const W = host.clientWidth;
@@ -1703,7 +1689,7 @@
       });
     }
     { const a = document.createElement("a"); a.href = "methods/"; a.textContent = "Methods";
-      $("mflash-note").replaceChildren(`Wk = week ${W_NOW}; Chg = change from week ${W_NOW - 1}. y/y (${short(lastYr)}) and vs 5-yr (${short(ref[0])} to ${short(lastYr)}) compare crop year to date at the same week; stocks compare levels. Out per t in under 100% = country stocks building. Click a column to sort, a crop to open its page. Definitions: `, a, "."); }
+      $("mflash-note").replaceChildren(`Western Canadian grain in the licensed system: deliveries are farmer sales to elevators, processors and producer cars; exports leave out Canada Eastern grades, so they won't match CGC's all-Canada totals (eastern-port soybean and corn exports include non-western grain). Wk = week ${W_NOW}; Chg = change from week ${W_NOW - 1} in CGC's crop-year totals, revisions included; weeks 21–22 are one holiday report. y/y (${short(lastYr)}) and vs 5-yr (${short(ref[0])} to ${short(lastYr)}) compare crop year to date at the same week; stocks compare levels. Out per t in under 100% = country stocks building. Click a column to sort, a crop to open its page. Definitions: `, a, "."); }
   }
 
   // ---------- where this year's deliveries are coming from (all crops) ----------
