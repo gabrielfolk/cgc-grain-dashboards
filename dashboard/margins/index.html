@@ -296,6 +296,21 @@
         <div class="legend mo-legend" id="leg-monthly"></div>
         <div class="chart" id="ch-monthly" style="height:300px"></div>
       </div>
+      <div class="panel wide">
+        <div class="section-head" style="margin:0">
+          <div class="panel-head"><h3 id="yoy-h">Margins year on year at a chosen month</h3><p id="yoy-p"></p></div>
+          <div class="ctrls">
+            <label class="sel"><span class="muted">Month</span> <select id="yoy-month" class="btn"></select></label>
+            <label class="sel"><span class="muted">Year</span> <select id="yoy-year" class="btn"></select></label>
+            <button type="button" class="btn" data-copy="yoy-table">Copy table</button>
+          </div>
+        </div>
+        <div class="flash-wrap"><table class="flash" id="yoy-table"></table></div>
+      </div>
+      <div class="panel wide">
+        <div class="panel-head"><h3>Which month's margins best match next seeding's acres?</h3><p id="yoyfit-p"></p></div>
+        <div class="chart" id="ch-yoyfit" style="height:200px"></div>
+      </div>
       <div class="panel">
         <div class="panel-head"><h3 id="path-h">Seeding to harvest</h3><p id="path-p"></p></div>
         <div class="legend" id="leg-path"></div>
@@ -998,6 +1013,134 @@
   }
   for (const b of document.querySelectorAll("[data-mo-range]")) b.addEventListener("click", () => { moState.range = b.dataset.moRange; renderMonthly(); });
 
+  // ---------- margins year on year at a chosen month, against the next seeding's acres ----------
+  // A month's margins feed that spring's seeding (Jan–May) or the next spring's (Jun–Dec).
+  const seedYearOf = (m) => +m.slice(0, 4) + (+m.slice(5) <= 5 ? 0 : 1);
+  const moPt = (k, m) => { const r = (MG.monthly?.[k] || []).find((p) => p[0] === m); return r ? { price: r[1], rovc: r[2], gy: r[3], src: r[4] } : null; };
+  const yoState = { month: null };
+  // SK seeded area (ha) by year for a crop, from the margin rows (area_ha is that harvest's seeded area)
+  const areaOf = (k, y) => mRec(k, String(y))?.area_ha ?? null;
+  // relative margin change at month m vs a year earlier, per grain (malt and feed barley share one area: their mean)
+  function yoyPoints(m) {
+    const prev = `${+m.slice(0, 4) - 1}${m.slice(4)}`, sy = seedYearOf(m);
+    const groups = {};
+    for (const c of MG.crops) (groups[c.grain] = groups[c.grain] || []).push(c);
+    const rows = Object.values(groups).map((cs) => {
+      const now = cs.map((c) => moPt(c.key, m)?.rovc), was = cs.map((c) => moPt(c.key, prev)?.rovc);
+      if (now.concat(was).some((v) => v == null)) return null;
+      const a = areaOf(cs[0].key, sy), a0 = areaOf(cs[0].key, sy - 1);
+      return { cs, d: mean(now) - mean(was), area: a && a0 ? a / a0 - 1 : null };
+    }).filter(Boolean);
+    const avg = mean(rows.map((r) => r.d));
+    return rows.map((r) => ({ ...r, rel: r.d - avg }));
+  }
+  // correlation of relative margin change with next seeding's area change, for one calendar month, all years
+  function yoyFit(mon) {
+    const pts = [];
+    for (const y of new Set((MG.monthly?.[MG.crops[0].key] || []).map((p) => p[0].slice(0, 4)))) {
+      const m = `${y}-${String(mon).padStart(2, "0")}`;
+      for (const p of yoyPoints(m)) if (p.area != null) pts.push(p);
+    }
+    return pts.length >= 10 ? { r: pearson(pts.map((p) => p.rel), pts.map((p) => p.area)), n: pts.length } : null;
+  }
+  function renderYoy() {
+    const months = (MG.monthly?.[MG.crops[0].key] || []).map((p) => p[0]).filter((m) => m >= `${+MG.meta.first_year + 1}-01`);
+    if (!months.length) return;
+    const yrSel = $("yoy-year"), moSel = $("yoy-month");
+    if (!yrSel.options.length) {
+      for (const y of [...new Set(months.map((m) => m.slice(0, 4)))].reverse()) yrSel.add(new Option(y, y));
+      MONTHS.forEach((n, i) => moSel.add(new Option(n, String(i + 1).padStart(2, "0"))));
+      const pick = () => { yoState.month = `${yrSel.value}-${moSel.value}`; renderYoy(); };
+      yrSel.addEventListener("change", pick);
+      moSel.addEventListener("change", pick);
+    }
+    if (!months.includes(yoState.month)) yoState.month = months[months.length - 1];
+    const m = yoState.month, prev = `${+m.slice(0, 4) - 1}${m.slice(4)}`, sy = seedYearOf(m);
+    yrSel.value = m.slice(0, 4);
+    moSel.value = m.slice(5);
+    const lbl = (x) => `${MONTHS[+x.slice(5) - 1]} ${x.slice(0, 4)}`;
+    const pts = yoyPoints(m);
+    const relOf = new Map(pts.flatMap((p) => p.cs.map((c) => [c.key, p])));
+    const rows = MG.crops.map((c) => ({ c, now: moPt(c.key, m), was: moPt(c.key, prev) })).filter((r) => r.now && r.was);
+    const rankBy = (k) => { const s = [...rows].sort((a, b) => b[k].rovc - a[k].rovc); return new Map(s.map((r, i) => [r.c.key, i + 1])); };
+    const rNow = rankBy("now"), rWas = rankBy("was");
+    rows.sort((a, b) => (relOf.get(b.c.key)?.rel ?? -1e9) - (relOf.get(a.c.key)?.rel ?? -1e9));
+    const known = rows.some((r) => areaOf(r.c.key, sy) != null);
+    const src = rows[0]?.now.src === "trend" ? "trend yield" : "StatCan yield";
+    $("yoy-p").textContent = `Margin over variable costs, $/ac, in ${lbl(m)} (${rows[0]?.now.gy} budget, ${src}) against ${lbl(prev)}. ` +
+      `"vs other crops" is each crop's change less the average change across crops: acres tend to move toward crops gaining on the rest. ` +
+      `${+m.slice(5) <= 5 ? `${lbl(m)} margins feed the ${sy} seeding.` : `${lbl(m)} margins feed the next seeding, ${sy}.`} ` +
+      (known ? `Saskatchewan seeded area for ${sy} shows whether acres followed.` : `StatCan's ${sy} seeded area isn't out yet (seeding intentions in March, the June survey after seeding).`) +
+      ` Sorted by the change against other crops.`;
+    const t = $("yoy-table");
+    t.replaceChildren();
+    const head = t.createTHead(), g = head.insertRow(), h = head.insertRow();
+    g.className = "grp";
+    const groups = [["", 1], ["Margin over variable costs, $/ac", 4], ["Rank of 9", 2], [`SK seeded area, ${sy}`, 2]];
+    for (const [name, span] of groups) { const th = document.createElement("th"); th.colSpan = span; th.textContent = name; if (name) th.className = "sep"; g.appendChild(th); }
+    const cols = ["Crop", lbl(m), lbl(prev), "y/y", "vs other crops", lbl(m).slice(0, 3) + " " + m.slice(2, 4), lbl(prev).slice(0, 3) + " " + prev.slice(2, 4), "M ac", "y/y"];
+    const sepAt = new Set([1, 5, 7]);
+    cols.forEach((n, i) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = n; if (sepAt.has(i)) th.className = "sep"; h.appendChild(th); });
+    const body = t.createTBody();
+    for (const { c, now, was } of rows) {
+      const p = relOf.get(c.key), a = areaOf(c.key, sy), a0 = areaOf(c.key, sy - 1);
+      const cells = [c.label, money(now.rovc), money(was.rovc), moneyChg(now.rovc - was.rovc), moneyChg(p?.rel),
+        String(rNow.get(c.key)), String(rWas.get(c.key)),
+        a == null ? "–" : (a * T_AC_PER_HA / 1e6).toFixed(2), a && a0 ? fmtPct(a / a0 - 1) : "–"];
+      const tr = body.insertRow();
+      tr.tabIndex = 0;
+      tr.addEventListener("click", () => openCrop(c.grain));
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") openCrop(c.grain); });
+      cells.forEach((v, i) => {
+        const td = tr.insertCell();
+        td.textContent = v;
+        if (v.startsWith("−")) td.className = "neg";
+        if (sepAt.has(i)) td.classList.add("sep");
+      });
+    }
+    renderYoyFit(+m.slice(5));
+  }
+  // one bar per calendar month: how well that month's y/y margin change (vs other crops) lined up with next seeding's acres
+  function renderYoyFit(sel) {
+    const fits = MONTHS.map((n, i) => ({ n, mon: i + 1, f: yoyFit(i + 1) }));
+    const ok = fits.filter((x) => x.f);
+    const best = ok.length ? ok.reduce((a, b) => (b.f.r > a.f.r ? b : a)) : null;
+    const s = fits[sel - 1].f;
+    $("yoyfit-p").textContent = `Correlation between each crop's margin change against other crops, year on year at that month, and the change in Saskatchewan seeded area at the next seeding, every year since ${+MG.meta.first_year + 1}. ` +
+      `1 = acres always followed margins, 0 = no relation. ${s ? `${MONTHS[sel - 1]}: r = ${s.r.toFixed(2)} (n = ${s.n}).` : ""} ` +
+      `${best ? `Strongest: ${best.n} (r = ${best.f.r.toFixed(2)}).` : ""} About ten years of history, so treat small differences between months as noise.`;
+    const host = $("ch-yoyfit");
+    host.replaceChildren();
+    const W = host.clientWidth, H = host.clientHeight;
+    if (!W) return;
+    const mg = { l: 36, r: 8, t: 14, b: 22 };
+    const lo = Math.min(0, ...ok.map((x) => x.f.r), -0.2), hi = Math.max(0.2, ...ok.map((x) => x.f.r));
+    const top = Math.ceil(hi * 5) / 5, bot = Math.floor(lo * 5) / 5;
+    const y = (v) => mg.t + ((top - v) / (top - bot)) * (H - mg.t - mg.b);
+    const bw = (W - mg.l - mg.r) / 12;
+    const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Correlation of margin change with next seeding's area change, by month" });
+    svg.style.display = "block";
+    host.appendChild(svg);
+    for (let v = bot; v <= top + 1e-9; v += 0.2) {
+      el("line", { x1: mg.l, x2: W - mg.r, y1: y(v), y2: y(v), stroke: Math.abs(v) < 1e-9 ? css("--axis") : css("--grid") }, svg);
+      svgText(svg, { x: mg.l - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: css("--muted") }, v.toFixed(1).replace("-", "−"));
+    }
+    fits.forEach((x, i) => {
+      const cx = mg.l + i * bw;
+      svgText(svg, { x: cx + bw / 2, y: H - 6, "text-anchor": "middle", "font-size": 11, fill: x.mon === sel ? css("--ink") : css("--muted"), "font-weight": x.mon === sel ? 600 : 400 }, W < 520 ? x.n[0] : x.n);
+      if (!x.f) return;
+      const r = x.f.r, y0 = y(Math.max(0, r)), h = Math.abs(y(r) - y(0));
+      const bar = el("rect", { x: cx + bw * 0.18, y: y0, width: bw * 0.64, height: Math.max(1, h), rx: 2,
+        fill: x.mon === sel ? css("--s1") : css("--other"), tabindex: 0, "aria-label": `${x.n}: r = ${r.toFixed(2)}, n = ${x.f.n}` }, svg);
+      const tip = [{ value: r.toFixed(2), label: "correlation, r", color: x.mon === sel ? css("--s1") : css("--other"), kind: "rect" }, { value: String(x.f.n), label: "crop-years" }];
+      bar.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, `${x.n} margins vs next seeding`, tip));
+      bar.addEventListener("pointerleave", hideTip);
+      bar.addEventListener("focus", () => { const b = bar.getBoundingClientRect(); showTip(b.right, b.top, `${x.n} margins vs next seeding`, tip); });
+      bar.addEventListener("blur", hideTip);
+      bar.addEventListener("click", () => { yoState.month = `${$("yoy-year").value}-${String(x.mon).padStart(2, "0")}`; renderYoy(); });
+    });
+  }
+
   function renderMargins() {
     const sel = $("mrg-year");
     if (!sel.options.length) {
@@ -1015,6 +1158,7 @@
     renderMarginTable();
     renderCalcTable();
     renderMonthly();
+    renderYoy();
     renderMarginPath();
     renderAcres();
     renderMarginHeat();
