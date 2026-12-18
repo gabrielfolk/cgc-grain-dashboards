@@ -77,6 +77,11 @@ HEAD = """<!doctype html>
      questions and stay in sentence case; generated card headlines are sentences too */
   h1, .panel-head h3, .notes > h3 { text-transform: capitalize; }
 
+  /* sections spaced apart, each opened by a thin rule (hidden sections take no space) */
+  .wrap > section, .wrap > footer { padding-top: 40px; border-top: 1px solid var(--border); }
+  .wrap > section > .section-head:first-child { margin-top: 0; }
+  @media (max-width: 640px) { .wrap > section, .wrap > footer { padding-top: 28px; } }
+
   /* the answer under a section's question: one line computed from the data each build */
   .answer { margin: 4px 0 0; font-size: 15px; line-height: 1.45; font-weight: 500; color: var(--ink); max-width: 95ch; }
   .answer:empty { display: none; }
