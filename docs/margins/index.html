@@ -1169,13 +1169,16 @@
     const lbl = (x) => `${MONTHS[+x.slice(5) - 1]} ${x.slice(0, 4)}`;
     const pts = yoyPoints(m);
     const relOf = new Map(pts.flatMap((p) => p.cs.map((c) => [c.key, p])));
-    const rows = MG.crops.map((c) => ({ c, now: moPt(c.key, m), was: moPt(c.key, prev) })).filter((r) => r.now && r.was);
+    // the chosen month in each of the five years before, where there are margins
+    const past = [1, 2, 3, 4, 5].map((i) => `${+m.slice(0, 4) - i}${m.slice(4)}`).filter((x) => moPt(MG.crops[0].key, x));
+    const rows = MG.crops.map((c) => ({ c, now: moPt(c.key, m), was: moPt(c.key, prev), hist: past.map((x) => moPt(c.key, x)?.rovc ?? null) })).filter((r) => r.now && r.was);
     const rankBy = (k) => { const s = [...rows].sort((a, b) => b[k].rovc - a[k].rovc); return new Map(s.map((r, i) => [r.c.key, i + 1])); };
     const rNow = rankBy("now"), rWas = rankBy("was");
     rows.sort((a, b) => (relOf.get(b.c.key)?.rel ?? -1e9) - (relOf.get(a.c.key)?.rel ?? -1e9));
     const known = rows.some((r) => areaOf(r.c.key, sy) != null);
     const src = rows[0]?.now.src === "trend" ? "trend yield" : "StatCan yield";
-    $("yoy-p").textContent = `Margin over variable costs, $/ac, in ${lbl(m)} (${rows[0]?.now.gy} budget, ${src}) against ${lbl(prev)}. ` +
+    $("yoy-p").textContent = `Margin over variable costs, $/ac, in ${lbl(m)} (${rows[0]?.now.gy} budget, ${src}) and in ${MONTHS[+m.slice(5) - 1]} of the ${past.length} years before, each on its own year's budget and the yield known then. ` +
+      `vs 5-yr = this year less the average of those ${past.length} years. ` +
       `"vs other crops" is each crop's change less the average change across crops: acres tend to move toward crops gaining on the rest. ` +
       `${+m.slice(5) <= 5 ? `${lbl(m)} margins feed the ${sy} seeding.` : `${lbl(m)} margins feed the next seeding, ${sy}.`} ` +
       (known ? `Saskatchewan seeded area for ${sy} shows whether acres followed.` : `StatCan's ${sy} seeded area isn't out yet (seeding intentions in March, the June survey after seeding).`) +
@@ -1184,15 +1187,17 @@
     t.replaceChildren();
     const head = t.createTHead(), g = head.insertRow(), h = head.insertRow();
     g.className = "grp";
-    const groups = [["", 1], ["Margin over variable costs, $/ac", 4], ["Rank of 9", 2], [`SK seeded area, ${sy}`, 2]];
+    const groups = [["", 1], [`Margin over variable costs in ${MONTHS[+m.slice(5) - 1]}, $/ac`, 1 + past.length], ["Change, $/ac", 3], ["Rank of 9", 2], [`SK seeded area, ${sy}`, 2]];
     for (const [name, span] of groups) { const th = document.createElement("th"); th.colSpan = span; th.textContent = name; if (name) th.className = "sep"; g.appendChild(th); }
-    const cols = ["Crop", lbl(m), lbl(prev), "y/y", "vs other crops", lbl(m).slice(0, 3) + " " + m.slice(2, 4), lbl(prev).slice(0, 3) + " " + prev.slice(2, 4), "M ac", "y/y"];
-    const sepAt = new Set([1, 5, 7]);
+    const nm = 1 + past.length;
+    const cols = ["Crop", m.slice(0, 4), ...past.map((x) => x.slice(0, 4)), "y/y", "vs 5-yr", "vs other crops", lbl(m).slice(0, 3) + " " + m.slice(2, 4), lbl(prev).slice(0, 3) + " " + prev.slice(2, 4), "M ac", "y/y"];
+    const sepAt = new Set([1, 1 + nm, 4 + nm, 6 + nm]);
     cols.forEach((n, i) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = n; if (sepAt.has(i)) th.className = "sep"; h.appendChild(th); });
     const body = t.createTBody();
-    for (const { c, now, was } of rows) {
+    for (const { c, now, was, hist } of rows) {
       const p = relOf.get(c.key), a = areaOf(c.key, sy), a0 = areaOf(c.key, sy - 1);
-      const cells = [c.label, money(now.rovc), money(was.rovc), moneyChg(now.rovc - was.rovc), moneyChg(p?.rel),
+      const avg5 = hist.length === 5 && hist.every((v) => v != null) ? mean(hist) : null;
+      const cells = [c.label, money(now.rovc), ...hist.map(money), moneyChg(now.rovc - was.rovc), avg5 == null ? "–" : moneyChg(now.rovc - avg5), moneyChg(p?.rel),
         String(rNow.get(c.key)), String(rWas.get(c.key)),
         a == null ? "–" : (a * T_AC_PER_HA / 1e6).toFixed(2), a && a0 ? fmtPct(a / a0 - 1) : "–"];
       const tr = body.insertRow();
