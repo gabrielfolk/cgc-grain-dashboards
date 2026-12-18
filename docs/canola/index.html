@@ -10,9 +10,13 @@
   img { max-width: 100%; }
   [hidden] { display: none !important; }
 
-  /* titles in title case: page, section and chart titles, the reading guide and the notes heading
-     (generated card headlines such as Things To Watch cards are sentences and stay as written) */
-  h1, h2, .panel-head h3, .notes > h3 { text-transform: capitalize; }
+  /* titles in title case: page and chart titles and the notes heading. Section headings (h2) are
+     questions and stay in sentence case; generated card headlines are sentences too */
+  h1, .panel-head h3, .notes > h3 { text-transform: capitalize; }
+
+  /* the answer under a section's question: one line computed from the data each build */
+  .answer { margin: 4px 0 0; font-size: 15px; line-height: 1.45; font-weight: 500; color: var(--ink); max-width: 95ch; }
+  .answer:empty { display: none; }
 
   /* site navigation: sticks to the top, full width, uses each page's own theme tokens */
   .site-nav {
@@ -279,6 +283,7 @@
   .insight .kicker { font: 500 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .insight h3 { font-size: 16px; line-height: 1.3; }
   .insight p { font-size: 13px; color: var(--ink-2); }
+  .subhead { font-size: 16px; margin: 0; }
   .notes { display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
   .notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
   @media (prefers-reduced-motion: no-preference) { .btn { transition: background 0.12s; } }
@@ -317,16 +322,16 @@
     <p class="asof inputs" id="inputs"></p>
   </header>
 
-  <div class="summary" id="summary"></div>
-
   <section aria-labelledby="watch-h">
     <div class="section-head">
       <div>
         <div class="eyebrow" id="watch-eyebrow"></div>
-        <h2 id="watch-h">Things to watch</h2>
-        <p class="sub">The measures furthest from normal this week, picked automatically from the sections below.</p>
+        <h2 id="watch-h">What stands out this week?</h2>
+        <p class="answer" id="watch-answer"></p>
+        <p class="sub">The headline totals, then the measures furthest from normal this week, picked automatically from the sections below.</p>
       </div>
     </div>
+    <div class="summary" id="summary"></div>
     <div class="insights" id="watch"></div>
   </section>
 
@@ -334,7 +339,9 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="flash-eyebrow"></div>
-        <h2 id="flash-h">Weekly flash</h2>
+        <h2 id="flash-h">How did this week compare?</h2>
+        <p class="answer" id="flash-answer"></p>
+        <p class="sub">Weekly flash: this week, crop year to date, last year and the 5-yr average.</p>
       </div>
       <button type="button" class="btn" data-copy="flash-table">Copy table</button>
     </div>
@@ -345,20 +352,18 @@
   <section aria-labelledby="pace-h">
     <div class="section-head">
       <div>
-        <h2 id="pace-h">Pace math</h2>
+        <h2 id="pace-h">Will the crop year match last year?</h2>
+        <p class="answer" id="pace-answer"></p>
         <p class="sub" id="pace-sub"></p>
       </div>
       <button type="button" class="btn" data-copy="pace-table">Copy table</button>
     </div>
     <div class="flash-wrap"><table class="flash" id="pace-table"></table></div>
     <p class="flash-note" id="cover-note"></p>
-  </section>
-
-  <section aria-labelledby="yr-h">
-    <div class="section-head">
+    <div class="section-head" style="margin-top:8px">
       <div>
         <div class="eyebrow" id="yr-eyebrow"></div>
-        <h2 id="yr-h">This crop year, week by week</h2>
+        <h3 id="yr-h" class="subhead">This crop year, week by week</h3>
         <p class="sub">Against the previous five crop years; hover for last year's value.</p>
       </div>
       <div class="seg" role="group" aria-label="Chart mode">
@@ -373,8 +378,9 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="farm-eyebrow"></div>
-        <h2 id="farm-h">Farmer selling</h2>
-        <p class="sub">How fast farmers are delivering this crop, sized to the harvest and ranked against every crop year since 2013-14.</p>
+        <h2 id="farm-h">Are farmers selling faster or slower than usual?</h2>
+        <p class="answer" id="farm-answer"></p>
+        <p class="sub">Deliveries sized to the harvest and ranked against every crop year since 2013-14.</p>
       </div>
     </div>
     <div class="summary" id="farm-tiles" style="--rest:2"></div>
@@ -408,7 +414,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="elev-eyebrow"></div>
-        <h2 id="elev-h">Country elevators</h2>
+        <h2 id="elev-h">Is grain backing up in country elevators?</h2>
+        <p class="answer" id="elev-answer"></p>
         <p class="sub">Grain coming into licensed country elevators from farms against grain going out by rail and truck. When shipments lag deliveries, elevators fill up, which usually means rail or port congestion and weaker basis.</p>
       </div>
     </div>
@@ -431,7 +438,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="port-eyebrow"></div>
-        <h2 id="port-h">Port terminals</h2>
+        <h2 id="port-h">Are the ports keeping up?</h2>
+        <p class="answer" id="port-answer"></p>
         <p class="sub">Rail unloads at port against vessel loadings, how many weeks of exports terminal stocks cover, Thunder Bay shipments before the lakes freeze, and which grades are being shipped.</p>
       </div>
     </div>
@@ -464,7 +472,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="trade-eyebrow"></div>
-        <h2 id="trade-h">Exports to the United States</h2>
+        <h2 id="trade-h">How much goes to the United States?</h2>
+        <p class="answer" id="trade-answer"></p>
         <p class="sub" id="trade-sub"></p>
       </div>
       <button type="button" class="btn" data-copy="trade-table">Copy table</button>
@@ -496,7 +505,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="crush-eyebrow"></div>
-        <h2 id="crush-h">Crush: CGC <span class="lc">vs</span> StatCan</h2>
+        <h2 id="crush-h">Does CGC's crush match StatCan's?</h2>
+        <p class="answer" id="crush-answer"></p>
         <p class="sub" id="crush-sub"></p>
       </div>
       <button type="button" class="btn" data-copy="crush-table">Copy table</button>
@@ -519,7 +529,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="fc-eyebrow"></div>
-        <h2 id="fc-h">Forecast</h2>
+        <h2 id="fc-h">Where will crush and exports end the year?</h2>
+        <p class="answer" id="fc-answer"></p>
         <p class="sub" id="fc-sub"></p>
       </div>
     </div>
@@ -537,7 +548,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow">Since 2013-14</div>
-        <h2 id="hist-h">Past crop years</h2>
+        <h2 id="hist-h">How does this year compare with past years?</h2>
+        <p class="answer" id="hist-answer"></p>
       </div>
       <button type="button" class="btn" id="toggle-table" aria-expanded="false">Show data table</button>
     </div>
@@ -2079,7 +2091,7 @@
     }
     const bucketOf = (t) => t <= 4 ? "1-4" : t <= 8 ? "5-8" : t <= 13 ? "9-13" : t <= 26 ? "14-26" : t <= 39 ? "27-39" : "40-51";
     // one-line verdict per flow, from the backtest numbers below: does the model beat the simple rules?
-    const verdicts = [];
+    const verdicts = [], fcAns = [];
     for (const key of ["crush", "exports"]) {
       const host = $("fc-" + key), f = F.full_year[key], wk = F.weekly[key];
       host.replaceChildren();
@@ -2168,6 +2180,7 @@
         ? `From this point in the year the forecast has been the most accurate of these (±${bucket.combo.toFixed(1)}%).`
         : `From this point in the year, "${methods[0][1]}" alone (${fmtMt(methods[0][2])}) has been more accurate than the forecast: ±${bucket[methods[0][0]].toFixed(1)}% against ±${bucket.combo.toFixed(1)}%.`;
       const gain = mErr < sErr ? Math.round(100 * (1 - mErr / sErr)) : 0;
+      fcAns.push(`${FC[key].label} ${fmtMt(f.forecast)} (80% range ${fmtMt(f.low)} to ${fmtMt(f.high)}, ${fmtPct(pct(f.forecast, f.last_year_actual))} on ${short(lastYr)})`);
       verdicts.push(`${FC[key].label}: next 4 weeks ${gain >= 5 ? `${gain}% better than ${WK_NAMES[simple]}` : `no better than ${WK_NAMES[simple]}`}; full year ${methods[0][0] === "combo" ? "the forecast has been the most accurate from this week" : `"${methods[0][1].toLowerCase()}" has been more accurate from this week`}.`);
       const tw = document.createElement("div");
       tw.className = "fc-base-wrap";
@@ -2177,7 +2190,10 @@
       forecastWeeks(weekly, key, wk.forecast, FC[key].color);
     }
 
-    if (F.current_year === cur && F.origin_week === W_NOW) $("fc-sub").textContent += " " + verdicts.join(" ");
+    if (F.current_year === cur && F.origin_week === W_NOW) {
+      $("fc-sub").textContent += " " + verdicts.join(" ");
+      say("fc-answer", fcAns.join("; ") + ".");
+    }
 
     // accuracy table: full-year mean absolute % error by origin week
     $("acc-p").textContent = `Average full-year forecast error (%) in the backtest, by how far into the crop year the forecast was made. Lower is better. The shaded row is where ${short(cur)} is now.`;
@@ -2269,6 +2285,7 @@
     const swing = Math.sqrt(us.reduce((s, u, i) => s + (u - fit(xs[i])) ** 2, 0) / (n - 2));
     const agree = Math.max(...us.map((u, i) => T.us_reported_kt[i] ? Math.abs(T.us_reported_kt[i] / u - 1) : 0));
     const kt1 = (v) => v.toFixed(1) + " kt";
+    say("trade-answer", `${kt1(us[last])} in ${Y[last]}, ${Math.round(100 * share[last])}% of Canada's ${NAME.toLowerCase()} exports; US imports trend ${b >= 0 ? "+" : "−"}${Math.abs(b).toFixed(1)} kt a year since ${Y[0]}.`);
     $("trade-eyebrow").textContent = `UN Comtrade · ${T.hs_label} · calendar years ${Y[0]}–${Y[last]}`;
     $("trade-sub").textContent = `All of Canada's ${NAME.toLowerCase()} exports by destination, from customs records, including what moves straight from processors by truck and rail, which CGC's weekly data does not see. Thousand tonnes per calendar year.`;
     $("trade-ch-p").textContent = "Thousand tonnes per calendar year. The label is the US share.";
@@ -2388,6 +2405,7 @@
     const fullGaps = years.map((r) => r.g).filter((g) => g != null);
     const lo = Math.min(...fullGaps), hi = Math.max(...fullGaps), med = fullGaps.slice().sort((p, q) => p - q)[Math.floor(fullGaps.length / 2)];
     const first = years.length ? years[years.length - 1].label : null;
+    if (twelve.g != null) say("crush-answer", `${twelve.g > hi ? "Less than usual, the gap is wider" : twelve.g < lo ? "More closely than usual" : "Within the usual gap"}: StatCan counts ${pct(Math.abs(twelve.g))} ${twelve.g >= 0 ? "more" : "less"} than CGC over the 12 months to ${mlab(M[both])}; the usual full-year gap is ${pct(med)} (range ${pct(lo)} to ${pct(hi)}).`);
 
     $("crush-eyebrow").textContent = `StatCan ${C.table} · ${mlab(M[0])} to ${mlab(M[both])} · kt a month`;
     $("crush-sub").textContent = `CGC counts canola crushed by licensed processors in the four western provinces, week by week. StatCan surveys every oilseed crushing plant in Canada each month. CGC's weeks are put on calendar months by day. Gap = (StatCan − CGC) ÷ StatCan.`;
@@ -2480,6 +2498,70 @@
   if (META.forecast) fetch("forecast.json").then((r) => r.ok ? r.json() : null).then((F) => { if (F) { FORECAST = F; renderForecast(F); } }).catch(() => {});
 
   // ---------- controls + boot ----------
+  // ---------- answers: one line under each section's question, computed from the data ----------
+  const say = (id, text) => { const e = $(id); if (e) e.textContent = text; };
+  // "12% ahead of" / "8% behind" / "in line with" (within 3%)
+  // weekly rates and small amounts in kt (as the weekly tables are); large totals in the page unit
+  const ktS = (v) => v == null || !isFinite(v) ? "–" : Math.abs(v) >= 1000 ? fmtKt(v) : (Math.abs(v) >= 10 ? Math.round(v).toLocaleString() : v.toFixed(1)) + " kt";
+  const vsWord = (p) => p == null || !isFinite(p) ? "–" : Math.abs(p) < 0.03 ? "in line with" : `${Math.abs(Math.round(100 * p))}% ${p > 0 ? "ahead of" : "behind"}`;
+  function renderAnswers() {
+    const toDate = (key) => {
+      const s = series[key](cur), w = lastWeek(s, W_NOW), now = at(s, w);
+      return { now, w, p5: pct(now, mean(ref.map((r) => at(series[key](r), w)))), ly: pct(now, at(series[key](lastYr), w)),
+        wk: at(diff(s), w), a4: mean(diff(s).slice(Math.max(0, w - 4), w)) };
+    };
+    const h = toDate(HERO.key), d = toDate("deliveries");
+    const heroL = HERO.label.toLowerCase();
+
+    // what stands out
+    say("watch-answer", `${HERO.label} ${fmtKt(h.now)} so far, ${vsWord(h.p5)} the 5-yr average; farmer deliveries ${fmtKt(d.now)}, ${vsWord(d.p5)} it.`);
+
+    // this week against the recent pace
+    const wkTxt = (x, label) => x.wk == null ? null : `${label} ${ktS(x.wk)} (4-wk avg ${ktS(x.a4)}${x.a4 > 0 ? `, ${fmtPct(x.wk / x.a4 - 1)}` : ""})`;
+    say("flash-answer", `Week ${W_NOW}: ` + [wkTxt(d, "deliveries"), wkTxt(h, heroL)].filter(Boolean).join("; ") + ".");
+
+    // can the crop year reach last year's total?
+    const paceOf = (key) => {
+      const c = series[key](cur), w = lastWeek(c, W_NOW), cy = at(c, w), ly = finalOf(series[key](lastYr));
+      const need = (ly - cy) / (WEEKS - w), a4 = mean(diff(c).slice(Math.max(0, w - 4), w));
+      return { ly, need, a4 };
+    };
+    const ph = paceOf(HERO.key);
+    say("pace-answer", ph.need <= 0
+      ? `${HERO.label} have already passed last year's ${fmtKt(ph.ly)}.`
+      : `${ph.a4 >= ph.need ? "On track" : "Behind"}: ${heroL} must average ${ktS(ph.need)}/wk to match last year's ${fmtKt(ph.ly)}; the last 4 weeks averaged ${ktS(ph.a4)}/wk.`);
+
+    // farmer selling, sized to the crop
+    const sz = sizedPace();
+    const rk = years.map((y) => ({ y, v: at(series.deliveries(y), W_NOW) })).filter((r) => r.v != null).sort((a, b) => b.v - a.v);
+    const rank = rk.findIndex((r) => r.y === cur) + 1;
+    const rankTxt = rank ? `${ordinal(rank)} of ${rk.length} crop years at this week` : "";
+    say("farm-answer", sz
+      ? `${Math.abs(sz.sized) < 0.03 ? "About normal" : sz.sized > 0 ? "Faster than usual" : "Slower than usual"}: ${(100 * sz.share).toFixed(1)}% of the ${cur.slice(0, 4)} crop delivered by week ${W_NOW}, against ${(100 * sz.normal).toFixed(1)}% normally (${rankTxt}).`
+      : `Deliveries ${vsWord(d.p5)} the 5-yr average (${rankTxt}); no StatCan crop estimate to size them against yet.`);
+
+    // country elevators
+    const E = elevStats();
+    if (E.cNow != null && E.c5) {
+      const r = E.cNow / E.c5 - 1;
+      say("elev-answer", `${r > 0.15 ? "Yes" : r < -0.15 ? "No, elevators are running lean" : "No more than usual"}: stocks cover ${E.cNow.toFixed(1)} weeks of shipments against ${E.c5.toFixed(1)} normally; net build since Aug 1 ${E.bNow >= 0 ? "+" : "−"}${ktS(Math.abs(E.bNow))} (5-yr ${E.b5 >= 0 ? "+" : "−"}${ktS(Math.abs(E.b5))}).`);
+    }
+
+    // port terminals
+    if (!$("port-section").hidden) {
+      const P = portStats();
+      if (P.cover.now != null && P.cover.avg) {
+        const r = P.cover.now / P.cover.avg - 1;
+        const gap = P.gap.now != null ? `; Pacific receipts ${P.gap.now >= 0 ? "ahead of" : "behind"} exports by ${ktS(Math.abs(P.gap.now))} since Aug 1 (5-yr ${P.gap.avg >= 0 ? "+" : "−"}${ktS(Math.abs(P.gap.avg))})` : "";
+        say("port-answer", `${r > 0.15 ? "Grain is building at port" : r < -0.15 ? "Ports are running lean" : "Yes"}: terminal stocks cover ${P.cover.now.toFixed(1)} weeks of exports against ${P.cover.avg.toFixed(1)} normally${gap}.`);
+      }
+    }
+
+    // past crop years: where this year ranks, and how last year ended
+    const endLy = finalOf(series.stocks(lastYr)), endAvg = mean(ref.map((r) => finalOf(series.stocks(r))));
+    say("hist-answer", `${HERO.label} to date rank ${ordinal(years.map((y) => at(series[HERO.key](y), h.w)).filter((v) => v != null).sort((a, b) => b - a).indexOf(h.now) + 1)} of ${years.length} crop years; deliveries ${rankTxt.replace(" crop years at this week", "")}. ${short(lastYr)} ended with ${fmtKt(endLy)} in commercial stocks (5-yr avg ${fmtKt(endAvg)}).`);
+  }
+
   function setMode(m) {
     state.mode = m;
     $("mode-cum").setAttribute("aria-pressed", m === "cum");
@@ -2529,6 +2611,7 @@
   renderCrush();
   renderWatch();
   renderHistory();
+  renderAnswers();
 
   const rerender = () => { renderYear(); renderFarm(); renderProvWeek(); renderElev(); renderPorts(); renderTrade(); renderCrush(); renderHistory(); if (FORECAST) renderForecast(FORECAST); };
   let rt;

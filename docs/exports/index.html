@@ -10,9 +10,13 @@
   img { max-width: 100%; }
   [hidden] { display: none !important; }
 
-  /* titles in title case: page, section and chart titles, the reading guide and the notes heading
-     (generated card headlines such as Things To Watch cards are sentences and stay as written) */
-  h1, h2, .panel-head h3, .notes > h3 { text-transform: capitalize; }
+  /* titles in title case: page and chart titles and the notes heading. Section headings (h2) are
+     questions and stay in sentence case; generated card headlines are sentences too */
+  h1, .panel-head h3, .notes > h3 { text-transform: capitalize; }
+
+  /* the answer under a section's question: one line computed from the data each build */
+  .answer { margin: 4px 0 0; font-size: 15px; line-height: 1.45; font-weight: 500; color: var(--ink); max-width: 95ch; }
+  .answer:empty { display: none; }
 
   /* site navigation: sticks to the top, full width, uses each page's own theme tokens */
   .site-nav {
@@ -304,6 +308,7 @@
   #tip .tip-row.em span:last-child { color: var(--ink); font-weight: 500; }
 
   svg text { font-family: var(--sans); }
+  .subhead { font-size: 16px; margin: 0; }
   .notes { display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
   .notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
   @media (prefers-reduced-motion: no-preference) { .btn { transition: border-color 0.12s, background 0.12s, color 0.12s; } }
@@ -354,15 +359,13 @@
   </header>
 
   <section aria-labelledby="ins-h">
-    <div class="section-head"><div><div class="eyebrow" id="ins-eyebrow"></div><h2 id="ins-h">What stands out</h2></div></div>
+    <div class="section-head"><div><div class="eyebrow" id="ins-eyebrow"></div><h2 id="ins-h">Do CGC's export figures match StatCan's customs count?</h2>
+      <p class="answer" id="ins-answer"></p></div></div>
     <div class="insights" id="insights"></div>
-  </section>
-
-  <section aria-labelledby="flash-h">
-    <div class="section-head">
+    <div class="section-head" style="margin-top:8px">
       <div>
         <div class="eyebrow" id="flash-eyebrow"></div>
-        <h2 id="flash-h">Flash: StatCan <span class="lc">vs</span> CGC by crop</h2>
+        <h3 id="flash-h" class="subhead">StatCan against CGC by crop, for the month picked</h3>
       </div>
       <div class="ctrls">
         <label class="sel"><span class="muted">Month</span> <select id="month" class="btn"></select></label>
@@ -377,7 +380,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="crop-eyebrow"></div>
-        <h2 id="crop-h">Month by month</h2>
+        <h2 id="crop-h">How does the gap move month to month?</h2>
+        <p class="answer" id="crop-answer"></p>
         <p class="sub" id="crop-sub"></p>
       </div>
       <div class="ctrls">
@@ -399,7 +403,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="dest-eyebrow"></div>
-        <h2 id="dest-h">By destination country</h2>
+        <h2 id="dest-h">Which destinations drive the gap?</h2>
+        <p class="answer" id="dest-answer"></p>
         <p class="sub" id="dest-sub"></p>
       </div>
       <div class="ctrls">
@@ -420,7 +425,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="hist-eyebrow"></div>
-        <h2 id="hist-h">The gap by crop year</h2>
+        <h2 id="hist-h">Is the gap growing or shrinking?</h2>
+        <p class="answer" id="hist-answer"></p>
         <p class="sub" id="hist-sub"></p>
       </div>
     </div>
@@ -573,6 +579,10 @@
     }
   }
 
+  // the answer under a section's question
+  const say = (id, text) => { const e = $(id); if (e) e.textContent = text; };
+  const moreLess = (g) => `${pct0(Math.abs(g))} ${g >= 0 ? "more" : "less"}`;
+
   // ---------- flash: one month, every crop ----------
   function flashRow(k, i) {
     const cy = cyOf(M[i]), a = idx[`${cy}-08`] ?? 0, n = i - a;  // crop year starts in August
@@ -602,6 +612,26 @@
       r.title.yg = `Outside the range of the same months in the previous ${YB} years (${pct0(r.lo)} to ${pct0(r.hi)})`;
     }
     return r;
+  }
+  function renderTopAnswers() {
+    const i = idx[BOTH], cy = cyOf(BOTH), a = idx[`${cy}-08`] ?? 0, n = i - a;
+    const rows = CROPS.map((c) => flashRow(c.key, i)).filter((r) => r.ys != null && r.yc != null);
+    const S0 = rows.reduce((t, r) => t + r.ys, 0), C0 = rows.reduce((t, r) => t + r.yc, 0), g0 = gap(S0, C0);
+    const big = [...rows].sort((x, y) => (y.ys - y.yc) - (x.ys - x.yc)).slice(0, 2);
+    const odd = rows.filter((r) => r.cls.yg);
+    say("ins-answer", `${Math.abs(g0) < 0.05 ? "Closely" : "Not fully"}: from August to ${mlab(BOTH)}, StatCan counts ${kt(S0 - C0)} kt more exports than CGC across ${rows.length} crops (${pct0(g0)} of its count), mostly grain leaving by truck and rail. ` +
+      `Largest gaps: ${big.map((r) => `${r.label.toLowerCase()} ${ktChg(r.ys - r.yc)} kt`).join(", ")}.` + (odd.length ? ` ${odd.length} crop${odd.length > 1 ? "s are" : " is"} outside the usual range for these months.` : ""));
+    const past = [];
+    for (let y = 1; y <= YB; y++) {
+      const ha = idx[`${cy - y}-08`];
+      if (ha == null) continue;
+      const ss = CROPS.reduce((t, c) => t + (sum(c.key, "sc", ha, ha + n) || 0), 0), cc = CROPS.reduce((t, c) => t + (sum(c.key, "cgc", ha, ha + n) || 0), 0);
+      if (ss > 0) past.push(gap(ss, cc));
+    }
+    if (past.length >= 3) {
+      const avg = mean(past), lo = Math.min(...past), hi = Math.max(...past);
+      say("hist-answer", `${g0 > hi ? "Growing" : g0 < lo ? "Shrinking" : "Steady"}: across all crops the gap is ${pct0(g0)} of StatCan's count from August to ${mlab(BOTH)}, against ${pct0(avg)} on average for the same months of the previous ${past.length} crop years (range ${pct0(lo)} to ${pct0(hi)}).`);
+    }
   }
   function renderFlash() {
     const i = idx[state.month], m = state.month, cy = cyOf(m);
@@ -677,6 +707,11 @@
     const k = state.crop;
     const last = M.length - 1, first = Math.max(0, last - 35);
     $("crop-eyebrow").textContent = `${label[k]} · ${mlab(M[first])} to ${mlab(M[last])} · kt a month`;
+    {
+      const r = flashRow(k, idx[BOTH]);
+      if (r.tg != null) say("crop-answer", `${label[k]}: StatCan counted ${moreLess(r.tg)} than CGC over the 12 months to ${mlab(BOTH)}` +
+        (r.yg != null ? `, and ${moreLess(r.yg)} this crop year to date${r.avg != null ? `, against ${pct0(r.avg)} usually for these months` : ""}.` : "."));
+    }
     $("crop-sub").textContent = `StatCan's customs count (left bar) against CGC's monthly report (right bar), ${DEST[state.dest][2]}. Single months swing with timing; the dots are the 12-month gap.`;
     legend($("leg-month"), [{ label: "StatCan (customs)", color: "--s1", kind: "rect" }, { label: "CGC", color: "--s2", kind: "rect" }, { label: "12-month gap, right axis", color: "--ink", kind: "line" }]);
     const host = $("ch-month");
@@ -755,6 +790,10 @@
       const sm = (key) => others.reduce((t, r) => t + (r[key] || 0), 0);
       rest = { name: `Other destinations (${others.length})`, s: sm("s"), c: sm("c"), sl: sm("sl"), cl: sm("cl"), cls: "sub" };
       rest.d = rest.s - rest.c; rest.g = gap(rest.s, rest.c); rest.sy = yy(rest.s, rest.sl); rest.cy = yy(rest.c, rest.cl); rest.sh = rest.s / totS;
+    }
+    {
+      const top = rows.filter((r) => r.d != null).sort((x, y) => y.d - x.d)[0], tg = totS - totC;
+      if (top && tg) say("dest-answer", `${label[k]}, ${periodLab(p)}: ${top.name} accounts for the largest gap, ${ktChg(top.d)} kt (StatCan ${kt(top.s)} kt, CGC ${kt(top.c ?? 0)} kt), ${top.d > tg ? `more than the whole ${ktChg(tg)} kt gap, as CGC counts more than StatCan to other destinations (${ktChg(tg - top.d)} kt)` : `${Math.round(100 * top.d / tg)}% of the ${ktChg(tg)} kt total gap`}.`);
     }
     const tot = { name: "All destinations", s: totS, c: totC, d: totS - totC, g: gap(totS, totC), sh: 1, sy: yy(totS, totSL), cy: yy(totC, totCL), cls: "total" };
     const P = (v) => fmtPct(v), K = (v) => kt(v);
@@ -889,7 +928,7 @@
   $("asof").textContent = `StatCan customs exports to ${mlab(D.meta.statcan_last)} · CGC monthly exports to ${mlab(D.meta.cgc_last)} · monthly from ${mlab(M[0])}`;
   $("inputs").textContent = (D.meta.inputs || []).length ? "Inputs: " + D.meta.inputs.join(" · ") : "";
   $("gen").textContent = `Built ${D.meta.generated} by src/exports_data.py.`;
-  const renderAll = () => { renderInsights(); renderFlash(); renderMonths(); renderDest(); renderHist(); };
+  const renderAll = () => { renderInsights(); renderFlash(); renderMonths(); renderDest(); renderHist(); renderTopAnswers(); };
   renderAll();
 
   let rt;

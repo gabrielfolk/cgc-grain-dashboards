@@ -10,9 +10,13 @@
   img { max-width: 100%; }
   [hidden] { display: none !important; }
 
-  /* titles in title case: page, section and chart titles, the reading guide and the notes heading
-     (generated card headlines such as Things To Watch cards are sentences and stay as written) */
-  h1, h2, .panel-head h3, .notes > h3 { text-transform: capitalize; }
+  /* titles in title case: page and chart titles and the notes heading. Section headings (h2) are
+     questions and stay in sentence case; generated card headlines are sentences too */
+  h1, .panel-head h3, .notes > h3 { text-transform: capitalize; }
+
+  /* the answer under a section's question: one line computed from the data each build */
+  .answer { margin: 4px 0 0; font-size: 15px; line-height: 1.45; font-weight: 500; color: var(--ink); max-width: 95ch; }
+  .answer:empty { display: none; }
 
   /* site navigation: sticks to the top, full width, uses each page's own theme tokens */
   .site-nav {
@@ -285,7 +289,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="dm-eyebrow"></div>
-        <h2 id="dm-h">Feed estimate by commodity</h2>
+        <h2 id="dm-h">How much grain goes to feed this year?</h2>
+        <p class="answer" id="dm-answer"></p>
         <p class="sub" id="dm-sub"></p>
       </div>
       <button type="button" class="btn" data-copy="dm-table">Copy table</button>
@@ -307,7 +312,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="how-eyebrow"></div>
-        <h2 id="how-h">How the estimate is built</h2>
+        <h2 id="how-h">How is the estimate built?</h2>
+        <p class="answer" id="how-answer"></p>
         <p class="sub">1. Animals set the grain energy needed. 2. Price and supply split it across grains. 3. Corn is split into Canadian-grown and US.</p>
       </div>
     </div>
@@ -365,7 +371,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="hist-est-eyebrow"></div>
-        <h2 id="hist-est-h">Feed estimate by crop year</h2>
+        <h2 id="hist-est-h">How does the estimate compare with StatCan?</h2>
+        <p class="answer" id="hist-est-answer"></p>
         <p class="sub" id="hist-est-sub"></p>
       </div>
       <button type="button" class="btn" data-copy="hist-est-table">Copy table</button>
@@ -386,7 +393,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="meal-eyebrow"></div>
-        <h2 id="meal-h">Protein meals: soybean and canola meal</h2>
+        <h2 id="meal-h">How much protein meal is fed?</h2>
+        <p class="answer" id="meal-answer"></p>
         <p class="sub" id="meal-sub"></p>
       </div>
       <button type="button" class="btn" data-copy="meal-table">Copy table</button>
@@ -733,11 +741,23 @@
     note(t4, `StatCan's residual: also carries waste, dockage and balancing error. ${short(cur)} figure due December, March and July.${cornStar(scYear) ? " Corn estimated until August is out." : ""}`);
   }
 
+  // the answer under a section's question
+  const say = (id, text) => { const e = $(id); if (e) e.textContent = text; };
+
   // ---------- 0. the estimate by commodity ----------
   function renderDemand() {
     const cy = cur, meta = DM[cy].meta;
     $("dm-eyebrow").textContent = `Model · ${short(cy)} · thousand tonnes`;
     $("dm-sub").textContent = `Feed use this crop year by grain and region. StatCan's last complete year for reference.`;
+    {
+      const t = dmTot(cy, "canada");
+      const top = [...GR.slice(0, 4), CORN_CA, CORN_US].map((g) => [g, dmv(cy, "canada", g.key)]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3)
+        .map(([g, v]) => `${g.key === "corn_ca" ? "Canadian corn" : g.key === "corn_us" ? "US corn" : g.label.replace(" (ex-durum)", "").toLowerCase()} ${fmtKt(v)}`);
+      say("dm-answer", `${(t / 1000).toFixed(1)} Mt in ${short(cy)}, ${fmtPct(pct(t, dmTot(ly, "canada")))} on ${short(ly)} and ${fmtPct(pct(t, dmAvg(cy, "canada")))} on the 5-yr average. Largest: ${top.join(", ")}.`);
+      // 2. how it is built: what the animals need, then the mix
+      const eg = REG.map((r) => `${r.key === "west" ? "West" : "East"} ${fmtPct(DM[cy].beq_gross[r.key] / DM[ly].beq_gross[r.key] - 1)}`).join(", ");
+      say("how-answer", `Livestock numbers set how much grain energy is needed (${eg} on ${short(ly)}); prices and supply then split it across barley, wheat, oats and corn.`);
+    }
     const head = ["Thousand tonnes", `${short(cy)} Canada`, "Range", "West", "East", short(ly), "y/y", "5-yr avg", "vs 5-yr", `Model ${short(scYear)}`, `StatCan ${short(scYear)}`, "StatCan − model"];
     const row = (g, cls, label) => {
       const now = dmv(cy, "canada", g.key), last = dmv(ly, "canada", g.key), a5 = dmAvg(cy, "canada", g.key);
@@ -876,6 +896,14 @@
     const elevTxt = (cy) => { const v = elev(cy); return v == null ? "–" : n1(v) + (cy === cur ? ` (wk ${CGCF.week[cy]})` : ""); };
     $("hist-est-eyebrow").textContent = `Model · ${short(dmYears[0])} to ${short(cur)} · kt`;
     $("hist-est-sub").textContent = `The model every crop year, next to StatCan's residual (which also carries waste, dockage and balancing error).`;
+    {
+      const yrs = dmYears.filter((y) => residual(y, "canada") != null);
+      if (yrs.length) {
+        const gaps = yrs.map((y) => residual(y, "canada") - dmTot(y, "canada")), g = mean(gaps);
+        const lastG = gaps[gaps.length - 1];
+        say("hist-est-answer", `StatCan's figure has averaged ${fmtKt(Math.abs(g))} ${g >= 0 ? "above" : "below"} the model over ${yrs.length} crop years (${short(yrs[0])} to ${short(scYear)}); in ${short(scYear)} it was ${fmtKt(Math.abs(lastG))} ${lastG >= 0 ? "above" : "below"}. StatCan's number is a residual that also carries waste and dockage.`);
+      }
+    }
     $("hist-est-ch-h").textContent = `Model versus StatCan: ${pick.label}`;
     const w = REG[0], e = REG[1];
     legend($("leg-hist-est"), [{ label: "Model, West", color: w.color, kind: "rect" }, { label: "Model, East", color: e.color, kind: "rect" }, ...(byOrigin ? [] : [{ label: "StatCan, Canada", kind: "mark" }]), { label: "Model range", kind: "line", color: "var(--ink-2)" }]);
@@ -926,7 +954,8 @@
     $("meal-eyebrow").textContent = `Model · ${short(cy)} · thousand tonnes`;
     const tot = mealv(cy, "canada", "meals"), soy = mealv(cy, "canada", "soymeal"), can = mealv(cy, "canada", "canolameal");
     const ya = apYear("meals"), gap = ya ? pct(mealv(ya, "canada", "meals"), apparent(ya, "meals")) : null;
-    $("meal-sub").textContent = `${short(cy)}: ${fmtKt(soy)} of soybean meal and ${fmtKt(can)} of canola meal fed, ${fmtKt(tot)} in all.` +
+    say("meal-answer", `${fmtKt(tot)} in ${short(cy)}: ${fmtKt(soy)} of soybean meal and ${fmtKt(can)} of canola meal, ${fmtPct(pct(tot, mealv(ly, "canada", "meals")))} on ${short(ly)}.`);
+    $("meal-sub").textContent = `Soybean and canola meal fed to livestock, by region.` +
       (ya ? ` In ${short(ya)} the model was ${fmtPct(gap)} against apparent domestic use, which also counts pet food and other non-feed use.` : "");
     const row = (k, label, cls, color) => {
       const now = mealv(cy, "canada", k), last = mealv(ly, "canada", k), g = mealv(cy, "canada", k, true), y = apYear(k);

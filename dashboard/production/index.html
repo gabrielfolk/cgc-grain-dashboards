@@ -220,6 +220,7 @@
   #tip .tip-row.em span:last-child { color: var(--ink); font-weight: 500; }
 
   svg text { font-family: var(--sans); }
+  .subhead { font-size: 16px; margin: 0; }
   .notes { display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
   .notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
   @media (prefers-reduced-motion: no-preference) { .btn { transition: border-color 0.12s, background 0.12s, color 0.12s; } }
@@ -243,15 +244,13 @@
   </header>
 
   <section aria-labelledby="ins-h">
-    <div class="section-head"><div><div class="eyebrow" id="ins-eyebrow"></div><h2 id="ins-h">What changed</h2></div></div>
+    <div class="section-head"><div><div class="eyebrow" id="ins-eyebrow"></div><h2 id="ins-h">What changed in StatCan's latest estimate?</h2>
+      <p class="answer" id="ins-answer"></p></div></div>
     <div class="insights" id="insights"></div>
-  </section>
-
-  <section aria-labelledby="flash-h">
-    <div class="section-head">
+    <div class="section-head" style="margin-top:8px">
       <div>
         <div class="eyebrow" id="flash-eyebrow"></div>
-        <h2 id="flash-h">Flash: latest estimate by crop</h2>
+        <h3 id="flash-h" class="subhead">Latest estimate by crop</h3>
       </div>
       <div class="ctrls">
         <label class="sel"><span class="muted">Region</span> <select id="geo" class="btn"></select></label>
@@ -266,7 +265,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="dec-eyebrow"></div>
-        <h2 id="dec-h">Area or yield?</h2>
+        <h2 id="dec-h">Was it area or yield?</h2>
+        <p class="answer" id="dec-answer"></p>
         <p class="sub" id="dec-sub"></p>
       </div>
       <div class="seg" role="group" aria-label="Compare with">
@@ -278,13 +278,10 @@
       <div class="legend" id="leg-dec"></div>
       <div class="chart" id="ch-dec"></div>
     </div>
-  </section>
-
-  <section aria-labelledby="prov-h">
-    <div class="section-head">
+    <div class="section-head" style="margin-top:8px">
       <div>
         <div class="eyebrow" id="prov-eyebrow"></div>
-        <h2 id="prov-h">Where the revision came from</h2>
+        <h3 id="prov-h" class="subhead">Where the revision came from, by province</h3>
         <p class="sub" id="prov-sub"></p>
       </div>
       <div class="seg" role="group" aria-label="Units">
@@ -302,7 +299,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="hist-eyebrow"></div>
-        <h2 id="hist-h">How far estimates move</h2>
+        <h2 id="hist-h">How much could the estimate still move?</h2>
+        <p class="answer" id="hist-answer"></p>
         <p class="sub" id="hist-sub"></p>
       </div>
       <div class="seg" role="group" aria-label="Revision">
@@ -787,7 +785,35 @@
   $("asof").textContent = `${H} harvest · ${curRel.release}, released ${day(curRel.released)} · previous estimate: ${prevRel.release}, ${day(prevRel.released)}`;
   $("inputs").textContent = (D.meta.inputs || []).length ? "Inputs: " + D.meta.inputs.join(" · ") : "";
   $("gen").textContent = `Built ${D.meta.generated} from the ${curRel.release} of ${day(curRel.released)}.`;
-  const renderAll = () => { renderInsights(); renderFlash(); renderDec(); renderProv(); renderHist(); renderPath(); };
+
+  // ---------- answers: one line under each section's question, computed from the data ----------
+  function renderAnswers() {
+    const say = (id, text) => { const e = $(id); if (e) e.textContent = text; };
+    const rows = flashRows("Canada");
+    // 1. the biggest moves since the previous release, and how many were larger than usual
+    const moved = rows.filter((r) => r.dPrevKt != null).sort((a, b) => Math.abs(b.dPrevKt) - Math.abs(a.dPrevKt));
+    const unusual = rows.filter((r) => r.typ != null && r.dPrev != null && Math.abs(r.dPrev) > r.typ);
+    if (moved.length >= 2) say("ins-answer", `Against the ${prevRel.release} estimate: ${moved.slice(0, 3).map((r) => `${r.label.toLowerCase()} ${ktChg(r.dPrevKt)} kt (${fmtPct(r.dPrev)})`).join(", ")}. ` +
+      `${unusual.length ? `${unusual.length} of ${rows.length} crops moved more than they usually do by November.` : "No crop moved more than it usually does."}`);
+    // 2. area or yield, against last year (Canada)
+    const dec = decRows("Canada", "yy");
+    if (dec.length) {
+      const byYield = dec.filter((r) => Math.abs(r.yld) > Math.abs(r.area));
+      const big = [...dec].sort((a, b) => Math.abs(b.tot) - Math.abs(a.tot))[0];
+      say("dec-answer", `${byYield.length > dec.length / 2 ? "Mostly yield" : byYield.length < dec.length / 2 ? "Mostly area" : "Both"}: against the ${LY} harvest, yield drove the change for ${byYield.length} of ${dec.length} crops. ` +
+        `Largest change: ${big.label.toLowerCase()} ${fmtPct(big.tot)} (area ${fmtPct(big.area)}, yield ${fmtPct(big.yld)}).`);
+    }
+    // 3. how much further: November to final once the November survey is out, else the usual move to November
+    const isNov = curRel.released.slice(5, 7) === NOV;
+    const usual = rows.map((r) => ({ r, v: isNov ? r.fin : r.typ })).filter((x) => x.v != null).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+    if (usual.length) {
+      const med = median(usual.map((x) => Math.abs(x.v)));
+      say("hist-answer", isNov
+        ? `Not much: from the November survey to the final figure, the median revision is ${(100 * med).toFixed(1)}% across crops; the largest usual revision is ${usual[0].r.label.toLowerCase()}'s, ${fmtPct(usual[0].v)}.`
+        : `The November survey usually moves a crop by ${(100 * med).toFixed(1)}% (median across crops) from the last in-season estimate; ${usual[0].r.label.toLowerCase()} moves the most, typically ${(100 * Math.abs(usual[0].v)).toFixed(1)}%.`);
+    }
+  }
+  const renderAll = () => { renderInsights(); renderFlash(); renderDec(); renderProv(); renderHist(); renderPath(); renderAnswers(); };
   renderAll();
 
   let rt;

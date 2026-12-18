@@ -73,9 +73,13 @@ HEAD = """<!doctype html>
   img { max-width: 100%; }
   [hidden] { display: none !important; }
 
-  /* titles in title case: page, section and chart titles, the reading guide and the notes heading
-     (generated card headlines such as Things To Watch cards are sentences and stay as written) */
-  h1, h2, .panel-head h3, .notes > h3 { text-transform: capitalize; }
+  /* titles in title case: page and chart titles and the notes heading. Section headings (h2) are
+     questions and stay in sentence case; generated card headlines are sentences too */
+  h1, .panel-head h3, .notes > h3 { text-transform: capitalize; }
+
+  /* the answer under a section's question: one line computed from the data each build */
+  .answer { margin: 4px 0 0; font-size: 15px; line-height: 1.45; font-weight: 500; color: var(--ink); max-width: 95ch; }
+  .answer:empty { display: none; }
 
   /* site navigation: sticks to the top, full width, uses each page's own theme tokens */
   .site-nav {

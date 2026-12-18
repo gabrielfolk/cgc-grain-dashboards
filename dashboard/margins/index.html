@@ -251,7 +251,9 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="flash-eyebrow"></div>
-        <h2 id="flash-h">Weekly flash: margins and deliveries</h2>
+        <h2 id="flash-h">Which crops pay best right now?</h2>
+        <p class="answer" id="flash-answer"></p>
+        <p class="sub">Weekly flash: each crop's margin at the latest Saskatchewan farm price, with how fast it is being delivered.</p>
       </div>
       <button type="button" class="btn" data-copy="flash-table">Copy table</button>
     </div>
@@ -263,7 +265,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="mrg-eyebrow"></div>
-        <h2 id="mrg-h">The incentive: margins by crop</h2>
+        <h2 id="mrg-h">What does an acre of each crop earn?</h2>
+        <p class="answer" id="mrg-answer"></p>
         <p class="sub">What an acre of each crop earns at Saskatchewan farm prices, net of the province's variable costs. April prices show the economics at seeding; August prices show them at harvest, when the crop is marketed.</p>
       </div>
       <div class="ctrls">
@@ -286,6 +289,23 @@
     <p class="flash-note" id="calc-note"></p>
     <div class="two">
       <div class="panel wide">
+        <div class="panel-head"><h3 id="mheat-h">Margin over variable costs, every year</h3><p id="mheat-p"></p></div>
+        <div class="table-wrap" style="padding:10px;border:0" id="mheat"></div>
+        <div class="scale"><span>−$300/ac</span><span class="scale-bar"></span><span>+$300/ac</span><span class="muted">· $0 is the midpoint</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="monthly-q">
+    <div class="section-head">
+      <div>
+        <h2 id="monthly-q">How are margins moving month to month?</h2>
+        <p class="answer" id="monthly-answer"></p>
+        <p class="sub">Every crop's margin over variable costs at each month's farm price, so you can see which crops are pulling ahead.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel wide">
         <div class="section-head" style="margin:0">
           <div class="panel-head"><h3 id="monthly-h">Margin month by month, by crop</h3><p id="monthly-p"></p></div>
           <div class="seg" role="group" aria-label="Time range">
@@ -296,6 +316,18 @@
         <div class="legend mo-legend" id="leg-monthly"></div>
         <div class="chart" id="ch-monthly" style="height:300px"></div>
       </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="yoy-q">
+    <div class="section-head">
+      <div>
+        <h2 id="yoy-q">Which crops are gaining on the rest, and will acres follow?</h2>
+        <p class="answer" id="yoy-answer"></p>
+        <p class="sub">Acres tend to move toward crops whose margin rises against the others. Compare any month with the same month in earlier years, see which month has lined up best with next seeding's acres, and check April margins against the acres that followed.</p>
+      </div>
+    </div>
+    <div class="two">
       <div class="panel wide">
         <div class="section-head" style="margin:0">
           <div class="panel-head"><h3 id="yoy-h">Margins year on year at a chosen month</h3><p id="yoy-p"></p></div>
@@ -311,20 +343,27 @@
         <div class="panel-head"><h3>Which month's margins best match next seeding's acres?</h3><p id="yoyfit-p"></p></div>
         <div class="chart" id="ch-yoyfit" style="height:200px"></div>
       </div>
-      <div class="panel">
-        <div class="panel-head"><h3 id="path-h">Seeding to harvest</h3><p id="path-p"></p></div>
-        <div class="legend" id="leg-path"></div>
-        <div class="chart" id="ch-path"></div>
-      </div>
-      <div class="panel">
+      <div class="panel wide">
         <div class="panel-head"><h3>Do acres follow April margins?</h3><p id="acres-p"></p></div>
         <div class="legend" id="leg-acres"></div>
         <div class="chart" id="ch-acres" style="height:300px"></div>
       </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="path-q">
+    <div class="section-head">
+      <div>
+        <h2 id="path-q">How much did prices move between seeding and harvest?</h2>
+        <p class="answer" id="path-answer"></p>
+        <p class="sub">For the harvest picked in the margins table above: each crop's margin at April prices against August prices. Costs and yield are the same at both, so the gap is the price move.</p>
+      </div>
+    </div>
+    <div class="two">
       <div class="panel wide">
-        <div class="panel-head"><h3 id="mheat-h">Margin over variable costs, every year</h3><p id="mheat-p"></p></div>
-        <div class="table-wrap" style="padding:10px;border:0" id="mheat"></div>
-        <div class="scale"><span>−$300/ac</span><span class="scale-bar"></span><span>+$300/ac</span><span class="muted">· $0 is the midpoint</span></div>
+        <div class="panel-head"><h3 id="path-h">Seeding to harvest</h3><p id="path-p"></p></div>
+        <div class="legend" id="leg-path"></div>
+        <div class="chart" id="ch-path"></div>
       </div>
     </div>
   </section>
@@ -333,7 +372,8 @@
     <div class="section-head">
       <div>
         <div class="eyebrow" id="quad-eyebrow"></div>
-        <h2 id="quad-h">Incentive versus deliveries</h2>
+        <h2 id="quad-h">Are farmers delivering the crops that pay best?</h2>
+        <p class="answer" id="quad-answer"></p>
         <p class="sub" id="quad-sub"></p>
       </div>
     </div>
@@ -515,6 +555,11 @@
   const moneyChg = (v) => v == null || !isFinite(v) ? "–" : (Math.round(v) > 0 ? "+" : Math.round(v) < 0 ? "−" : "±") + Math.round(Math.abs(v)).toLocaleString();
   const pctCell = (v) => v == null || !isFinite(v) ? "–" : fmtPct(v);
   const mRec = (k, y) => MG.rows[k]?.[y] || null;
+  // the answer under a section's question
+  const say = (id, text) => { const e = $(id); if (e) e.textContent = text; };
+  const usd = (v) => v == null || !isFinite(v) ? "–" : (v < 0 ? "−$" : "$") + Math.round(Math.abs(v)).toLocaleString();
+  const usdChg = (v) => v == null || !isFinite(v) ? "–" : (Math.round(v) > 0 ? "+$" : Math.round(v) < 0 ? "−$" : "±$") + Math.round(Math.abs(v)).toLocaleString();
+  const joinAnd = (a) => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0] || "";
   const mPt = (k, y, m) => mRec(k, y)?.[m] || null;
   const yrShift = (y, n) => String(+y + n);
 
@@ -710,6 +755,12 @@
       : "Margin over variable costs, $/ac, at April prices.";
     legend($("leg-path"), [{ label: "April", color: "--s1", kind: "rect" }, ...(later ? [{ label: monthName(later), color: "--s2", kind: "rect" }] : [])]);
     const rows = MG.crops.map((c) => ({ c, a: mPt(c.key, y, "apr"), b: later ? mPt(c.key, y, later) : null })).filter((r) => r.a).sort((p, q) => q.a.rovc - p.a.rovc);
+    {
+      const both = rows.filter((r) => r.b).map((r) => ({ ...r, d: r.b.rovc - r.a.rovc })).sort((p, q) => q.d - p.d);
+      say("path-answer", both.length >= 2
+        ? `${y} harvest, April to ${monthName(later)}: margins moved ${usdChg(mean(both.map((r) => r.d)))}/ac on average; ${both[0].c.label.toLowerCase()} gained the most (${usdChg(both[0].d)}), ${both[both.length - 1].c.label.toLowerCase()} ${both[both.length - 1].d < 0 ? "lost the most" : "the least"} (${usdChg(both[both.length - 1].d)}).`
+        : `${y} harvest: no later prices than April yet.`);
+    }
     const host = $("ch-path");
     host.replaceChildren();
     const W = host.clientWidth;
@@ -916,6 +967,14 @@
       `Yield is what growers knew that month: the five-year trend until StatCan's first estimate of the harvest in late August, then StatCan's yield, so lines can step in September. ` +
       `The crop on top earns the most per acre; acres tend to move toward crops whose margin rises against the others. Click a crop to pick it out.`;
     for (const b of document.querySelectorAll("[data-mo-range]")) b.setAttribute("aria-pressed", b.dataset.moRange === moState.range);
+    {
+      const back = allMonths[allMonths.length - 4];
+      const mv = all.map((s) => { const a = s.pts.find((q) => q.m === back), b = s.pts.find((q) => q.m === lastM); return a && b ? { s, now: b.rovc, d: b.rovc - a.rovc } : null; }).filter(Boolean);
+      if (mv.length >= 3) {
+        const lead = [...mv].sort((a, b) => b.now - a.now)[0], up = [...mv].sort((a, b) => b.d - a.d);
+        say("monthly-answer", `${mLbl(lastM)}: ${lead.s.c.label.toLowerCase()} leads at ${usd(lead.now)}/ac. Since ${mLbl(back)}, ${up[0].s.c.label.toLowerCase()} gained the most (${usdChg(up[0].d)}) and ${up[up.length - 1].s.c.label.toLowerCase()} ${up[up.length - 1].d < 0 ? "lost" : "gained"} the ${up[up.length - 1].d < 0 ? "most" : "least"} (${usdChg(up[up.length - 1].d)}).`);
+      }
+    }
 
     // legend: one button per crop, click to pick it out (again to clear)
     const leg = $("leg-monthly");
@@ -1104,6 +1163,15 @@
       });
     }
     renderYoyFit(+m.slice(5));
+    {
+      const name = (q) => q.cs.length > 1 ? "barley" : q.cs[0].label.toLowerCase();
+      const ranked = [...pts].sort((a, b) => b.rel - a.rel);
+      const fits = MONTHS.map((n, i) => ({ n, f: yoyFit(i + 1) })).filter((x) => x.f);
+      const best = fits.length ? fits.reduce((a, b) => (b.f.r > a.f.r ? b : a)) : null;
+      if (ranked.length >= 4) say("yoy-answer", `${lbl(m)} against a year earlier: ${name(ranked[0])} (${usdChg(ranked[0].rel)}/ac) and ${name(ranked[1])} (${usdChg(ranked[1].rel)}) gained the most on the other crops; ` +
+        `${name(ranked[ranked.length - 1])} (${usdChg(ranked[ranked.length - 1].rel)}) and ${name(ranked[ranked.length - 2])} (${usdChg(ranked[ranked.length - 2].rel)}) lost the most.` +
+        (best ? ` ${new Date(2000, MONTHS.indexOf(best.n), 1).toLocaleDateString("en-CA", { month: "long" })} margins have lined up best with next seeding's acres (r = ${best.f.r.toFixed(2)}).` : ""));
+    }
   }
   // one bar per calendar month: how well that month's y/y margin change (vs other crops) lined up with next seeding's acres
   function renderYoyFit(sel) {
@@ -1167,6 +1235,11 @@
     renderMarginPath();
     renderAcres();
     renderMarginHeat();
+    const mr = marginRows(mState.year, mState.month).sort((a, b) => b.rovc - a.rovc);
+    say("mrg-answer", mr.length
+      ? `At ${mLabel(mState.month, mState.year)} prices: ${mr[0].c.label.toLowerCase()} earns the most, ${usd(mr[0].rovc)}/ac over variable costs, and ${mr[mr.length - 1].c.label.toLowerCase()} the least, ${usd(mr[mr.length - 1].rovc)}/ac. ` +
+        (() => { const n = mr.filter((r) => r.rovc < 0).length; return n === 0 ? `None of the ${mr.length} crops is below variable break-even.` : `${n} of ${mr.length} crops ${n === 1 ? "is" : "are"} below variable break-even.`; })()
+      : `No ${mLabel(mState.month, mState.year)} farm prices yet.`);
   }
 
   // copy a table as tab-separated text (paste into a spreadsheet)
@@ -1253,6 +1326,12 @@
         if (i === 0 || FLASH_COLS[i - 1][0] !== grp) td.classList.add("sep");
       });
     }
+    {
+      const ks = MG.crops.filter((c) => NOW[c.key]).sort((a, b) => NOW[b.key].rovc - NOW[a.key].rovc);
+      const under = ks.filter((c) => NOW[c.key].price < NOW[c.key].be_var);
+      if (ks.length >= 3) say("flash-answer", `At ${nowMonth} prices: ${joinAnd(ks.slice(0, 3).map((c) => `${c.label.toLowerCase()} ${usd(NOW[c.key].rovc)}/ac`))} lead; ${ks[ks.length - 1].label.toLowerCase()} trails at ${usd(NOW[ks[ks.length - 1].key].rovc)}. ` +
+        (under.length ? `${joinAnd(under.map((c) => c.label.toLowerCase()))} ${under.length > 1 ? "are" : "is"} priced below variable costs.` : "Every crop is priced above its variable costs."));
+    }
     $("flash-note").textContent = `Margin = latest published Saskatchewan farm price (${nowMonth}) × the ${harvest} Saskatchewan yield (StatCan's latest estimate, else trend yield), less the ${harvest} Crop Planning Guide variable costs (${MG.meta.zone} zone), $/ac; y/y compares the ${+harvest - 1} crop at the same month a year earlier. The latest price can be old-crop until August is out. vs break-even = price ÷ the price that just covers variable costs. Deliveries: Wk = week ${W_NOW}; y/y vs ${short(lastYr)} and vs 5-yr (${short(ref[0])} to ${short(lastYr)}) compare crop year to date at the same week. Sized to crop = share of StatCan's ${harvest} western production delivered, against the usual share by this week. Click a column to sort, or a crop to open its page.`;
   }
 
@@ -1265,6 +1344,12 @@
     });
     $("quad-eyebrow").textContent = `${short(cur)} · week ${W_NOW} · ${nowMonth} prices`;
     $("quad-sub").textContent = `Each crop's price against the price that covers its variable costs (across), and how fast it is being delivered against the usual share of the crop by week ${W_NOW} (up). Where each crop sits now; not a prediction of delivery pace.`;
+    if (pts.length >= 4) {
+      const r = pearson(pts.map((p) => p.x), pts.map((p) => p.y));
+      const top = [...pts].sort((a, b) => b.x - a.x)[0];
+      say("quad-answer", `${r > 0.4 ? "Mostly" : r < -0.4 ? "No, the opposite" : "Not clearly"}: across ${pts.length} crops, price above break-even and delivery pace line up at r = ${r.toFixed(2)}. ` +
+        `Best-paying ${top.c.label.toLowerCase()} (price ${fmtPct(top.x)} over break-even) is being delivered ${Math.abs(top.y) < 0.03 ? "at its usual pace" : `${Math.abs(Math.round(100 * top.y))}% ${top.y > 0 ? "faster" : "slower"} than usual`}.`);
+    }
     const host = $("ch-quad");
     host.replaceChildren();
     const W = host.clientWidth, H = host.clientHeight;
