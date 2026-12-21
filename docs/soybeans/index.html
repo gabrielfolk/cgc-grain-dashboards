@@ -2535,7 +2535,7 @@
     const ph = paceOf(HERO.key);
     say("pace-answer", ph.need <= 0
       ? `${HERO.label} have already passed last year's ${fmtKt(ph.ly)}.`
-      : `${ph.a4 >= ph.need ? "On track" : "Behind"}: ${heroL} must average ${ktS(ph.need)}/wk to match last year's ${fmtKt(ph.ly)}; the last 4 weeks averaged ${ktS(ph.a4)}/wk.`);
+      : `${ph.a4 >= 1.03 * ph.need ? "On track" : ph.a4 <= 0.97 * ph.need ? "Behind" : "Right at the pace needed"}: ${heroL} must average ${ktS(ph.need)}/wk to match last year's ${fmtKt(ph.ly)}; the last 4 weeks averaged ${ktS(ph.a4)}/wk.`);
 
     // farmer selling, sized to the crop
     const sz = sizedPace();
