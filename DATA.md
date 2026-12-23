@@ -170,9 +170,39 @@ yields.
   harvests), less the guide's variable costs per acre. April (seeding) and August (harvest) prices use the same
   yield, so the change between them is price alone.
 
+The guide's cost lines (seed, fertilizer N/P/S, herbicides, fuel, depreciation, land investment and so on) are also
+parsed into the same CSV (`c_*` columns), and each budget's lines must add up to its printed variable and total
+expenses.
+
+## Provincial crop cost budgets (SK, AB, MB)
+
+`src/crop_costs.py` puts three provinces' per-acre crop budgets in one long file, `reference/crop_costs.csv`
+(province, year, zone, crop, the guide's crop name, line, category, value; plus `total_variable` and `total` rows),
+for the cost tables on the margins page:
+
+- **Saskatchewan:** the Crop Planning Guide lines above, 2014 on, by soil zone.
+- **Alberta:** Cropping Alternatives (AgriProfit$), 2014 on, by soil zone (Brown, Dark Brown, Black, Grey-Wooded,
+  Peace Region, Irrigated), from [open.alberta.ca](https://open.alberta.ca/dataset/64f607fb-d73c-407d-aa60-1f112be29777),
+  which keeps every year. 2019's tables are images and are left out. Some 2024-2025 pages space every letter apart;
+  the parser rebuilds their words. Capital costs (rent, depreciation, interest, licences) are per acre for the whole
+  farm, the same for every crop in a zone; where the guide prints adjusted capital costs (78% of the total in
+  2014-2016, 99% in 2017-2025) each capital line is scaled to them, and the total cost per unit × yield checks it.
+  The 2016 Black, Dark Brown and Grey-Wooded capital lines don't add up to the guide's own total, so those keep the
+  total unsplit. Dark Brown lentils' cost per lb fits no yield the guide prints (every year); their lines do add up,
+  so they are kept.
+- **Manitoba:** Cost of Production – Crops, 2018 on, province-wide. Manitoba hosts only the current year at a fixed
+  URL, so earlier years are Internet Archive copies (`MB_ARCHIVE` in the script); the script files a new year's
+  guide under the year it names. Storage counts as operating from 2021 and as fixed before (the totals decide);
+  owner labour and living is a fixed cost.
+
+Each source keeps its own totals (variable = SK total variable expenses, AB total direct expense, MB total
+operating), and each line also gets a shared category (seed, fertilizer, chemicals, fuel, machinery, labour,
+insurance, interest, other variable; land, machinery and buildings, other fixed). The guides define costs
+differently: SK leaves out owner labour, MB adds it, AB counts paid and unpaid labour and trucking in direct costs.
+
 ## Data files
 
-Each page loads its own `data.json` (and the canola page also `forecast.json`) from `dashboard/<page>/`, copied
+Each page loads its own `data.json` (the canola page also `forecast.json`, the margins page `costs.json`) from `dashboard/<page>/`, copied
 into `docs/` by `src/build_site.py`. All are generated; don't edit them. Every file has a `meta` block with the
 current crop year, latest CGC week, week-ending date and build date.
 
@@ -186,6 +216,7 @@ stocks; `null` for weeks not yet reported.
 | `dashboard/canola/forecast.json` | `canola_forecast.py` | `weekly` and `full_year` forecasts for crush and exports, `supply`, backtest results |
 | `dashboard/feed/data.json` | `feed_data.py`, `feed_model.py` | `demand_model` (by crop year: `by_region` grain kt incl. `corn_ca` / `corn_us`, `by_group` barley-equivalent kt, `drivers`, `base_mix`, `relative_price`, `availability`, `prices`, `corn_origin`, `meta`), `demand_model_meta` (rates, elasticities, supply), `regional_feed` (StatCan split by region), `prices` (Alberta, `ontario`, CBOT, FX), `panel` (StatCan by crop year); per crop year also `meals`, `meals_gross`, `meal_credit`, `meals_by_group` (soybean and canola meal kt); `meal_supply` (apparent domestic meal use), `dgs_ratios` (co-product displacement) |
 | `dashboard/margins/data.json` | `margins_data.py` | `deliveries`, `production` and `margins` (`rows` by crop and year, `now`) |
+| `dashboard/margins/costs.json` | `margins_data.py`, `crop_costs.py` | `categories`, `provinces` (name, source, zones, lines), `crops`, `series` by `province\|zone\|crop`: `y`, `var`, `tot`, `cat` (per year, in `categories` order), `lines` (per year, in the province's `lines` order) |
 | `dashboard/methods/data.json` | `methods_data.py` | `revisions`: CGC's revision gap (crop-year total against the sum of its weekly rows) by main flow, this year and the five before at the same week and in full, plus `flags` for crops outside their own range |
 
 Series definitions inside each file are in the building script's module docstring.
@@ -196,7 +227,8 @@ Hand-curated inputs, in git:
 
 - `reference/statcan_canola_vintages.csv`: StatCan's in-season canola production estimates as released (harvest
   year, release date, Mt, survey, link).
-- `reference/sk_crop_planning_guide.csv`: the parsed Crop Planning Guide budgets.
+- `reference/sk_crop_planning_guide.csv`: the parsed Crop Planning Guide budgets, with their cost lines.
+- `reference/crop_costs.csv`: per-acre crop budgets for SK, AB and MB, line by line (`src/crop_costs.py`).
 - `reference/mlb_seasons.csv`: per MLB regular season, games played, league attendance, and Toronto Blue Jays home
   games and fans at Rogers Centre (2020: none, the Jays played in Buffalo without fans; 2021: 36 Toronto games, summed
   from box scores). Built by `src/mlb.py` from the MLB Stats API; rerun it each October. Used on the mustard page with
@@ -223,4 +255,4 @@ CGC and Statistics Canada data are used under the
 [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). CBOT futures and
 USD/CAD are from Yahoo Finance. The Saskatchewan Crop Planning Guide is published by the Government of
 Saskatchewan; the Manitoba cost-of-production guides by the Government of Manitoba; the dairy feed cost brief by
-the Government of Alberta.
+the Government of Alberta; Cropping Alternatives by the Government of Alberta.

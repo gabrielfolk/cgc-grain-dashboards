@@ -242,7 +242,7 @@
   <header>
     <div class="eyebrow" id="page-eyebrow">Saskatchewan crop budgets · CGC producer deliveries</div>
     <h1>Producer Margins</h1>
-    <p class="sub" id="lede">What an acre of each crop earns at Saskatchewan farm prices after variable costs, and whether farmers are selling faster or slower where margins are good. Each crop's full delivery pace and history is on its own page.</p>
+    <p class="sub" id="lede">What an acre of each crop earns at Saskatchewan farm prices after variable costs, what it costs to grow in Saskatchewan, Alberta and Manitoba, and whether farmers are selling faster or slower where margins are good. Each crop's full delivery pace and history is on its own page.</p>
     <p class="asof" id="asof"></p>
     <p class="asof inputs" id="inputs"></p>
   </header>
@@ -292,6 +292,40 @@
         <div class="panel-head"><h3 id="mheat-h">Margin over variable costs, every year</h3><p id="mheat-p"></p></div>
         <div class="table-wrap" style="padding:10px;border:0" id="mheat"></div>
         <div class="scale"><span>−$300/ac</span><span class="scale-bar"></span><span>+$300/ac</span><span class="muted">· $0 is the midpoint</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cost-q" id="costs">
+    <div class="section-head">
+      <div>
+        <h2 id="cost-q">What does it cost to grow an acre?</h2>
+        <p class="answer" id="cost-answer"></p>
+        <p class="sub">Each province's own crop budget, published before seeding: variable costs (seed, fertilizer, chemicals, fuel, machinery, labour, insurance, interest) and fixed costs (land, machinery and buildings), in dollars per acre, every year. Saskatchewan and Alberta budget by soil zone, Manitoba province-wide. Pick a year in the first table to see it line by line and across provinces.</p>
+      </div>
+      <div class="ctrls">
+        <div class="seg" role="group" aria-label="Province" id="cost-prov"></div>
+        <label class="sel"><span class="muted">Crop</span> <select id="cost-crop" class="btn"></select></label>
+        <label class="sel" id="cost-zone-wrap"><span class="muted">Zone</span> <select id="cost-zone" class="btn"></select></label>
+        <button type="button" class="btn" data-copy="cost-table">Copy table</button>
+      </div>
+    </div>
+    <div class="flash-wrap"><table class="flash" id="cost-table"></table></div>
+    <p class="flash-note" id="cost-note"></p>
+    <div class="two">
+      <div class="panel wide">
+        <div class="section-head" style="margin:0">
+          <div class="panel-head"><h3 id="costl-h">Line by line</h3><p id="costl-p"></p></div>
+          <button type="button" class="btn" data-copy="costl-table">Copy table</button>
+        </div>
+        <div class="flash-wrap"><table class="flash" id="costl-table"></table></div>
+      </div>
+      <div class="panel wide">
+        <div class="section-head" style="margin:0">
+          <div class="panel-head"><h3 id="costz-h">Every province and zone</h3><p id="costz-p"></p></div>
+          <button type="button" class="btn" data-copy="costz-table">Copy table</button>
+        </div>
+        <div class="flash-wrap"><table class="flash" id="costz-table"></table></div>
       </div>
     </div>
   </section>
@@ -388,6 +422,7 @@
       <li>Deliveries: Canadian Grain Commission, <a href="https://www.grainscanada.gc.ca/en/grain-research/statistics/grain-statistics-weekly/" target="_blank" rel="noopener">Grain Statistics Weekly</a>, crop years 2013-14 onward. All 15 crops, with exports and stocks: <a href="../">Overview</a>. Producer deliveries, weekly values, the 5-year comparisons and crop sizes are defined on <a href="../methods/">Methods</a>.</li>
       <li>Margins: revenue is the Saskatchewan monthly farm price (StatCan table 32-10-0077, published about eight weeks after the month) times the harvest's Saskatchewan average yield, StatCan's latest estimate (table 32-10-0359), or before StatCan's first estimate a trend yield, the average of the five previous harvests. Variable costs are the <a href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner" target="_blank" rel="noopener">Saskatchewan Crop Planning Guide</a> budgets for the Dark Brown soil zone (stubble seeded), published each January: seed, fertilizer, chemicals, fuel, repairs, custom work, insurance and operating interest. The series starts in 2017, when the guide moved to a higher-input system; earlier budgets are not comparable. These are budget margins for a typical grower, not farm survey results.</li>
       <li>Margins cover Saskatchewan; deliveries cover Western Canada. Peas use the yellow pea budget and lentils the red lentil budget, against StatCan's all-class prices. Malt and feed barley have separate prices and budgets but share one delivery series. Soybeans are left out (StatCan's Saskatchewan soybean price has too many gaps), as are crops without a budget.</li>
+      <li>Costs: each province's crop budget, as published before seeding. <a href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner" target="_blank" rel="noopener">Saskatchewan Crop Planning Guide</a> (2014 on, stubble-seeded, by soil zone); <a href="https://open.alberta.ca/dataset/64f607fb-d73c-407d-aa60-1f112be29777" target="_blank" rel="noopener">Alberta Cropping Alternatives</a> (2014 on, by soil zone; 2019's tables are published as images and are left out); <a href="https://www.gov.mb.ca/agriculture/farm-management/cost-production/index.html" target="_blank" rel="noopener">Manitoba Cost of Production – Crops</a> (2018 on, province-wide; Manitoba posts only the current year, so earlier years are the Internet Archive's copies of the same file). Every budget's lines are checked against its own printed totals. The provinces define costs differently: Saskatchewan leaves out owner labour, Manitoba adds it as a fixed cost, Alberta counts paid and unpaid labour in its direct (variable) costs and adds trucking and marketing; Alberta's capital costs (rent, depreciation, interest, licences) are per acre for the whole farm, the same for every crop in a zone. Compare levels across provinces with that in mind; changes within one province's series are like for like. Details on <a href="../methods/#crop-costs">Methods</a>.</li>
             <li id="gen"></li>
     </ul>
   </footer>
@@ -402,6 +437,7 @@
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   const $ = (id) => document.getElementById(id);
+  const costsP = fetch("costs.json").then((r) => r.ok ? r.json() : null).catch(() => null);
   let D;
   try {
     D = await (await fetch("data.json")).json();
@@ -1405,12 +1441,144 @@
 
 
 
+
+  // ---------- production costs by province (costs.json) ----------
+  const C = await costsP;
+  const cState = { p: "SK", c: "canola", z: "Dark Brown", y: null };
+  const cSeries = (p, z, c) => C?.series[`${p}|${z}|${c}`] || null;
+  const placeName = (p, z) => C.provinces[p].zones.length > 1 ? `${C.provinces[p].name} ${z}` : C.provinces[p].name;
+  const cRow = (sr, y) => { const i = sr ? sr.y.indexOf(y) : -1; return i < 0 ? null : i; };
+  const dollars = (v) => v == null ? "–" : Math.round(v).toLocaleString();
+  function renderCosts() {
+    if (!C) { $("costs").hidden = true; return; }
+    const P = C.provinces;
+    const provSeg = $("cost-prov");
+    if (!provSeg.children.length) {
+      for (const p of Object.keys(P)) {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.cprov = p; b.textContent = P[p].name;
+        b.addEventListener("click", () => { cState.p = p; cState.y = null; renderCosts(); });
+        provSeg.appendChild(b);
+      }
+      $("cost-crop").addEventListener("change", (e) => { cState.c = e.target.value; renderCosts(); });
+      $("cost-zone").addEventListener("change", (e) => { cState.z = e.target.value; renderCosts(); });
+    }
+    for (const b of provSeg.children) b.setAttribute("aria-pressed", b.dataset.cprov === cState.p);
+    const p = cState.p, prov = P[p];
+    // crops this province budgets (any zone), then the zones that budget the chosen crop
+    const crops = Object.keys(C.crops).filter((c) => prov.zones.some((z) => cSeries(p, z, c)));
+    if (!crops.includes(cState.c)) cState.c = crops.includes("canola") ? "canola" : crops[0];
+    const zones = prov.zones.filter((z) => cSeries(p, z, cState.c));
+    if (!zones.includes(cState.z)) cState.z = zones.includes("Dark Brown") ? "Dark Brown" : zones[0];
+    const fill = (sel, opts) => { sel.replaceChildren(...opts.map(([v, t]) => new Option(t, v))); };
+    fill($("cost-crop"), crops.map((c) => [c, C.crops[c]]));
+    $("cost-crop").value = cState.c;
+    fill($("cost-zone"), zones.map((z) => [z, z]));
+    $("cost-zone").value = cState.z;
+    $("cost-zone-wrap").hidden = prov.zones.length < 2;
+    const sr = cSeries(p, cState.z, cState.c);
+    if (!sr.y.includes(cState.y)) cState.y = sr.y[sr.y.length - 1];
+    const y = cState.y, cropLbl = C.crops[cState.c], place = placeName(p, cState.z);
+    const cats = C.categories.map(([k, label, kind, sh], i) => ({ k, label, kind, sh, i }));
+    const has = (cat) => sr.cat.some((row) => row[cat.i] != null);
+    const vCats = cats.filter((c) => c.kind === "v" && has(c)), fCats = cats.filter((c) => c.kind === "f" && has(c));
+    const chg = (a, b) => a == null || b == null || !b ? "–" : fmtPct(a / b - 1);
+
+    // 1. cost per acre by year, oldest first
+    const t = $("cost-table");
+    t.replaceChildren();
+    const head = t.createTHead(), g = head.insertRow(), h = head.insertRow();
+    g.className = "grp";
+    for (const [name, span] of [["", 1], ["Variable costs, $/ac", vCats.length + 2], ["Fixed costs, $/ac", fCats.length + 1], ["Total costs, $/ac", 2]]) {
+      const th = document.createElement("th"); th.colSpan = span; th.textContent = name; if (name) th.className = "sep"; g.appendChild(th);
+    }
+    const cols = [["Year"], ...vCats.map((c) => [c.sh, c.label]), ["Variable"], ["y/y"], ...fCats.map((c) => [c.sh, c.label]), ["Fixed"], ["Total"], ["y/y"]];
+    const sepAt = new Set([1, vCats.length + 3, vCats.length + fCats.length + 4]);
+    cols.forEach(([n, full], i) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = n; if (full) th.title = full; if (sepAt.has(i)) th.className = "sep"; h.appendChild(th); });
+    const body = t.createTBody();
+    sr.y.forEach((yr, i) => {
+      const row = sr.cat[i], prev = sr.y[i - 1] === yr - 1 ? i - 1 : -1;
+      const cells = [String(yr), ...vCats.map((c) => dollars(row[c.i])), dollars(sr.var[i]), prev < 0 ? "–" : chg(sr.var[i], sr.var[prev]),
+        ...fCats.map((c) => dollars(row[c.i])), dollars(sr.tot[i] - sr.var[i]), dollars(sr.tot[i]), prev < 0 ? "–" : chg(sr.tot[i], sr.tot[prev])];
+      const tr = body.insertRow();
+      tr.tabIndex = 0;
+      if (yr === y) tr.className = "total";
+      const pick = () => { cState.y = yr; renderCosts(); };
+      tr.addEventListener("click", pick);
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") pick(); });
+      cells.forEach((v, j) => { const td = tr.insertCell(); td.textContent = v; if (sepAt.has(j)) td.className = "sep"; });
+    });
+    const gaps = [];
+    for (let yr = sr.y[0]; yr <= sr.y[sr.y.length - 1]; yr++) if (!sr.y.includes(yr)) gaps.push(yr);
+    const src = sr.src.length === 1 ? sr.src[0] : sr.src.join(" / ");
+    $("cost-note").textContent = `${prov.name} ${prov.source}, ${src}${prov.zones.length > 1 ? `, ${cState.z} zone` : ""}: the budget for each year's crop, published before seeding. ` +
+      `Fixed = total less variable. ` +
+      ({ SK: "Variable = the guide's total variable expenses; fixed = its other expenses (depreciation, imputed interest on land, machinery and buildings, property taxes, overhead). Owner labour is not included.",
+         AB: "Variable = the guide's total direct expense, which includes paid and unpaid labour and trucking and marketing. Fixed = the guide's capital costs (rent, depreciation, interest, licences), per acre for the whole farm, so the same for every crop in the zone, scaled as the guide does to its adjusted capital costs (78% of the total in 2014–2016, 99% in 2017–2025).",
+         MB: "Variable = the guide's total operating costs (they include land taxes and, from 2021, storage). Fixed = its fixed costs (land, machinery) plus owner labour and living." })[p] +
+      (gaps.length ? ` No budget for ${joinAnd(gaps.map(String))}${p === "AB" && gaps.includes(2019) ? " (Alberta published 2019's tables as images)" : ""}.` : "") +
+      ` y/y compares with the year before. Click a year for its lines and the other provinces.`;
+
+    // 2. the selected year line by line, in the guide's own terms
+    const i = cRow(sr, y), ip = cRow(sr, y - 1);
+    $("costl-h").textContent = `Line by line, ${y}`;
+    $("costl-p").textContent = `${cropLbl}, ${place}: the guide's own lines, $/ac, grouped by category, with each line's share of total costs and the change on ${y - 1}${ip == null ? " (no budget that year)" : ""}.`;
+    const lt = $("costl-table");
+    lt.replaceChildren();
+    const lh = lt.createTHead().insertRow();
+    ["Line", "Category", `${y}`, "Share", `${y - 1}`, "Change"].forEach((n) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = n; lh.appendChild(th); });
+    const lb = lt.createTBody();
+    const catLabel = Object.fromEntries(C.categories.map(([k, l]) => [k, l]));
+    const addRow = (cells, cls) => { const tr = lb.insertRow(); if (cls) tr.className = cls; cells.forEach((v) => { tr.insertCell().textContent = v; }); };
+    const catOrder = Object.fromEntries(C.categories.map(([k], n) => [k, n]));
+    const lineRows = prov.lines.map(([k, label, cat], j) => ({ label, cat, j, v: sr.lines[i][j], was: ip == null ? null : sr.lines[ip][j] }))
+      .filter((r) => r.v != null).sort((a, b) => catOrder[a.cat] - catOrder[b.cat] || a.j - b.j);
+    for (const kind of ["v", "f"]) {
+      for (const r of lineRows.filter((r) => C.categories.find((c) => c[0] === r.cat)[2] === kind))
+        addRow([r.label, catLabel[r.cat], r.v.toFixed(2), Math.round(100 * r.v / sr.tot[i]) + "%", r.was == null ? "–" : r.was.toFixed(2), r.was == null ? "–" : moneyChg(r.v - r.was)]);
+      const [v, was] = kind === "v" ? [sr.var[i], ip == null ? null : sr.var[ip]] : [sr.tot[i] - sr.var[i], ip == null ? null : sr.tot[ip] - sr.var[ip]];
+      addRow([kind === "v" ? "Variable costs" : "Fixed costs", "", v.toFixed(2), Math.round(100 * v / sr.tot[i]) + "%", was == null ? "–" : was.toFixed(2), was == null ? "–" : moneyChg(v - was)], "total");
+    }
+    addRow(["Total costs", "", sr.tot[i].toFixed(2), "100%", ip == null ? "–" : sr.tot[ip].toFixed(2), ip == null ? "–" : moneyChg(sr.tot[i] - sr.tot[ip])], "total");
+
+    // 3. the same crop and year in every province and zone
+    const places = Object.keys(P).flatMap((pp) => P[pp].zones.map((z) => ({ pp, z, s: cSeries(pp, z, cState.c) })))
+      .filter((x) => x.s && cRow(x.s, y) != null);
+    const zc = cats.filter((c) => c.kind === "v" && places.some((x) => x.s.cat[cRow(x.s, y)][c.i] != null));
+    $("costz-h").textContent = `Every province and zone, ${y}`;
+    $("costz-p").textContent = `${cropLbl}, $/ac, sorted by variable costs. Click a row to show its budget above. Each province's own definitions (see the note under the first table), so compare levels with care.`;
+    const zt = $("costz-table");
+    zt.replaceChildren();
+    const zh = zt.createTHead().insertRow();
+    [["Province, zone"], ...zc.map((c) => [c.sh, c.label]), ["Variable"], ["Total"]].forEach(([n, full]) => { const th = document.createElement("th"); th.scope = "col"; th.textContent = n; if (full) th.title = full; zh.appendChild(th); });
+    const zb = zt.createTBody();
+    const rowsZ = places.map((x) => ({ ...x, j: cRow(x.s, y) })).sort((a, b) => a.s.var[a.j] - b.s.var[b.j]);
+    for (const x of rowsZ) {
+      const tr = zb.insertRow();
+      tr.tabIndex = 0;
+      if (x.pp === p && x.z === cState.z) tr.className = "total";
+      const go = () => { cState.p = x.pp; cState.z = x.z; renderCosts(); };
+      tr.addEventListener("click", go);
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      [placeName(x.pp, x.z), ...zc.map((c) => dollars(x.s.cat[x.j][c.i])), dollars(x.s.var[x.j]), dollars(x.s.tot[x.j])].forEach((v) => { tr.insertCell().textContent = v; });
+    }
+
+    // the answer: the selected budget, its biggest costs, the change on a year earlier, and the range across provinces
+    const big = vCats.map((c) => ({ c, v: sr.cat[i][c.i] })).filter((x) => x.v != null).sort((a, b) => b.v - a.v);
+    const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+    const dry = rowsZ.filter((x) => x.z !== "Irrigated"), lo = dry[0], hi = dry[dry.length - 1];
+    say("cost-answer", `${cropLbl}, ${place}, ${y}: ${usd(sr.var[i])}/ac variable and ${usd(sr.tot[i])}/ac in total. ` +
+      `${big[0].c.label} is the biggest cost at ${usd(big[0].v)}/ac (${Math.round(100 * big[0].v / sr.var[i])}% of variable), then ${lc(big[1].c.label)} at ${usd(big[1].v)}. ` +
+      (ip != null ? `Variable costs ${sr.var[i] >= sr.var[ip] ? "up" : "down"} ${fmtPct(sr.var[i] / sr.var[ip] - 1).replace(/^[+−±]/, "")} on ${y - 1}. ` : "") +
+      (dry.length > 2 ? `Across all ${dry.length} dryland budgets for ${y}, variable costs run from ${usd(lo.s.var[lo.j])} (${placeName(lo.pp, lo.z)}) to ${usd(hi.s.var[hi.j])} (${placeName(hi.pp, hi.z)}).` : ""));
+  }
+
   // ---------- boot ----------
   $("asof").textContent = `Crop year ${short(cur)} · week ${W_NOW} of 52, ending ${new Date(D.meta.week_ending + "T12:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" })} · margins at ${nowMonth} Saskatchewan farm prices`;
   if (D.margins && D.margins.meta && D.margins.meta.zone) $("page-eyebrow").textContent = `Saskatchewan ${D.margins.meta.zone} zone budgets · CGC producer deliveries`;
   $("inputs").textContent = (D.meta.inputs || []).length ? "Inputs: " + D.meta.inputs.join(" · ") : "";
   $("gen").textContent = `Deliveries through crop year ${short(cur)}, week ${W_NOW} (week ending ${D.meta.week_ending}); farm prices through ${nowMonth}. Built ${D.meta.generated}.`;
-  const renderAll = () => { renderFlash(); renderMargins(); renderQuad(); };
+  const renderAll = () => { renderFlash(); renderMargins(); renderCosts(); renderQuad(); };
   renderAll();
 
   // re-render charts on resize and theme change (they read colors from tokens)

@@ -30,7 +30,7 @@ LABELS = {"": "Overview", "production": "Production", "exports": "Exports vs Sta
           **{slug: cfg["title"].removesuffix(" Pipeline") for slug, cfg in GRAINS.items()}}
 PAGES = [p for entry in NAV for p in (entry[1] if isinstance(entry, tuple) else [entry])]
 assert set(GRAINS) <= set(PAGES), "every crop page needs a place in NAV"
-DATA_FILES = ["data.json", "forecast.json"]
+DATA_FILES = ["data.json", "forecast.json", "costs.json"]
 NO_CGC_WEEKLY = {"feed", "methods", "production"}  # pages that don't use CGC's weekly data get no stale-data notice
 STALE_DAYS = 11  # same threshold as src/ingest.py: CGC publishes Thursday for the week ending the Sunday before
 

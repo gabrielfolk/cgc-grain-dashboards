@@ -23,6 +23,7 @@ import argparse
 import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pdfplumber
 import requests
@@ -60,6 +61,38 @@ ROWS = {  # row key -> label pattern
     "var_cost": re.compile(r"Total Variable Expenses"),
     "total_cost": re.compile(r"Total Expenses"),
 }
+# cost lines -> pattern: the label followed directly by the first number (so notes that mention
+# a word, like "Seed treatments are available", never match)
+ITEMS = {
+    "seed": r"\bSeed\s+\d",
+    "seed_treatment": r"Seed Treatments?/Inn?oculants?\s+\d",
+    "fert_n": r"Nitrogen(\s*\(N\))?\s+\d",
+    "fert_p": r"Phosph\w+(\s*\(P2O5\))?\s+\d",
+    "fert_s": r"Sulphur(\s*\(S\))? and Other\s+\d",
+    "herbicides": r"(?<!/)Herbicides\s+\d",
+    "herbicides_fungicides": r"Herbicides/Fungicides\s+\d",
+    "insecticides": r"(?<!/)Insecticides\s+\d",
+    "insecticides_fungicides": r"Insecticides/Fungicides\s+\d",
+    "fungicides": r"(?<!/)Fungicides\s+\d",
+    "fuel": r"Fuel\s+\d",
+    "repair": r"(?<!Building )Repair\s+\d",
+    "custom_work": r"Custom Work and Hired Labour\s+\d",
+    "crop_insurance": r"Crop Insurance Premium\s+\d",
+    "hail_insurance": r"Hail Insurance Premium\s+\d",
+    "utilities_misc": r"Utilities and Miscellaneous\s+\d",
+    "interest_variable": r"Interest on Variable Expenses\s+\d",
+    "building_repair": r"Building Repair\s+\d",
+    "property_taxes": r"Property Taxes\s+\d",
+    "business_overhead": r"Business Overhead\s+\d",
+    "machinery_depreciation": r"Machinery Depreciation\s+\d",
+    "building_depreciation": r"Building Depreciation\s+\d",
+    "machinery_investment": r"Machinery Investment\s+\d",
+    "building_investment": r"Building Investment\s+\d",
+    "land_investment": r"Land Investment\s+\d",
+}
+ITEMS = {k: re.compile(v) for k, v in ITEMS.items()}
+VARIABLE_ITEMS = list(ITEMS)[:list(ITEMS).index("building_repair")]
+OTHER_ITEMS = list(ITEMS)[len(VARIABLE_ITEMS):]
 NUM = re.compile(r"^-?\d{1,3}(,\d{3})*(\.\d+)?$|^-?\d+(\.\d+)?$")
 
 
@@ -82,11 +115,11 @@ def download(refresh: bool = False) -> None:
             print(f"could not download the {year} guide from {url}")
 
 
-def _lines(words: list[dict]) -> list[list[dict]]:
+def _lines(words: list[dict], tol: float = 3) -> list[list[dict]]:
     """Group words into text lines by vertical position."""
     lines: list[list[dict]] = []
     for w in sorted(words, key=lambda w: (w["top"], w["x0"])):
-        if lines and abs(lines[-1][0]["top"] - w["top"]) < 3:
+        if lines and abs(lines[-1][0]["top"] - w["top"]) < tol:
             lines[-1].append(w)
         else:
             lines.append([w])
@@ -100,7 +133,11 @@ def _tables(page) -> list[dict]:
     rows; header words are those above the yield row (and below the previous table) whose
     right edge lines up with a column.
     """
-    lines = _lines(page.extract_words())
+    words = page.extract_words()
+    lines = _lines(words)
+    # cost lines are read on tighter lines: a row's words share their top to a tenth of a point, and
+    # the looser grouping can chain two rows together through side notes
+    fine = _lines(words, tol=1.5)
     text = lambda l: " ".join(w["text"] for w in l)
     starts = [i for i, l in enumerate(lines) if ROWS["yield"].search(text(l))]
     tables = []
@@ -136,9 +173,25 @@ def _tables(page) -> list[dict]:
         for key, vals in rows.items():
             for x, v in vals.items():
                 columns[snap(x)][key] = v
+        # cost lines: numbers on the line within 14 pt of a budget column (columns are ~40 pt apart;
+        # side tables and notes sit elsewhere, and a column's edge can sit 9 pt off its cost lines
+        # when its yield is a wider number, as lentils' lb/ac)
+        items: dict[float, dict[str, float]] = {c: {} for c in merged}
+        top0 = lines[s][0]["top"]
+        top1 = lines[end][0]["top"] if end < len(lines) else float("inf")
+        # tight lines first; the looser ones then fill a line whose label and numbers sit a little apart
+        for l in [l for l in fine if top0 <= l[0]["top"] < top1] + lines[s:end]:
+            key = next((k for k, pat in ITEMS.items() if pat.search(text(l))), None)
+            if key is None:
+                continue
+            for w in l:
+                if NUM.match(w["text"]):
+                    c = snap(w["x1"])
+                    if abs(c - w["x1"]) <= 14 and key not in items[c]:
+                        items[c][key] = float(w["text"].replace(",", ""))
         # header region: lines between the previous table's last budget row and this yield row
         header = [w for l in lines if header_top < l[0]["top"] < lines[s][0]["top"] for w in l]
-        tables.append({"header_words": header, "columns": columns})
+        tables.append({"header_words": header, "columns": columns, "items": items})
     return tables
 
 
@@ -146,6 +199,11 @@ def _header_for(col_x1: float, header_words: list[dict], tol: float = 6) -> str:
     # skip the all-caps zone heading ("DARK BROWN SOIL ZONE 2017") and footnote asterisks
     ws = [w for w in header_words if abs(w["x1"] - col_x1) <= tol and not re.fullmatch(r"[A-Z'()]+|\d{4}", w["text"])]
     return " ".join(w["text"].rstrip("*") for w in sorted(ws, key=lambda w: w["top"]))
+
+
+def _items(tab: dict, x1: float) -> dict:
+    """A column's cost lines, prefixed c_ (c_fuel, c_seed, ...)."""
+    return {f"c_{k}": v for k, v in tab["items"].get(x1, {}).items()}
 
 
 def _check(rec: dict) -> bool:
@@ -179,7 +237,7 @@ def parse_year(year: int) -> list[dict]:
                     for x1, rec in sorted(tab["columns"].items()):
                         name = re.sub(r"\s+", " ", _header_for(x1, hw)).strip().lower()
                         if name in CROPS:
-                            found.append((name, rec))
+                            found.append((name, {**rec, **_items(tab, x1)}))
                     # 2013-2015 tables put fallow-seeded columns left of stubble-seeded ones, so a crop
                     # listed twice is fallow first, stubble second
                     names = [n for n, _ in found]
@@ -212,7 +270,8 @@ def parse_year(year: int) -> list[dict]:
                     if len(cols) != len(zones):
                         continue
                     for (x1, rec), (_, z) in zip(cols, sorted(zones)):
-                        out.append({"year": year, "zone": z, "crop": crop, "guide_name": name, "seeded": "stubble", **rec})
+                        out.append({"year": year, "zone": z, "crop": crop, "guide_name": name, "seeded": "stubble",
+                                    **rec, **_items(tab, x1)})
     return out
 
 
@@ -237,7 +296,19 @@ def build() -> pd.DataFrame:
     df = df.drop_duplicates(key, keep="first")
     df["yield_unit"] = df["yield"].map(lambda v: "lb/ac" if v > 400 else "bu/ac")   # lentils are budgeted in lb
     df["source"] = df["year"].map(URLS)
-    cols = ["year", "zone", "crop", "guide_name", "yield", "yield_unit", "price", "gross", "var_cost", "total_cost", "source"]
+    # cost lines must add up to the guide's own totals (variable; other = total - variable), to the cent
+    # give or take rounding; a budget whose lines don't is kept without them
+    item_cols = [f"c_{k}" for k in ITEMS]
+    df = df.reindex(columns=[*df.columns.difference(item_cols, sort=False), *item_cols])
+    var_sum = df[[f"c_{k}" for k in VARIABLE_ITEMS]].sum(axis=1)
+    other_sum = df[[f"c_{k}" for k in OTHER_ITEMS]].sum(axis=1)
+    ok = ((var_sum - df["var_cost"]).abs() <= 0.1) & ((other_sum - (df["total_cost"] - df["var_cost"])).abs() <= 0.1)
+    if (~ok).any():
+        print(f"cost lines don't add up for {(~ok).sum()} of {len(df)} budgets, kept without them: "
+              + ", ".join(f"{r.year} {r.zone} {r.crop}" for r in df[~ok].itertuples()))
+    df.loc[~ok, item_cols] = np.nan
+    cols = ["year", "zone", "crop", "guide_name", "yield", "yield_unit", "price", "gross", "var_cost", "total_cost",
+            *item_cols, "source"]
     return df[cols].sort_values(["year", "crop", "zone"]).reset_index(drop=True)
 
 

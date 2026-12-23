@@ -23,7 +23,7 @@ to the present.
 | **Methods** | `/methods/` | What every series means and how every derived number is calculated, for all pages. Each page's own notes keep only what is specific to it, and its formula lines ("= 7,915 kt delivered ÷ 26,482 kt western crop") link to the entry here. |
 | **Production Estimates** | `/production/` | What did StatCan's latest production estimate change? Each crop against the previous release, last year and the 5-yr average, by region (Canada, West, MB, SK, AB, ON, QC); the change split into harvested area and yield; the revision by province; and how far the November survey has moved the in-season estimate, and final figures have moved November, 2015 on. |
 | **Exports vs StatCan** | `/exports/` | How much of Canada's grain exports does CGC count? CGC's monthly report of exports from licensed facilities against StatCan's monthly customs-based exports (CIMT), month by month from Aug 2015, 14 crops: the gap by month, crop year and 12 months, split into exports to the US and elsewhere, with CGC by exit (terminals, elevators direct, containers); and each crop by destination country (12 months or any crop year, with change on the year before). |
-| **Producer Margins** | `/margins/` | What does an acre of each crop earn after variable costs, at seeding (April) and harvest (August) prices, and are farmers selling faster where margins are good? Saskatchewan budgets, 9 crops, 2017 on. Delivery detail is on the crop pages. |
+| **Producer Margins** | `/margins/` | What does an acre of each crop earn after variable costs, at seeding (April) and harvest (August) prices, and are farmers selling faster where margins are good? Saskatchewan budgets, 9 crops, 2017 on. Also what an acre costs to grow: variable, fixed and total costs every year, by cost line (seed, fertilizer, chemicals, fuel ...), from the Saskatchewan, Alberta and Manitoba crop budgets. Delivery detail is on the crop pages. |
 
 Every page has summary tiles or cards, a weekly flash table (with a copy-to-spreadsheet button) and charts.
 Methodology notes are at the foot of each page.
@@ -50,6 +50,8 @@ CGC quality pages ──> src/external.py│                                    
 SK Crop Planning Guide PDFs ──> src/crop_guide.py ──> reference/sk_crop_planning_guide.csv
                                                              │
                               src/margins.py (+ StatCan prices, yields) ──> src/margins_data.py ──> dashboard/margins/data.json
+AB Cropping Alternatives, MB Cost of Production PDFs (+ SK guide CSV)
+                           ──> src/crop_costs.py ──> reference/crop_costs.csv ──> src/margins_data.py ──> dashboard/margins/costs.json
 ```
 
 - **Pages are static HTML** that load their own `data.json`, with no server, framework or build step for the
@@ -141,8 +143,12 @@ Before pushing, preview the site and check it (see [Checking a build](#checking-
   `reference/statcan_production_estimates.csv`.
 - **Each January,** when Saskatchewan Agriculture publishes the new Crop Planning Guide: add its format id to
   `FORMAT_IDS` in `src/crop_guide.py` (Publications Centre archive, product 122661), then run
-  `.venv/bin/python src/crop_guide.py`, `src/margins_data.py` and `src/build_site.py`. The parser checks every budget
-  against the guide's own arithmetic and stops if a column fails.
+  `.venv/bin/python src/crop_guide.py`, `src/crop_costs.py`, `src/margins_data.py` and `src/build_site.py`. The parser
+  checks every budget against the guide's own arithmetic and stops if a column fails.
+- **Alberta and Manitoba cost budgets** (Cropping Alternatives, usually February; Cost of Production – Crops,
+  January): `.venv/bin/python src/crop_costs.py` downloads any new Alberta edition from open.alberta.ca and Manitoba's
+  current guide (filed under the year it names), and lists any budget whose lines don't add up; then
+  `src/margins_data.py` and `src/build_site.py`. Commit `reference/crop_costs.csv`.
 
 Dated reminders (for example, when StatCan's August farm prices come out) are in [TODO.md](TODO.md).
 
