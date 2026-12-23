@@ -104,11 +104,13 @@ def main() -> int:
     # during a failed run is still picked up next time.
     before_sources = json.loads(PUBLISHED.read_text()) if PUBLISHED.exists() else source_hashes()
     warnings: list[str] = []
+    ingest_warnings: list[str] = []
     try:
         out = run("external.py", "--refresh")
         warnings += [line for line in out.splitlines() if line.startswith("WARNING")]
         out = run("ingest.py")
-        warnings += [line for line in out.splitlines() if line.startswith("WARNING")]
+        ingest_warnings = [line for line in out.splitlines() if line.startswith("WARNING")]
+        warnings += ingest_warnings
     except RuntimeError as e:
         SUMMARY.write_text(f"Refresh failed while downloading\n\n```\n{e}\n```\n")
         print(f"\nREFRESH FAILED: {e}")
@@ -123,7 +125,8 @@ def main() -> int:
     new_week = before_week is None or (year, week) > before_week
 
     if not (new_week or changed or args.force):
-        stale = [w for w in warnings if "days ago" in w]  # ingest.py: latest week older than STALE_DAYS
+        # Only ingest.py's warnings: external.py's "cached copy from N days ago" is not a stale CGC week.
+        stale = [w for w in ingest_warnings if "days ago" in w]  # latest week older than STALE_DAYS
         if stale:  # CGC missed a week or moved the file (as when it moved to canada.ca in autumn 2026)
             SUMMARY.write_text(f"Refresh failed: no new CGC week\n\nThe site still shows {year} week {week} "
                                f"(ending {ending}).\n\n```\n{stale[0]}\n```\n\nIf this is the combined "
