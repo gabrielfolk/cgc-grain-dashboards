@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-25",
  "current_year": "2026-2027",
- "origin_week": 19,
+ "origin_week": 20,
  "test_years": [
   "2018-2019",
   "2019-2020",
@@ -19,8 +19,8 @@
      "last_year": 34.91116319444444,
      "recent_4wk": 25.93956023450649,
      "seasonal_4wk": 29.140192406150334,
-     "ridge[cgc]": 25.469734655674994,
-     "ridge[cgc+supply]": 25.735964235663193,
+     "ridge[cgc]": 25.469734655674923,
+     "ridge[cgc+supply]": 25.7359642356633,
      "ridge[cgc+supply+prices]": 27.23447028740627
     },
     "2": {
@@ -28,138 +28,138 @@
      "recent_4wk": 25.851497437808924,
      "seasonal_4wk": 28.688709829494517,
      "ridge[cgc]": 25.674794056253777,
-     "ridge[cgc+supply]": 25.88809143837994,
-     "ridge[cgc+supply+prices]": 27.305246477898077
+     "ridge[cgc+supply]": 25.888091438380037,
+     "ridge[cgc+supply+prices]": 27.30524647789805
     },
     "3": {
      "last_year": 34.62903985507246,
      "recent_4wk": 25.897865286698483,
      "seasonal_4wk": 28.55757081462841,
-     "ridge[cgc]": 25.869664300009894,
-     "ridge[cgc+supply]": 26.103900161923754,
-     "ridge[cgc+supply+prices]": 27.342858455026953
+     "ridge[cgc]": 25.869664300009866,
+     "ridge[cgc+supply]": 26.103900161923836,
+     "ridge[cgc+supply+prices]": 27.34285845502695
     },
     "4": {
      "last_year": 34.985240740740736,
      "recent_4wk": 26.903529478815916,
      "seasonal_4wk": 29.38378223775102,
-     "ridge[cgc]": 26.013992689070427,
+     "ridge[cgc]": 26.013992689070438,
      "ridge[cgc+supply]": 26.309180961998962,
-     "ridge[cgc+supply+prices]": 27.547339881561438
+     "ridge[cgc+supply+prices]": 27.547339881561367
     }
    },
    "best": "ridge[cgc]",
    "forecast": [
     {
-     "week": 20,
-     "forecast": 213.9,
-     "low": 168.6,
-     "high": 260.3,
-     "last_year": 141.3,
-     "recent_4wk": 229.7,
-     "seasonal_4wk": 186.9
-    },
-    {
      "week": 21,
-     "forecast": 223.0,
-     "low": 175.8,
-     "high": 271.4,
+     "forecast": 225.8,
+     "low": 178.1,
+     "high": 274.8,
      "last_year": 258.5,
-     "recent_4wk": 229.7,
-     "seasonal_4wk": 227.4
+     "recent_4wk": 233.2,
+     "seasonal_4wk": 241.7
     },
     {
      "week": 22,
-     "forecast": 210.9,
-     "low": 162.9,
-     "high": 253.9,
+     "forecast": 213.6,
+     "low": 168.3,
+     "high": 260.1,
      "last_year": 158.0,
-     "recent_4wk": 229.7,
-     "seasonal_4wk": 176.2
+     "recent_4wk": 233.2,
+     "seasonal_4wk": 187.2
     },
     {
      "week": 23,
-     "forecast": 221.3,
-     "low": 170.7,
-     "high": 267.9,
+     "forecast": 224.1,
+     "low": 173.2,
+     "high": 269.7,
      "last_year": 204.1,
-     "recent_4wk": 229.7,
-     "seasonal_4wk": 221.0
+     "recent_4wk": 233.2,
+     "seasonal_4wk": 234.9
+    },
+    {
+     "week": 24,
+     "forecast": 225.9,
+     "low": 174.2,
+     "high": 273.4,
+     "last_year": 178.0,
+     "recent_4wk": 233.2,
+     "seasonal_4wk": 244.1
     }
    ]
   },
   "exports": {
    "mae_by_horizon": {
     "1": {
-     "last_year": 88.24828703703702,
-     "recent_4wk": 61.423157979534956,
-     "seasonal_4wk": 64.38700017223479,
-     "ridge[cgc]": 56.805126279039946,
-     "ridge[cgc+supply]": 56.370760198794244,
-     "ridge[cgc+supply+prices]": 59.29289871727455
+     "last_year": 88.24828703703706,
+     "recent_4wk": 61.42315797953489,
+     "seasonal_4wk": 64.38700017223476,
+     "ridge[cgc]": 56.80512627904105,
+     "ridge[cgc+supply]": 56.370760198794414,
+     "ridge[cgc+supply+prices]": 59.2928987172748
     },
     "2": {
-     "last_year": 89.12085697399523,
-     "recent_4wk": 62.702040652536006,
-     "seasonal_4wk": 65.6682930380654,
-     "ridge[cgc]": 58.63043136367997,
-     "ridge[cgc+supply]": 58.03295598714791,
-     "ridge[cgc+supply+prices]": 60.902283531554566
+     "last_year": 89.12085697399526,
+     "recent_4wk": 62.70204065253596,
+     "seasonal_4wk": 65.66829303806541,
+     "ridge[cgc]": 58.63043136368086,
+     "ridge[cgc+supply]": 58.032955987147595,
+     "ridge[cgc+supply+prices]": 60.90228353155469
     },
     "3": {
-     "last_year": 88.64495169082123,
-     "recent_4wk": 65.03921590222879,
+     "last_year": 88.64495169082126,
+     "recent_4wk": 65.03921590222875,
      "seasonal_4wk": 66.5429198496326,
-     "ridge[cgc]": 60.23788299146652,
-     "ridge[cgc+supply]": 59.0373749549063,
-     "ridge[cgc+supply+prices]": 62.04936290576906
+     "ridge[cgc]": 60.237882991467515,
+     "ridge[cgc+supply]": 59.03737495490615,
+     "ridge[cgc+supply+prices]": 62.049362905769414
     },
     "4": {
-     "last_year": 88.60483950617281,
-     "recent_4wk": 66.1350151164422,
-     "seasonal_4wk": 65.82422651914003,
-     "ridge[cgc]": 61.515799493077836,
-     "ridge[cgc+supply]": 59.7592151546754,
-     "ridge[cgc+supply+prices]": 63.4882804519205
+     "last_year": 88.60483950617284,
+     "recent_4wk": 66.13501511644219,
+     "seasonal_4wk": 65.82422651914001,
+     "ridge[cgc]": 61.515799493077964,
+     "ridge[cgc+supply]": 59.75921515467615,
+     "ridge[cgc+supply+prices]": 63.48828045192105
     }
    },
    "best": "ridge[cgc+supply]",
    "forecast": [
     {
-     "week": 20,
-     "forecast": 194.0,
-     "low": 94.3,
-     "high": 328.6,
-     "last_year": 106.0,
-     "recent_4wk": 199.4,
-     "seasonal_4wk": 195.6
-    },
-    {
      "week": 21,
-     "forecast": 147.3,
-     "low": 67.2,
-     "high": 256.2,
+     "forecast": 157.7,
+     "low": 76.2,
+     "high": 267.8,
      "last_year": 121.2,
-     "recent_4wk": 199.4,
-     "seasonal_4wk": 112.0
+     "recent_4wk": 186.0,
+     "seasonal_4wk": 105.2
     },
     {
      "week": 22,
-     "forecast": 159.0,
-     "low": 73.6,
-     "high": 272.0,
+     "forecast": 170.3,
+     "low": 78.2,
+     "high": 295.6,
      "last_year": 147.7,
-     "recent_4wk": 199.4,
-     "seasonal_4wk": 129.4
+     "recent_4wk": 186.0,
+     "seasonal_4wk": 121.5
     },
     {
      "week": 23,
-     "forecast": 180.0,
-     "low": 84.8,
-     "high": 302.2,
+     "forecast": 192.7,
+     "low": 89.8,
+     "high": 329.1,
      "last_year": 112.7,
-     "recent_4wk": 199.4,
-     "seasonal_4wk": 164.3
+     "recent_4wk": 186.0,
+     "seasonal_4wk": 154.2
+    },
+    {
+     "week": 24,
+     "forecast": 210.6,
+     "low": 99.7,
+     "high": 353.2,
+     "last_year": 288.2,
+     "recent_4wk": 186.0,
+     "seasonal_4wk": 182.4
     }
    ]
   }
@@ -184,8 +184,8 @@
      "run_rate": 8.069925046984995,
      "supply_share": 13.283701052681096,
      "supply_residual": 13.283701052681096,
-     "combo": 5.915672026525008,
-     "combo[no supply]": 5.665309571613339
+     "combo": 5.915672026525005,
+     "combo[no supply]": 5.665309571613338
     },
     "9-13": {
      "last_year": 8.82213313860908,
@@ -194,7 +194,7 @@
      "run_rate": 7.577788104120575,
      "supply_share": 14.092371248755589,
      "supply_residual": 14.092371248755589,
-     "combo": 5.129690577758254,
+     "combo": 5.129690577758252,
      "combo[no supply]": 5.428622986676446
     },
     "14-26": {
@@ -215,23 +215,23 @@
      "supply_share": 8.93317621617836,
      "supply_residual": 8.93317621617836,
      "combo": 2.4386297773633085,
-     "combo[no supply]": 2.897293813795654
+     "combo[no supply]": 2.8972938137956548
     },
     "40-51": {
      "last_year": 8.82213313860908,
-     "trend": 8.26486133400162,
+     "trend": 8.264861334001623,
      "pace": 1.4641371075695202,
      "run_rate": 1.3344531383740712,
      "supply_share": 6.519569663255136,
      "supply_residual": 6.519569663255136,
-     "combo": 1.3414008928262389,
-     "combo[no supply]": 1.6474854219958253
+     "combo": 1.341400892826238,
+     "combo[no supply]": 1.647485421995824
     }
    },
    "best": "combo",
-   "forecast": 11011,
-   "low": 10094,
-   "high": 11674,
+   "forecast": 11172,
+   "low": 10661,
+   "high": 11815,
    "weights": {
     "last_year": 0.0,
     "trend": 0.0,
@@ -241,11 +241,11 @@
     "supply_residual": 0.1
    },
    "baselines": {
-    "pace": 11211,
+    "pace": 11369,
     "last_year": 10974,
     "trend": 11914,
-    "run_rate": 11384,
-    "blend": 11297,
+    "run_rate": 11888,
+    "blend": 11629,
     "supply_share": 10125,
     "supply_residual": 10125
    },
@@ -255,69 +255,69 @@
    "mape_by_origin": {
     "1-4": {
      "last_year": 27.281431301067816,
-     "trend": 26.245657447033267,
+     "trend": 26.24565744703323,
      "pace": 45.55622464143239,
-     "run_rate": 43.6179273967373,
+     "run_rate": 43.617927396737294,
      "supply_share": 24.09526107124984,
-     "supply_residual": 25.444842392912843,
+     "supply_residual": 25.444842392912847,
      "combo": 26.719747333639255,
-     "combo[no supply]": 26.410741847404918
+     "combo[no supply]": 26.410741847404896
     },
     "5-8": {
      "last_year": 27.281431301067816,
-     "trend": 26.245657447033267,
-     "pace": 37.5914409948492,
+     "trend": 26.24565744703323,
+     "pace": 37.591440994849194,
      "run_rate": 40.15657856671603,
      "supply_share": 12.555768571842435,
-     "supply_residual": 13.71004774314354,
-     "combo": 20.39744113651863,
-     "combo[no supply]": 23.17190506199459
+     "supply_residual": 13.710047743143521,
+     "combo": 20.397441136518633,
+     "combo[no supply]": 23.171905061994575
     },
     "9-13": {
      "last_year": 27.281431301067816,
-     "trend": 26.245657447033267,
+     "trend": 26.24565744703323,
      "pace": 25.57616100215879,
      "run_rate": 27.6023503038584,
-     "supply_share": 11.272234660750646,
-     "supply_residual": 15.525625950553959,
-     "combo": 20.155026365588007,
-     "combo[no supply]": 24.149880228070366
+     "supply_share": 11.272234660750643,
+     "supply_residual": 15.52562595055394,
+     "combo": 20.155026365588014,
+     "combo[no supply]": 24.149880228070355
     },
     "14-26": {
      "last_year": 27.28143130106781,
-     "trend": 26.241252600190123,
+     "trend": 26.24125260019009,
      "pace": 19.39312979907456,
      "run_rate": 18.488009163216397,
-     "supply_share": 13.724128081237854,
-     "supply_residual": 14.195824828720053,
+     "supply_share": 13.724128081237852,
+     "supply_residual": 14.195824828720033,
      "combo": 15.562987832194,
      "combo[no supply]": 21.767813851098257
     },
     "27-39": {
      "last_year": 27.28143130106781,
-     "trend": 24.45854053559088,
-     "pace": 11.87975990250778,
-     "run_rate": 9.249689721059314,
-     "supply_share": 15.124531755840346,
-     "supply_residual": 13.906432826386464,
-     "combo": 6.198935530893491,
-     "combo[no supply]": 13.88506498431454
+     "trend": 24.458540535590853,
+     "pace": 11.879759902507773,
+     "run_rate": 9.24968972105931,
+     "supply_share": 15.124531755840342,
+     "supply_residual": 13.906432826386444,
+     "combo": 6.198935530893493,
+     "combo[no supply]": 13.885064984314537
     },
     "40-51": {
      "last_year": 27.281431301067816,
-     "trend": 19.50100650640662,
+     "trend": 19.501006506406604,
      "pace": 3.6833791603780552,
-     "run_rate": 1.9126172079894321,
+     "run_rate": 1.9126172079894341,
      "supply_share": 14.395071142229868,
-     "supply_residual": 11.388151834361492,
+     "supply_residual": 11.38815183436148,
      "combo": 1.9546780872406095,
-     "combo[no supply]": 2.952265425906554
+     "combo[no supply]": 2.952265425906553
     }
    },
    "best": "combo",
-   "forecast": 7913,
-   "low": 4865,
-   "high": 8961,
+   "forecast": 7842,
+   "low": 4869,
+   "high": 8783,
    "weights": {
     "last_year": 0.0,
     "trend": 0.0,
@@ -327,11 +327,11 @@
     "supply_residual": 0.5
    },
    "baselines": {
-    "pace": 8924,
+    "pace": 8782,
     "last_year": 9140,
     "trend": 10569,
-    "run_rate": 9000,
-    "blend": 8962,
+    "run_rate": 8626,
+    "blend": 8704,
     "supply_share": 8339,
     "supply_residual": 6902
    },
